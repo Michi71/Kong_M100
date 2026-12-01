@@ -104,15 +104,27 @@ private:
     }
 
     static MipLevel decimate(const MipLevel& src) {
-        constexpr int kHalf = 16;  // 33-tap half-band style low-pass at 0.45 of the new rate
+        // 65-tap Kaiser-windowed sinc (beta 9, ~90 dB): the -6 dB point at
+        // 0.205 of the old rate, so the stop band is reached at the new Nyquist
+        // (0.25) and nothing folds back. The top ~20 % of each level's band is
+        // given up; the octave above is covered by the level below.
+        constexpr int kHalf = 32;
         static const std::vector<double> h = [] {
             std::vector<double> w(2 * kHalf + 1);
+            auto i0 = [](double x) {
+                double sum = 1.0, term = 1.0;
+                for (int k = 1; k < 64; ++k) {
+                    term *= x * x / (4.0 * k * k);
+                    sum += term;
+                }
+                return sum;
+            };
             double sum = 0.0;
             for (int k = -kHalf; k <= kHalf; ++k) {
-                const double r = static_cast<double>(k) / (kHalf + 1);
-                const double x = 0.45 * k;
+                const double r = static_cast<double>(k) / kHalf;
+                const double x = 0.41 * k;
                 const double s = k == 0 ? 1.0 : std::sin(Sinc::kPi * x) / (Sinc::kPi * x);
-                const double win = 0.42 + 0.5 * std::cos(Sinc::kPi * r) + 0.08 * std::cos(2 * Sinc::kPi * r);  // Blackman
+                const double win = i0(9.0 * std::sqrt(std::max(0.0, 1.0 - r * r))) / i0(9.0);
                 w[static_cast<std::size_t>(k + kHalf)] = s * win;
                 sum += s * win;
             }
@@ -134,8 +146,9 @@ private:
             const int c = static_cast<int>(2 * m);
             for (int k = -kHalf; k <= kHalf; ++k) {
                 int i = c + k;
-                // inside a loop, wrap backwards too so the loop stays periodic
-                if (loop && i < src.loopStart && c >= src.loopStart + kHalf) i += src.loopLength;
+                // inside the loop, read the loop periodically in both directions:
+                // the decimated loop must join itself, not the pre-loop part
+                if (loop && c >= src.loopStart && i < src.loopStart) i += src.loopLength;
                 acc += h[static_cast<std::size_t>(k + kHalf)] * read(i);
             }
             out[m] = static_cast<float>(acc);

@@ -19,7 +19,7 @@ checks"):
 |---|---|---|---|
 | Interpolation kernel (`engine/include/m100/sinc.h`) | Kaiser-windowed sinc, 32 taps, β = 8, 256 phases × 12 cutoffs (1.0 … 0.45), each phase normalised to unity DC gain | textbook design (Kaiser window), no target from an instrument | M1 |
 | Cutoff per read step | `1.2 / step − 0.14` (stop band where an alias would land below 0.8 × output Nyquist) | own design rule, checked by `engine_test.cpp` | M1 |
-| Mip-level decimator (`sample.h`) | 33-tap Blackman-windowed sinc at 0.45 of the new rate, decimation by 2 | textbook design | M1 |
+| Mip-level decimator (`sample.h`) | 65-tap Kaiser-windowed sinc (β = 9), −6 dB at 0.205 of the old rate, decimation by 2; loops read periodically | textbook design | M1, revised M3 |
 | Loop crossfade (`sample.h`) | equal-power (cos/sin), up to 20 ms, baked into the loop end | own design (same rule as Donald D500) | M1 |
 | EG time (`curves.h`) | `0.001 s · 30000^((t − 1) / 98)`, 0 = instant (1 ms … 30 s) | musical range, own choice | M2 |
 | VDF cutoff | `20 Hz · 2^(10 · c / 99)` (20 Hz … 20.5 kHz) | own choice | M2 |
@@ -29,7 +29,10 @@ checks"):
 | VDA level | `(l / 99)²` | own choice | M2 |
 | Velocity → gain | `(1 − s) + s · (v / 127)²` with `s = sens / 99` | own choice | M2 |
 | VDF filter (`filter.h`) | zero-delay-feedback SVF (A. Simper's published trapezoidal design); Classic = two Butterworth sections (Q 0.5412, 1.3066) | textbook design, same code family as Donald D500 | M2 |
-| Init sound (`waves.h`) | additive sawtooth, harmonic h at `1/h · e^(−h/60)`, 256-frame period at 44.1 kHz | own design | M1 |
+| Built-in waves (`waves.h`) | 16 additive recipes (saw, square, pulses, triangle, sine, three drawbar-style organs, formant-weighted vox/brass, hollow, sparse digital, bell harmonics), each at a 2048- and a 256-frame period, 44.1 kHz | own recipes, no instrument's wave as target | M1, M3 |
+| Synth Kit (`waves.h`) | kick (sine with pitch sweep), snare (two sines + high-passed noise), clap (filtered noise bursts), hats and cymbal (six square partials + noise, high-passed), toms (sine with pitch drop); General MIDI keys | own synthesis recipes | M3 |
+| OSC 2 delay | same curve as the EG times | own choice | M3 |
+| Voice steal fade | linear, 5 ms | own choice | M3 |
 
 ## Samples
 

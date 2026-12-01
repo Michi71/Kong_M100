@@ -22,6 +22,7 @@ public:
 private:
     struct Control {
         juce::String group;
+        bool wide = false;  // a long choice list gets two cells
         std::unique_ptr<juce::Label> label;
         std::unique_ptr<juce::Slider> slider;
         std::unique_ptr<juce::ComboBox> combo;
@@ -34,7 +35,7 @@ private:
 
     KongM100Processor& proc_;
     juce::TextButton load_{"Load SFZ..."};
-    juce::TextButton init_{"Init"};
+    juce::TextButton init_{"Init Program"};
     juce::Label name_;
     std::unique_ptr<juce::FileChooser> chooser_;
     juce::Slider volume_;

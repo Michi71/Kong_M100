@@ -222,16 +222,17 @@ TEST_CASE("MG vibrato and the mod wheel", "[program]") {
     auto e = engineWith(p);
     e.noteOn(60, 127);
     render(e, 256);
-    const double still = e.voice(0).step();
+    auto absStep = [&] { return e.voice(0).step() * std::ldexp(1.0, e.voice(0).mipLevel()); };
+    const double still = absStep();
     e.modWheel(1.0);
     render(e, 256);
-    const double moved = e.voice(0).step();
+    const double moved = absStep();
     CHECK((moved / still == Approx(2.0).epsilon(1e-3) || moved / still == Approx(0.5).epsilon(1e-3)));
 }
 
 TEST_CASE("octave switch transposes", "[program]") {
     m100::Program p;
-    p.octave = 1;
+    p.osc1.octave = 1;
     auto e = engineWith(p);
     e.noteOn(60, 127);
     render(e, 64);

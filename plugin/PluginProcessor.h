@@ -42,12 +42,18 @@ public:
     juce::AudioProcessorValueTreeState& parameters() noexcept { return apvts_; }
     const m100::Engine& engine() const noexcept { return engine_; }
 
-    // Loads a multisound and swaps it in (message thread). On failure the
-    // current one stays. The path is saved with the plugin state.
+    // The user multisound slot (the last entry of the library, after the
+    // built-in waves and kit). Loading puts the SFZ there and points OSC 1 at
+    // it (message thread). On failure the slot keeps its sound. The path is
+    // saved with the plugin state.
     m100plug::LoadResult loadMultisound(const juce::File& sfz);
-    void useInitSound();
+    void clearUserMultisound();
     juce::String multisoundName() const;
     const juce::File& multisoundFile() const noexcept { return sfzFile_; }
+    static int userSlot();
+
+    // All parameters back to their defaults (the init program).
+    void resetToInit();
 
     static constexpr double kBendRange = 2.0;  // semitones
 
@@ -60,10 +66,11 @@ private:
     m100plug::ProgramReader programReader_;
     m100::Engine engine_;
     juce::MidiKeyboardState keyboard_;
-    std::shared_ptr<const m100::Instrument> instrument_;
+    std::shared_ptr<const m100::Instrument> user_;
     juce::File sfzFile_;
 
-    void swapInstrument(std::shared_ptr<const m100::Instrument> inst);
+    void setUser(std::shared_ptr<const m100::Instrument> inst);
+    void handleMidi(const juce::MidiMessage& msg);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(KongM100Processor)
 };

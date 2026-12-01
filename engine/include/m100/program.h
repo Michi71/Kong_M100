@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Michi71
 //
-// A single program: one oscillator over the loaded multisound, pitch EG,
-// VDF with its EG, VDA with its EG, one MG. Values use the 0..99 / -99..99
+// A program: one or two oscillators (Single / Double) or a drum kit (Drum),
+// each oscillator reading a multisound from the engine's library, then the
+// shared pitch EG, VDF with its EG, VDA with its EG and one MG.
+//
+// In Double mode both oscillators run through the same EGs, filter and MG
+// settings (each voice has its own instance of them); OSC 2 adds an
+// interval, a detune and a start delay, and each oscillator has a level. Values use the 0..99 / -99..99
 // ranges of the panel; curves.h turns them into physical units.
 #pragma once
+
+#include <cstdint>
 
 #include "m100/eg.h"
 #include "m100/filter.h"
@@ -12,10 +19,22 @@
 
 namespace m100 {
 
+enum class OscMode : std::uint8_t { Single, Double, Drum };
+
+struct Osc {
+    int multisound = 0;  // index into the engine's library
+    int octave = 0;      // -1 (16'), 0 (8'), +1 (4')
+    int level = 99;      // 0..99
+};
+
 struct Program {
-    // Oscillator
-    int octave = 0;           // -1 (16'), 0 (8'), +1 (4')
-    int tuneCents = 0;        // -50..50
+    OscMode mode = OscMode::Single;
+    Osc osc1;
+    Osc osc2;
+    int tuneCents = 0;        // -50..50, both oscillators
+    int osc2Interval = 0;     // -12..12 semitones
+    int osc2Detune = 0;       // -50..50 cents
+    int osc2Delay = 0;        // 0..99 (EG time curve): OSC 2 starts later
 
     // Pitch EG: intensity -99..99 (99 = one octave at a full EG level)
     EgParams pitchEg{0, 0, 0, 0, 0, 0, 0, 0, 0};

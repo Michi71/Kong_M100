@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Michi71
 //
-// Kong M100 engine: voice allocation over one multisound, played through
-// one program (M2). Combinations and effects follow in later milestones.
+// Kong M100 engine: a library of multisounds, one program (Single, Double
+// or Drum) and the voice pool. Combinations and effects follow later.
 //
-// Threading: setInstrument() must not run concurrently with render(); the
-// plugin suspends processing while it swaps the instrument. setProgram()
+// Threading: setLibrary() / setInstrument() must not run concurrently with
+// render(); the plugin suspends processing while it swaps them. setProgram()
 // is called from the audio thread before render().
 #pragma once
 
@@ -14,7 +14,9 @@
 #include <cmath>
 #include <cstdint>
 #include <memory>
+#include <vector>
 
+#include "m100/curves.h"
 #include "m100/instrument.h"
 #include "m100/program.h"
 #include "m100/voice.h"
@@ -23,7 +25,8 @@ namespace m100 {
 
 class Engine {
 public:
-    static constexpr int kMaxVoices = 64;
+    static constexpr int kMaxVoices = 64;            // polyphony (oscillators)
+    static constexpr int kPool = kMaxVoices + 16;    // room for stolen voices to fade
 
     void prepare(double sampleRate, int maxBlock) noexcept {
         sampleRate_ = sampleRate;
@@ -38,11 +41,20 @@ public:
         controls_ = Controls{};
     }
 
-    void setInstrument(std::shared_ptr<const Instrument> inst) noexcept {
+    // The multisounds a program's oscillators choose from, by index.
+    void setLibrary(std::vector<std::shared_ptr<const Instrument>> lib) noexcept {
         reset();
-        instrument_ = std::move(inst);
+        library_ = std::move(lib);
     }
-    const Instrument* instrument() const noexcept { return instrument_.get(); }
+    const Instrument* multisound(int i) const noexcept {
+        return i >= 0 && i < static_cast<int>(library_.size()) ? library_[static_cast<std::size_t>(i)].get() : nullptr;
+    }
+
+    // Shorthand for tests and simple hosts: a library of one, OSC 1 on it.
+    void setInstrument(std::shared_ptr<const Instrument> inst) noexcept {
+        setLibrary({std::move(inst)});
+        program_.osc1.multisound = 0;
+    }
 
     // Copied; EG shapes apply from the next note, everything else at once.
     void setProgram(const Program& p) noexcept { program_ = p; }
@@ -51,14 +63,25 @@ public:
     void noteOn(int note, int velocity) noexcept {
         if (note < 0 || note > 127) return;
         if (velocity <= 0) { noteOff(note); return; }
-        if (!instrument_) return;
         sustained_[static_cast<std::size_t>(note)] = false;
-        for (const Zone& z : instrument_->zones) {
-            if (!z.matches(note, velocity)) continue;
-            if (z.sample < 0 || z.sample >= static_cast<int>(instrument_->samples.size())) continue;
-            Voice& v = allocate();
-            v.start(instrument_->samples[static_cast<std::size_t>(z.sample)], z, program_, note, velocity, sampleRate_,
-                    ++order_);
+        const Program& p = program_;
+        const double tune = p.tuneCents / 100.0;
+        switch (p.mode) {
+            case OscMode::Single:
+                startOsc(p.osc1, {12.0 * p.osc1.octave + tune, curves::ampGain(p.osc1.level), 0, false}, note, velocity);
+                break;
+            case OscMode::Double: {
+                startOsc(p.osc1, {12.0 * p.osc1.octave + tune, curves::ampGain(p.osc1.level), 0, false}, note, velocity);
+                const int delay = static_cast<int>(curves::egSeconds(p.osc2Delay) * sampleRate_);
+                startOsc(p.osc2,
+                         {12.0 * p.osc2.octave + p.osc2Interval + p.osc2Detune / 100.0 + tune,
+                          curves::ampGain(p.osc2.level), delay, false},
+                         note, velocity);
+                break;
+            }
+            case OscMode::Drum:
+                startOsc(p.osc1, {tune, curves::ampGain(p.osc1.level), 0, true}, note, velocity);
+                break;
         }
     }
 
@@ -96,9 +119,10 @@ public:
         for (auto& v : voices_) v.render(left, right, frames, controls_);
     }
 
+    // Voices sounding, not counting those fading out after being stolen.
     int activeVoices() const noexcept {
         int n = 0;
-        for (const auto& v : voices_) n += v.active() ? 1 : 0;
+        for (const auto& v : voices_) n += v.active() && !v.fading() ? 1 : 0;
         return n;
     }
 
@@ -107,24 +131,46 @@ public:
     const Voice& voice(int i) const noexcept { return voices_[static_cast<std::size_t>(i)]; }
 
 private:
-    // A free voice, else the oldest releasing one, else the oldest.
+    void startOsc(const Osc& o, const OscStart& os, int note, int velocity) noexcept {
+        const Instrument* inst = multisound(o.multisound);
+        if (!inst) return;
+        for (const Zone& z : inst->zones) {
+            if (!z.matches(note, velocity)) continue;
+            if (z.sample < 0 || z.sample >= static_cast<int>(inst->samples.size())) continue;
+            Voice& v = allocate();
+            v.start(inst->samples[static_cast<std::size_t>(z.sample)], z, program_, os, note, velocity, sampleRate_,
+                    ++order_);
+        }
+    }
+
+    // Keeps the sounding voices at kMaxVoices: when full, the oldest
+    // releasing voice (else the oldest) fades out over a few milliseconds
+    // while the new note takes a free slot of the pool.
     Voice& allocate() noexcept {
-        Voice* best = nullptr;
+        int sounding = 0;
+        for (const auto& v : voices_) sounding += v.active() && !v.fading() ? 1 : 0;
+        if (sounding >= kMaxVoices) {
+            Voice* victim = nullptr;
+            for (auto& v : voices_)
+                if (v.active() && !v.fading() && v.releasing() && (!victim || v.order() < victim->order())) victim = &v;
+            if (!victim)
+                for (auto& v : voices_)
+                    if (v.active() && !v.fading() && (!victim || v.order() < victim->order())) victim = &v;
+            if (victim) victim->fadeOut();
+        }
         for (auto& v : voices_)
             if (!v.active()) return v;
+        // the pool is full of fading voices: take the quietest-to-be, the oldest
+        Voice* oldest = &voices_[0];
         for (auto& v : voices_)
-            if (v.releasing() && (!best || v.order() < best->order())) best = &v;
-        if (best) return *best;
-        best = &voices_[0];
-        for (auto& v : voices_)
-            if (v.order() < best->order()) best = &v;
-        return *best;
+            if (v.order() < oldest->order()) oldest = &v;
+        return *oldest;
     }
 
     double sampleRate_ = 48000.0;
     int maxBlock_ = 512;
-    std::shared_ptr<const Instrument> instrument_;
-    std::array<Voice, kMaxVoices> voices_{};
+    std::vector<std::shared_ptr<const Instrument>> library_;
+    std::array<Voice, kPool> voices_{};
     std::uint64_t order_ = 0;
     Program program_;
     Controls controls_;

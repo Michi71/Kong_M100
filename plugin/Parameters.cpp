@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2026 Michi71
 #include "Parameters.h"
 
+#include <m100/waves.h>
+
 namespace m100plug {
 
 namespace {
@@ -9,6 +11,14 @@ namespace {
 const juce::StringArray kModes{"Classic", "LP 24", "LP 12", "Band", "High"};
 const juce::StringArray kWaves{"Triangle", "Saw Up", "Saw Down", "Square", "Sine", "S&H"};
 const juce::StringArray kOctaves{"16'", "8'", "4'"};
+const juce::StringArray kModes3{"Single", "Double", "Drum"};
+
+juce::StringArray multisoundNames() {
+    juce::StringArray a;
+    for (const auto& n : m100::waves::builtInNames()) a.add(n);
+    a.add("User SFZ");
+    return a;
+}
 
 // EG parameters: prefix_xx; levels bipolar unless amp
 void addEg(std::vector<ParamSpec>& v, const char* p, const char* group, bool bipolar, const m100::EgParams& d) {
@@ -28,8 +38,19 @@ void addEg(std::vector<ParamSpec>& v, const char* p, const char* group, bool bip
 std::vector<ParamSpec> build() {
     const m100::Program d;
     std::vector<ParamSpec> v;
-    v.push_back({"osc_octave", "Octave", "Oscillator", -1, 1, d.octave, kOctaves});
+    const auto ms = multisoundNames();
+    const int msMax = ms.size() - 1;
+    v.push_back({"osc_mode", "Mode", "Oscillator", 0, 2, static_cast<int>(d.mode), kModes3});
+    v.push_back({"osc1_ms", "Multisound", "Oscillator", 0, msMax, 1, ms});  // Soft Saw
+    v.push_back({"osc1_octave", "Octave", "Oscillator", -1, 1, d.osc1.octave, kOctaves});
+    v.push_back({"osc1_level", "Level", "Oscillator", 0, 99, d.osc1.level, {}});
     v.push_back({"osc_tune", "Tune", "Oscillator", -50, 50, d.tuneCents, {}});
+    v.push_back({"osc2_ms", "Multisound", "OSC 2", 0, msMax, d.osc2.multisound, ms});
+    v.push_back({"osc2_octave", "Octave", "OSC 2", -1, 1, d.osc2.octave, kOctaves});
+    v.push_back({"osc2_level", "Level", "OSC 2", 0, 99, d.osc2.level, {}});
+    v.push_back({"osc2_interval", "Interval", "OSC 2", -12, 12, d.osc2Interval, {}});
+    v.push_back({"osc2_detune", "Detune", "OSC 2", -50, 50, d.osc2Detune, {}});
+    v.push_back({"osc2_delay", "Delay", "OSC 2", 0, 99, d.osc2Delay, {}});
     v.push_back({"pitch_eg_int", "EG Intensity", "Pitch EG", -99, 99, d.pitchEgIntensity, {}});
     addEg(v, "pitch_eg", "Pitch EG", true, d.pitchEg);
     v.push_back({"vdf_mode", "Mode", "VDF", 0, 4, static_cast<int>(d.filterMode), kModes});
@@ -100,8 +121,17 @@ m100::Program ProgramReader::read() const noexcept {
         if (bipolar) e.releaseLevel = next();
         else { e.startLevel = 0; e.releaseLevel = 0; }
     };
-    p.octave = next();
+    p.mode = static_cast<m100::OscMode>(next());
+    p.osc1.multisound = next();
+    p.osc1.octave = next();
+    p.osc1.level = next();
     p.tuneCents = next();
+    p.osc2.multisound = next();
+    p.osc2.octave = next();
+    p.osc2.level = next();
+    p.osc2Interval = next();
+    p.osc2Detune = next();
+    p.osc2Delay = next();
     p.pitchEgIntensity = next();
     eg(p.pitchEg, true);
     p.filterMode = static_cast<m100::FilterMode>(next());

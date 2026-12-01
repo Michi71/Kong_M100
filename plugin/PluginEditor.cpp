@@ -8,7 +8,7 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
       volumeAttachment_(p.parameters(), "volume", volume_),
       keyboard_(p.keyboardState(), juce::MidiKeyboardComponent::horizontalKeyboard) {
     load_.onClick = [this] { chooseMultisound(); };
-    init_.onClick = [this] { proc_.useInitSound(); updateLabel(); };
+    init_.onClick = [this] { proc_.resetToInit(); };
     name_.setJustificationType(juce::Justification::centredLeft);
     name_.setColour(juce::Label::textColourId, juce::Colours::white);
     volume_.setSliderStyle(juce::Slider::LinearHorizontal);
@@ -31,6 +31,7 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         addAndMakeVisible(*c.label);
         if (!s.choices.isEmpty()) {
             c.combo = std::make_unique<juce::ComboBox>();
+            c.wide = s.choices.size() > 6;
             c.combo->addItemList(s.choices, 1);
             addAndMakeVisible(*c.combo);
             c.cAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(p.parameters(), s.id, *c.combo);
@@ -69,8 +70,8 @@ void KongM100Editor::paint(juce::Graphics& g) {
 
 void KongM100Editor::resized() {
     load_.setBounds(220, 14, 100, 26);
-    init_.setBounds(326, 14, 50, 26);
-    name_.setBounds(384, 14, 260, 26);
+    init_.setBounds(326, 14, 96, 26);
+    name_.setBounds(430, 14, 260, 26);
     volume_.setBounds(getWidth() - 156, 12, 140, 30);
     std::vector<int> used(static_cast<std::size_t>(groups_.size()), 0);
     for (auto& c : controls_) {
@@ -80,12 +81,19 @@ void KongM100Editor::resized() {
         const int y = kHeader + gi * kRow + 4;
         c.label->setBounds(x, y, kCell, 14);
         if (c.slider) c.slider->setBounds(x + 4, y + 14, kCell - 8, kRow - 22);
-        if (c.combo) c.combo->setBounds(x + 4, y + 34, kCell - 8, 24);
+        if (c.combo) c.combo->setBounds(x + 4, y + 34, (c.wide ? 2 * kCell : kCell) - 8, 24);
+        if (c.wide) {
+            c.label->setBounds(x, y, 2 * kCell, 14);
+            ++used[static_cast<std::size_t>(gi)];
+        }
     }
     keyboard_.setBounds(8, getHeight() - kKeys - 8, getWidth() - 16, kKeys);
 }
 
-void KongM100Editor::updateLabel() { name_.setText(proc_.multisoundName(), juce::dontSendNotification); }
+void KongM100Editor::updateLabel() {
+    const auto n = proc_.multisoundName();
+    name_.setText(n.isEmpty() ? "User SFZ: (none loaded)" : "User SFZ: " + n, juce::dontSendNotification);
+}
 
 void KongM100Editor::chooseMultisound() {
     chooser_ = std::make_unique<juce::FileChooser>("Load a multisound", proc_.multisoundFile(), "*.sfz");

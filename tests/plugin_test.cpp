@@ -129,7 +129,7 @@ TEST_CASE("host parameters reach the engine's program", "[plugin][program]") {
     set("vda_eg_rt", 77);
     set("pitch_eg_sl", -20);
     set("mg_wave", 4);  // Sine
-    set("osc_octave", 2);  // index 2 = 4'
+    set("osc1_octave", 2);  // index 2 = 4'
     juce::AudioBuffer<float> buf(2, 256);
     juce::MidiBuffer midi;
     p.processBlock(buf, midi);
@@ -139,7 +139,7 @@ TEST_CASE("host parameters reach the engine's program", "[plugin][program]") {
     CHECK(prog.ampEg.releaseTime == 77);
     CHECK(prog.pitchEg.startLevel == -20);
     CHECK(prog.mg.wave == m100::MgWave::Sine);
-    CHECK(prog.octave == 1);
+    CHECK(prog.osc1.octave == 1);
 }
 
 TEST_CASE("editor snapshot", "[.snapshot]") {
@@ -150,4 +150,28 @@ TEST_CASE("editor snapshot", "[.snapshot]") {
     out.deleteFile();
     juce::FileOutputStream os(out);
     juce::PNGImageFormat().writeImageToStream(img, os);
+}
+
+TEST_CASE("a note-on in the middle of a block starts there", "[plugin]") {
+    KongM100Processor p;
+    p.prepareToPlay(48000.0, 512);
+    juce::AudioBuffer<float> buf(2, 512);
+    juce::MidiBuffer midi;
+    midi.addEvent(juce::MidiMessage::noteOn(1, 60, 1.0f), 300);
+    p.processBlock(buf, midi);
+    CHECK(buf.getMagnitude(0, 0, 300) == 0.0f);
+    CHECK(buf.getMagnitude(0, 300, 212) > 0.0f);
+}
+
+TEST_CASE("loading an SFZ points OSC 1 at the user slot; init resets", "[plugin][sfz]") {
+    const auto dir = juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("kongm100_slot_test");
+    const auto sfz = writeTestSfz(dir);
+    KongM100Processor p;
+    REQUIRE(p.loadMultisound(sfz).instrument != nullptr);
+    auto* ms = p.parameters().getParameter("osc1_ms");
+    CHECK(juce::roundToInt(ms->convertFrom0to1(ms->getValue())) == KongM100Processor::userSlot());
+    p.resetToInit();
+    CHECK(juce::roundToInt(ms->convertFrom0to1(ms->getValue())) == 1);
+    CHECK(p.multisoundName() == juce::String("Test Tone"));  // the slot keeps its sound
+    dir.deleteRecursively();
 }

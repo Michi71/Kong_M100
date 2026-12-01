@@ -21,6 +21,14 @@
 
 namespace m100 {
 
+// How one oscillator of a note starts (set up by the engine from the program).
+struct OscStart {
+    double semitones = 0.0;  // octave, interval, detune and tune together
+    double gain = 1.0;       // oscillator level
+    int delaySamples = 0;    // silent wait before the voice starts
+    bool drum = false;       // one-shot, ignores key release
+};
+
 // Performance controls shared by all voices.
 struct Controls {
     double bend = 1.0;      // pitch factor
@@ -30,25 +38,30 @@ struct Controls {
 class Voice {
 public:
     static constexpr int kControlBlock = 16;
+    static constexpr double kStealFadeSeconds = 0.005;
 
-    void start(const PreparedSample& s, const Zone& z, const Program& prog, int note, int velocity,
-               double outRate, std::uint64_t order) noexcept {
+    void start(const PreparedSample& s, const Zone& z, const Program& prog, const OscStart& osc, int note,
+               int velocity, double outRate, std::uint64_t order) noexcept {
         sample_ = &s;
         prog_ = &prog;
         note_ = note;
         velocity_ = velocity;
         order_ = order;
         rate_ = outRate;
-        loop_ = z.loop && s.looped();
+        drum_ = osc.drum;
+        loop_ = z.loop && s.looped() && !drum_;
         const double semis = static_cast<double>(note) - static_cast<double>(z.rootKey) + z.tuneCents / 100.0 +
-                             12.0 * prog.octave + prog.tuneCents / 100.0;
+                             osc.semitones;
         baseStep_ = s.rate() / outRate * std::pow(2.0, semis / 12.0);
-        level_ = 0;
-        while (level_ + 1 < s.levels() && baseStep_ / std::ldexp(1.0, level_) >= 2.0) ++level_;
+        level_ = levelFor(baseStep_);
         pos_ = 0.0;
+        delay_ = std::max(0, osc.delaySamples);
+        fading_ = false;
+        fadeGain_ = 1.0f;
+        fadeDec_ = static_cast<float>(1.0 / std::max(1.0, kStealFadeSeconds * outRate));
 
         const double p = (std::clamp(z.pan, -1.0f, 1.0f) + 1.0) * Sinc::kPi / 4.0;
-        const double zoneGain = std::pow(10.0, z.gainDb / 20.0);
+        const double zoneGain = std::pow(10.0, z.gainDb / 20.0) * osc.gain;
         panL_ = static_cast<float>(zoneGain * std::cos(p));
         panR_ = static_cast<float>(zoneGain * std::sin(p));
         velGain_ = curves::velocityGain(velocity, prog.ampVelocity);
@@ -65,14 +78,23 @@ public:
     }
 
     void release() noexcept {
+        if (drum_) return;
+        if (delay_ > 0) { active_ = false; return; }  // released before it sounded
         pitchEg_.release();
         filterEg_.release();
         ampEg_.release();
     }
 
+    // Taken for a new note: fades out within kStealFadeSeconds.
+    void fadeOut() noexcept {
+        fading_ = true;
+        if (delay_ > 0) active_ = false;
+    }
+
     void kill() noexcept { active_ = false; }
 
     bool active() const noexcept { return active_; }
+    bool fading() const noexcept { return fading_; }
     bool releasing() const noexcept { return ampEg_.released(); }
     int note() const noexcept { return note_; }
     std::uint64_t order() const noexcept { return order_; }
@@ -83,31 +105,57 @@ public:
     // Adds n frames to left/right.
     void render(float* left, float* right, int n, const Controls& c) noexcept {
         if (!active_) return;
-        const MipLevel& lv = sample_->level(level_);
+        int i = 0;
+        if (delay_ > 0) {
+            const int wait = std::min(delay_, n);
+            delay_ -= wait;
+            i = wait;
+        }
         const Sinc& sinc = Sinc::table();
-        const double end = lv.frames;
-        const double loopLen = lv.loopLength;
-        for (int i = 0; i < n; ++i) {
+        const MipLevel* lv = &sample_->level(level_);
+        for (; i < n; ++i) {
             if (counter_ == 0) {
                 if (!control(c)) { active_ = false; return; }
+                lv = &sample_->level(level_);  // control() may change the level
                 counter_ = kControlBlock;
             }
             --counter_;
-            if (!loop_ && pos_ >= end) { active_ = false; return; }
+            if (!loop_ && pos_ >= lv->frames) { active_ = false; return; }
 
             const int ip = static_cast<int>(pos_);
-            float x = sinc.interpolate(lv.at(ip), pos_ - ip, cutoffIndex_);
+            float x = sinc.interpolate(lv->at(ip), pos_ - ip, cutoffIndex_);
             x = vdf_.process(x) * gain_;
             gain_ += gainInc_;
+            if (fading_) {
+                fadeGain_ -= fadeDec_;
+                if (fadeGain_ <= 0.0f) { active_ = false; return; }
+                x *= fadeGain_;
+            }
             left[i] += x * panL_;
             right[i] += x * panR_;
 
             pos_ += step_;
-            if (loop_) while (pos_ >= end) pos_ -= loopLen;
+            if (loop_) while (pos_ >= lv->frames) pos_ -= lv->loopLength;
         }
     }
 
 private:
+    // The mip level at which a step lands in [1, 2) (or as close as there is).
+    int levelFor(double absoluteStep) const noexcept {
+        int l = 0;
+        while (l + 1 < sample_->levels() && absoluteStep / std::ldexp(1.0, l) >= 2.0) ++l;
+        return l;
+    }
+
+    // Moves to another mip level, keeping the position in the sound.
+    void switchLevel(int l) noexcept {
+        if (l == level_) return;
+        pos_ = std::ldexp(pos_, level_ - l);
+        level_ = l;
+        const MipLevel& lv = sample_->level(level_);
+        if (loop_) while (pos_ >= lv.frames) pos_ -= lv.loopLength;
+    }
+
     // Advances the EGs and the MG one control block; false when the voice ended.
     bool control(const Controls& c) noexcept {
         const Program& p = *prog_;
@@ -122,7 +170,9 @@ private:
         // pitch
         const double mgPitch = curves::depth(p.mgPitch) + c.modWheel * curves::depth(p.modWheelPitch);
         const double semis = 12.0 * curves::depth(p.pitchEgIntensity) * pe + 12.0 * std::min(1.0, mgPitch) * m;
-        step_ = baseStep_ * c.bend * std::pow(2.0, semis / 12.0) / std::ldexp(1.0, level_);
+        const double absolute = baseStep_ * c.bend * std::pow(2.0, semis / 12.0);
+        switchLevel(levelFor(absolute));
+        step_ = absolute / std::ldexp(1.0, level_);
         cutoffIndex_ = Sinc::indexFor(Sinc::cutoffForStep(step_));
 
         // filter: octaves above the panel cutoff
@@ -150,6 +200,10 @@ private:
     std::uint64_t order_ = 0;
     double rate_ = 48000.0;
     bool loop_ = false;
+    bool drum_ = false;
+    bool fading_ = false;
+    float fadeGain_ = 1.0f, fadeDec_ = 1.0f;
+    int delay_ = 0;
     int level_ = 0;
     int cutoffIndex_ = 0;
     double baseStep_ = 1.0;
