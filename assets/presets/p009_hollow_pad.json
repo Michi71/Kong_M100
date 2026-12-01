@@ -1,0 +1,29 @@
+{
+ "category": "Pad",
+ "format": 1,
+ "name": "Hollow Pad",
+ "params": {
+  "fx1_a": 25,
+  "fx1_b": 60,
+  "fx1_bal": 40,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Chorus",
+  "fx2_a": 70,
+  "fx2_b": 15,
+  "fx2_bal": 30,
+  "fx2_c": 60,
+  "fx2_type": "Hall",
+  "mg_freq": 40,
+  "mg_pitch": 10,
+  "osc1_ms": "Hollow",
+  "vda_eg_al": 99,
+  "vda_eg_at": 60,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 65,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 60
+ },
+ "type": "program"
+}

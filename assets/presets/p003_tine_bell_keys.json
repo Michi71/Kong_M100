@@ -1,0 +1,33 @@
+{
+ "category": "Keys",
+ "format": 1,
+ "name": "Tine Bell Keys",
+ "params": {
+  "fx1_a": 30,
+  "fx1_b": 40,
+  "fx1_bal": 35,
+  "fx1_c": 30,
+  "fx1_type": "Stereo Chorus",
+  "fx2_a": 45,
+  "fx2_b": 8,
+  "fx2_bal": 20,
+  "fx2_c": 50,
+  "fx2_type": "Hall",
+  "osc1_ms": "Sine",
+  "osc2_level": 60,
+  "osc2_ms": "Bell Harm",
+  "osc2_octave": "4'",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 50,
+  "vda_eg_dt": 60,
+  "vda_eg_rt": 40,
+  "vda_eg_st": 70,
+  "vda_eg_sus": 0,
+  "vda_vel": 80,
+  "vdf_cutoff": 75,
+  "vdf_vel": 40
+ },
+ "type": "program"
+}

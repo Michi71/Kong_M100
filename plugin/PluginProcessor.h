@@ -8,10 +8,18 @@
 #include <m100/engine.h>
 
 #include "Parameters.h"
+#include "PresetBank.h"
 #include "SfzLoader.h"
 
+// Two play modes, as on the workstations this follows:
+//  - Program: the host parameters are the program being played and edited.
+//  - Combi: up to eight timbres, each a factory program with its own key and
+//    velocity range, transpose, level and pan. The FX parameters are the
+//    combination's effects; the other program parameters are not heard.
 class KongM100Processor final : public juce::AudioProcessor {
 public:
+    using Timbres = std::array<m100plug::TimbreSetting, m100::Combination::kTimbres>;
+
     KongM100Processor();
     ~KongM100Processor() override = default;
 
@@ -30,10 +38,11 @@ public:
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override { return 12.0; }  // longest reverb
 
-    int getNumPrograms() override { return 1; }
-    int getCurrentProgram() override { return 0; }
-    void setCurrentProgram(int) override {}
-    const juce::String getProgramName(int) override { return "Init"; }
+    // Host programs: the factory programs.
+    int getNumPrograms() override;
+    int getCurrentProgram() override { return std::max(0, programIndex_); }
+    void setCurrentProgram(int index) override { loadProgram(index); }
+    const juce::String getProgramName(int index) override;
     void changeProgramName(int, const juce::String&) override {}
 
     void getStateInformation(juce::MemoryBlock& destData) override;
@@ -42,17 +51,27 @@ public:
     juce::AudioProcessorValueTreeState& parameters() noexcept { return apvts_; }
     const m100::Engine& engine() const noexcept { return engine_; }
 
+    // ---- presets and modes (message thread)
+    bool combiMode() const;
+    void setCombiMode(bool on);
+    void loadProgram(int index);  // factory program into the edit parameters
+    void loadCombi(int index);    // factory combination: timbres and FX
+    int programIndex() const noexcept { return programIndex_; }  // -1: edited / init
+    int combiIndex() const noexcept { return combiIndex_; }
+    const Timbres& timbres() const noexcept { return timbres_; }
+    void setTimbre(int i, const m100plug::TimbreSetting& t);
+
     // The user multisound slot (the last entry of the library, after the
     // built-in waves and kit). Loading puts the SFZ there and points OSC 1 at
-    // it (message thread). On failure the slot keeps its sound. The path is
-    // saved with the plugin state.
+    // it. On failure the slot keeps its sound. The path is saved with the
+    // plugin state.
     m100plug::LoadResult loadMultisound(const juce::File& sfz);
     void clearUserMultisound();
     juce::String multisoundName() const;
     const juce::File& multisoundFile() const noexcept { return sfzFile_; }
     static int userSlot();
 
-    // All parameters back to their defaults (the init program).
+    // All program parameters back to their defaults (the init program).
     void resetToInit();
 
     static constexpr double kBendRange = 2.0;  // semitones
@@ -61,16 +80,26 @@ public:
     juce::MidiKeyboardState& keyboardState() noexcept { return keyboard_; }
 
 private:
+    void setUser(std::shared_ptr<const m100::Instrument> inst);
+    void handleMidi(const juce::MidiMessage& msg);
+    void setValue(int specIndex, int value);
+    void rebuildCombination();
+
     juce::AudioProcessorValueTreeState apvts_;
     std::atomic<float>* volume_ = nullptr;
+    std::atomic<float>* playMode_ = nullptr;
     m100plug::ProgramReader programReader_;
     m100::Engine engine_;
     juce::MidiKeyboardState keyboard_;
     std::shared_ptr<const m100::Instrument> user_;
     juce::File sfzFile_;
 
-    void setUser(std::shared_ptr<const m100::Instrument> inst);
-    void handleMidi(const juce::MidiMessage& msg);
+    int programIndex_ = -1, combiIndex_ = -1;
+    Timbres timbres_{};
+    // the resolved combination, handed to the audio thread under the lock
+    juce::SpinLock combiLock_;
+    m100::Combination combi_;
+    m100::Combination audioCombi_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(KongM100Processor)
 };

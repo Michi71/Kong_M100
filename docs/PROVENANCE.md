@@ -40,6 +40,13 @@ checks"):
 | EQ | RBJ cookbook biquads; master shelves at 200 Hz / 6 kHz | textbook | M5 |
 | Knob curves | reverb time `0.2 · 60^(k/99)` s, delay `0.01 + 1.49·(k/99)²` s, damping `1.5 · 12^((99−k)/99)` kHz | own choice | M5 |
 
+## Presets
+
+The factory programs and combinations (`assets/presets/`) are written by
+`tools/presets/make_presets.py` from parameter values chosen for this
+project; their names are its own. None is a transcription of another
+instrument's factory sound.
+
 ## Samples
 
 | Source folder | License | Origin |

@@ -1,15 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Michi71
 //
-// M2 editor: the multisound selector and one row of controls per program
-// section, generated from the parameter table. The designed panel follows
-// with M6.
+// The panel: a header (play mode, preset browser, user multisound, volume),
+// three pages (Program, Effects, Combi) and an on-screen keyboard. The
+// Program and Effects pages are laid out from the parameter table; the
+// Combi page edits the eight timbres.
 #pragma once
 
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include "PluginProcessor.h"
+
+class KongLook final : public juce::LookAndFeel_V4 {
+public:
+    KongLook();
+    void drawRotarySlider(juce::Graphics&, int x, int y, int w, int h, float pos, float start, float end,
+                          juce::Slider&) override;
+    static const juce::Colour kBack, kPanel, kAccent, kText, kDim;
+};
 
 class KongM100Editor final : public juce::AudioProcessorEditor, private juce::Timer {
 public:
@@ -18,6 +27,9 @@ public:
 
     void paint(juce::Graphics&) override;
     void resized() override;
+
+    enum class Page { Program, Effects, Combi };
+    void showPage(Page p);  // public for the snapshot test
 
 private:
     struct Control {
@@ -31,22 +43,44 @@ private:
         std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> cAtt;
     };
 
-    void timerCallback() override;  // FX knob names follow the chosen type
+    struct TimbreRow {
+        juce::ToggleButton on;
+        juce::ComboBox program;
+        std::array<juce::Slider, 7> values;  // lo key, hi key, lo vel, hi vel, transpose, level, pan
+    };
+
+    void timerCallback() override;
     void chooseMultisound();
     void updateLabel();
+    void refreshPresetList();
+    void stepPreset(int delta);
+    void pushTimbre(int i);
+    void pullTimbres();
+    bool isGroupOnPage(const juce::String& group, Page p) const;
 
     KongM100Processor& proc_;
+    KongLook look_;
+    Page page_ = Page::Program;
+
+    juce::TextButton modeProgram_{"PROGRAM"}, modeCombi_{"COMBI"};
+    juce::ComboBox preset_;
+    juce::TextButton prev_{"<"}, next_{">"};
     juce::TextButton load_{"Load SFZ..."};
-    juce::TextButton init_{"Init Program"};
+    juce::TextButton init_{"Init"};
     juce::Label name_;
     std::unique_ptr<juce::FileChooser> chooser_;
     juce::Slider volume_;
     juce::AudioProcessorValueTreeState::SliderAttachment volumeAttachment_;
+    std::array<juce::TextButton, 3> pageButtons_;
+
     std::vector<Control> controls_;
     juce::StringArray groups_;
+    std::array<TimbreRow, m100::Combination::kTimbres> rows_;
     juce::MidiKeyboardComponent keyboard_;
+    bool lastCombi_ = false;
+    int lastPresetShown_ = -2;
 
-    static constexpr int kHeader = 64, kRow = 92, kCell = 76, kGroupLabel = 96, kKeys = 60;
+    static constexpr int kHeader = 96, kRow = 82, kCell = 72, kGroupLabel = 92, kKeys = 64, kTimbreRow = 34;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(KongM100Editor)
 };

@@ -1,0 +1,31 @@
+{
+ "category": "Lead",
+ "format": 1,
+ "name": "Saw Lead",
+ "params": {
+  "fx1_a": 50,
+  "fx1_b": 35,
+  "fx1_bal": 22,
+  "fx1_c": 50,
+  "fx1_type": "Stereo Delay",
+  "fx2_a": 40,
+  "fx2_b": 5,
+  "fx2_bal": 15,
+  "fx2_c": 50,
+  "fx2_type": "Room",
+  "mg_freq": 55,
+  "mg_wheel": 40,
+  "osc1_ms": "Saw",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 25,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 60,
+  "vdf_mode": "LP 24",
+  "vdf_res": 30
+ },
+ "type": "program"
+}

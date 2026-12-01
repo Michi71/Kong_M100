@@ -144,12 +144,20 @@ TEST_CASE("host parameters reach the engine's program", "[plugin][program]") {
 
 TEST_CASE("editor snapshot", "[.snapshot]") {
     KongM100Processor p;
+    p.setCombiMode(true);
     std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
-    const auto img = ed->createComponentSnapshot(ed->getLocalBounds());
-    const juce::File out(juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT", "/tmp/m100_editor.png"));
-    out.deleteFile();
-    juce::FileOutputStream os(out);
-    juce::PNGImageFormat().writeImageToStream(img, os);
+    auto* k = dynamic_cast<KongM100Editor*>(ed.get());
+    REQUIRE(k != nullptr);
+    const juce::File base(juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT", "/tmp/m100_editor.png"));
+    const char* names[3] = {"program", "effects", "combi"};
+    for (int i = 0; i < 3; ++i) {
+        k->showPage(static_cast<KongM100Editor::Page>(i));
+        const auto img = ed->createComponentSnapshot(ed->getLocalBounds());
+        const auto out = base.getSiblingFile(base.getFileNameWithoutExtension() + "_" + names[i] + ".png");
+        out.deleteFile();
+        juce::FileOutputStream os(out);
+        juce::PNGImageFormat().writeImageToStream(img, os);
+    }
 }
 
 TEST_CASE("a note-on in the middle of a block starts there", "[plugin]") {

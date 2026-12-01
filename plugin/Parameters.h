@@ -25,7 +25,14 @@ const std::vector<ParamSpec>& paramSpecs();
 
 juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
-// Raw-value pointers resolved once; read() fills a Program on the audio thread.
+// "Program values": one int per paramSpecs() entry, in panel units (a
+// choice gives min + its index, e.g. octave -1..1).
+std::vector<int> defaultValues();
+int indexOfSpec(const juce::String& id);  // -1 if unknown
+m100::Program programFromValues(const std::vector<int>& values) noexcept;
+
+// Raw-value pointers resolved once; read() fills a Program on the audio
+// thread without allocating.
 class ProgramReader {
 public:
     explicit ProgramReader(juce::AudioProcessorValueTreeState& s);
@@ -33,6 +40,7 @@ public:
 
 private:
     std::vector<std::atomic<float>*> v_;  // in paramSpecs() order
+    mutable std::vector<int> values_;
 };
 
 }  // namespace m100plug

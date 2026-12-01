@@ -1,0 +1,26 @@
+{
+ "category": "Lead",
+ "format": 1,
+ "name": "Sine Flute",
+ "params": {
+  "fx1_a": 50,
+  "fx1_b": 10,
+  "fx1_bal": 25,
+  "fx1_c": 50,
+  "fx1_type": "Hall",
+  "fx2_type": "Off",
+  "mg_delay": 45,
+  "mg_freq": 52,
+  "mg_pitch": 9,
+  "osc1_ms": "Sine",
+  "osc1_octave": "4'",
+  "vda_eg_al": 99,
+  "vda_eg_at": 25,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 25,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

@@ -1,0 +1,27 @@
+{
+ "category": "Organ",
+ "format": 1,
+ "name": "Perc Organ",
+ "params": {
+  "fx1_a": 30,
+  "fx1_b": 5,
+  "fx1_bal": 18,
+  "fx1_c": 50,
+  "fx1_type": "Room",
+  "fx2_a": 0,
+  "fx2_b": 40,
+  "fx2_bal": 60,
+  "fx2_c": 60,
+  "fx2_type": "Rotary Speaker",
+  "osc1_ms": "Organ Perc",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 80,
+  "vda_eg_dt": 40,
+  "vda_eg_rt": 12,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 80,
+  "vdf_cutoff": 90
+ },
+ "type": "program"
+}

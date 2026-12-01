@@ -36,6 +36,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Provenance (no ROM data, every sample licensed)
         run: tools/check_provenance.sh
+      - name: Factory presets match their generator
+        run: |
+          python3 -I tools/presets/make_presets.py assets/presets
+          git diff --exit-code assets/presets
 
   build:
     name: ${{ matrix.name }}

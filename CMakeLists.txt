@@ -72,6 +72,11 @@ clap_juce_extensions_plugin(TARGET "${PROJECT_NAME}"
     CLAP_ID "${BUNDLE_ID}"
     CLAP_FEATURES instrument synthesizer stereo)
 
+# Factory presets (tools/presets/make_presets.py), compiled in.
+file(GLOB M100_FACTORY_PRESETS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/presets/*.json")
+juce_add_binary_data(KongM100Presets HEADER_NAME PresetData.h NAMESPACE PresetData SOURCES ${M100_FACTORY_PRESETS})
+set_target_properties(KongM100Presets PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
+
 add_library(SharedCode INTERFACE)
 target_compile_features(SharedCode INTERFACE cxx_std_20)
 if(MSVC)
@@ -93,6 +98,7 @@ target_compile_definitions(SharedCode
 target_link_libraries(SharedCode
     INTERFACE
     m100::engine
+    KongM100Presets
     juce_audio_utils
     juce_audio_processors
     juce_dsp

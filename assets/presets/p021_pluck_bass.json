@@ -1,0 +1,31 @@
+{
+ "category": "Bass",
+ "format": 1,
+ "name": "Pluck Bass",
+ "params": {
+  "fx1_type": "Off",
+  "fx2_type": "Off",
+  "osc1_ms": "Saw",
+  "osc1_octave": "16'",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 60,
+  "vda_eg_dt": 60,
+  "vda_eg_rt": 15,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 60,
+  "vdf_cutoff": 30,
+  "vdf_eg_al": 99,
+  "vdf_eg_at": 0,
+  "vdf_eg_bl": 0,
+  "vdf_eg_dt": 40,
+  "vdf_eg_int": 45,
+  "vdf_eg_rl": 0,
+  "vdf_eg_rt": 20,
+  "vdf_eg_sl": 0,
+  "vdf_eg_st": 0,
+  "vdf_eg_sus": 0,
+  "vdf_vel": 40
+ },
+ "type": "program"
+}

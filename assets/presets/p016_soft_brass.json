@@ -1,0 +1,33 @@
+{
+ "category": "Brass",
+ "format": 1,
+ "name": "Soft Brass",
+ "params": {
+  "fx1_a": 50,
+  "fx1_b": 10,
+  "fx1_bal": 25,
+  "fx1_c": 50,
+  "fx1_type": "Hall",
+  "fx2_type": "Off",
+  "osc1_ms": "Brassy",
+  "vda_eg_al": 99,
+  "vda_eg_at": 30,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 35,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 45,
+  "vdf_eg_al": 99,
+  "vdf_eg_at": 40,
+  "vdf_eg_bl": 50,
+  "vdf_eg_dt": 55,
+  "vdf_eg_int": 35,
+  "vdf_eg_rl": 0,
+  "vdf_eg_rt": 40,
+  "vdf_eg_sl": 0,
+  "vdf_eg_st": 0,
+  "vdf_eg_sus": 45
+ },
+ "type": "program"
+}

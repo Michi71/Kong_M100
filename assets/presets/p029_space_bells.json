@@ -1,0 +1,32 @@
+{
+ "category": "FX",
+ "format": 1,
+ "name": "Space Bells",
+ "params": {
+  "fx1_a": 55,
+  "fx1_b": 60,
+  "fx1_bal": 35,
+  "fx1_c": 60,
+  "fx1_type": "Ping-Pong Delay",
+  "fx2_a": 85,
+  "fx2_b": 20,
+  "fx2_bal": 40,
+  "fx2_c": 50,
+  "fx2_type": "Ensemble Hall",
+  "mg_freq": 70,
+  "mg_pitch": 0,
+  "mg_vdf": 0,
+  "mg_wave": "S&H",
+  "osc1_ms": "Bell Harm",
+  "osc1_octave": "4'",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 30,
+  "vda_eg_dt": 70,
+  "vda_eg_rt": 75,
+  "vda_eg_st": 80,
+  "vda_eg_sus": 0,
+  "vdf_cutoff": 85
+ },
+ "type": "program"
+}

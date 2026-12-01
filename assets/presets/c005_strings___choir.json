@@ -1,0 +1,50 @@
+{
+ "category": "Layer",
+ "format": 1,
+ "fx": {
+  "fx1_a": 25,
+  "fx1_b": 50,
+  "fx1_bal": 35,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble",
+  "fx2_a": 75,
+  "fx2_b": 15,
+  "fx2_bal": 35,
+  "fx2_c": 40,
+  "fx2_type": "Concert Hall"
+ },
+ "name": "Strings & Choir",
+ "timbres": [
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Dark Strings",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 65,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": -20,
+   "program": "Choir Oo",
+   "transpose": 12
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 60,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 20,
+   "program": "Vox Pad",
+   "transpose": 0
+  }
+ ],
+ "type": "combi"
+}

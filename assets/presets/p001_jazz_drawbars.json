@@ -1,0 +1,27 @@
+{
+ "category": "Organ",
+ "format": 1,
+ "name": "Jazz Drawbars",
+ "params": {
+  "fx1_a": 0,
+  "fx1_b": 40,
+  "fx1_bal": 70,
+  "fx1_c": 50,
+  "fx1_type": "Rotary Speaker",
+  "fx2_a": 25,
+  "fx2_b": 5,
+  "fx2_bal": 15,
+  "fx2_c": 50,
+  "fx2_type": "Room",
+  "osc1_ms": "Organ Jazz",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 10,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 85
+ },
+ "type": "program"
+}

@@ -27,6 +27,8 @@ struct OscStart {
     double gain = 1.0;       // oscillator level
     int delaySamples = 0;    // silent wait before the voice starts
     bool drum = false;       // one-shot, ignores key release
+    int key = -1;            // the key that started it (before transpose), for key-off
+    float pan = 0.0f;        // -1..1, added to the zone's pan
 };
 
 // Performance controls shared by all voices.
@@ -45,6 +47,7 @@ public:
         sample_ = &s;
         prog_ = &prog;
         note_ = note;
+        key_ = osc.key >= 0 ? osc.key : note;
         velocity_ = velocity;
         order_ = order;
         rate_ = outRate;
@@ -60,7 +63,7 @@ public:
         fadeGain_ = 1.0f;
         fadeDec_ = static_cast<float>(1.0 / std::max(1.0, kStealFadeSeconds * outRate));
 
-        const double p = (std::clamp(z.pan, -1.0f, 1.0f) + 1.0) * Sinc::kPi / 4.0;
+        const double p = (std::clamp(z.pan + osc.pan, -1.0f, 1.0f) + 1.0) * Sinc::kPi / 4.0;
         const double zoneGain = std::pow(10.0, z.gainDb / 20.0) * osc.gain;
         panL_ = static_cast<float>(zoneGain * std::cos(p));
         panR_ = static_cast<float>(zoneGain * std::sin(p));
@@ -97,6 +100,7 @@ public:
     bool fading() const noexcept { return fading_; }
     bool releasing() const noexcept { return ampEg_.released(); }
     int note() const noexcept { return note_; }
+    int key() const noexcept { return key_; }
     std::uint64_t order() const noexcept { return order_; }
     int mipLevel() const noexcept { return level_; }
     double step() const noexcept { return step_; }
@@ -196,6 +200,7 @@ private:
     const Program* prog_ = nullptr;
     bool active_ = false;
     int note_ = -1;
+    int key_ = -1;
     int velocity_ = 0;
     std::uint64_t order_ = 0;
     double rate_ = 48000.0;

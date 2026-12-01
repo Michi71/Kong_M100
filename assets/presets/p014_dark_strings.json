@@ -1,0 +1,28 @@
+{
+ "category": "Strings",
+ "format": 1,
+ "name": "Dark Strings",
+ "params": {
+  "fx1_a": 20,
+  "fx1_b": 45,
+  "fx1_bal": 35,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Chorus",
+  "fx2_a": 65,
+  "fx2_b": 10,
+  "fx2_bal": 30,
+  "fx2_c": 70,
+  "fx2_type": "Hall",
+  "osc1_ms": "Soft Saw",
+  "vda_eg_al": 99,
+  "vda_eg_at": 52,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 62,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 45,
+  "vdf_vel": 30
+ },
+ "type": "program"
+}

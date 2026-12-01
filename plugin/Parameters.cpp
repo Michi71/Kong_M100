@@ -100,6 +100,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout() {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         juce::ParameterID{"volume", 1}, "Volume", juce::NormalisableRange<float>(0.0f, 1.0f), 0.8f));
+    layout.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"play_mode", 1}, "Play Mode",
+                                                            juce::StringArray{"Program", "Combi"}, 0));
     for (const auto& s : paramSpecs()) {
         const juce::String name = s.group + " " + s.name;
         if (!s.choices.isEmpty())
@@ -111,19 +113,40 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout() {
     return layout;
 }
 
-ProgramReader::ProgramReader(juce::AudioProcessorValueTreeState& s) {
+ProgramReader::ProgramReader(juce::AudioProcessorValueTreeState& s) : values_(paramSpecs().size(), 0) {
     for (const auto& p : paramSpecs()) v_.push_back(s.getRawParameterValue(p.id));
 }
 
 m100::Program ProgramReader::read() const noexcept {
+    // raw values: int params give their value, choice params their index
+    const auto& specs = paramSpecs();
+    for (std::size_t i = 0; i < specs.size(); ++i) {
+        const int raw = juce::roundToInt(v_[i]->load());
+        values_[i] = specs[i].choices.isEmpty() ? raw : raw + specs[i].min;
+    }
+    return programFromValues(values_);
+}
+
+std::vector<int> defaultValues() {
+    std::vector<int> v;
+    for (const auto& s : paramSpecs()) v.push_back(s.def);
+    return v;
+}
+
+int indexOfSpec(const juce::String& id) {
+    const auto& specs = paramSpecs();
+    for (std::size_t i = 0; i < specs.size(); ++i)
+        if (specs[i].id == id) return static_cast<int>(i);
+    return -1;
+}
+
+m100::Program programFromValues(const std::vector<int>& values) noexcept {
     m100::Program p;
     std::size_t i = 0;
     const auto& specs = paramSpecs();
-    // raw values: int params give their value, choice params their index
     auto next = [&]() {
         const auto& s = specs[i];
-        const float raw = v_[i++]->load();
-        return s.choices.isEmpty() ? juce::roundToInt(raw) : juce::roundToInt(raw) + s.min;
+        return juce::jlimit(s.min, s.max, values[i++]);
     };
     auto eg = [&](m100::EgParams& e, bool bipolar) {
         if (bipolar) e.startLevel = next();

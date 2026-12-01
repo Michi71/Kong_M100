@@ -1,0 +1,25 @@
+{
+ "category": "Mallet",
+ "format": 1,
+ "name": "Wood Mallet",
+ "params": {
+  "fx1_a": 35,
+  "fx1_b": 5,
+  "fx1_bal": 20,
+  "fx1_c": 40,
+  "fx1_type": "Room",
+  "fx2_type": "Off",
+  "osc1_ms": "Triangle",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 0,
+  "vda_eg_dt": 45,
+  "vda_eg_rt": 30,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 0,
+  "vda_vel": 90,
+  "vdf_cutoff": 60,
+  "vdf_kbd": 60
+ },
+ "type": "program"
+}

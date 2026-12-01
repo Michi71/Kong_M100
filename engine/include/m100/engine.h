@@ -18,6 +18,7 @@
 
 #include "m100/curves.h"
 #include "m100/instrument.h"
+#include "m100/combination.h"
 #include "m100/program.h"
 #include "m100/voice.h"
 
@@ -55,38 +56,52 @@ public:
     // Shorthand for tests and simple hosts: a library of one, OSC 1 on it.
     void setInstrument(std::shared_ptr<const Instrument> inst) noexcept {
         setLibrary({std::move(inst)});
-        program_.osc1.multisound = 0;
+        combi_.timbres[0].program.osc1.multisound = 0;
     }
 
     // Copied; EG shapes apply from the next note, everything else at once.
-    void setProgram(const Program& p) noexcept {
-        program_ = p;
-        effects_.configure(p.fx);
+    // A program plays as a combination of one timbre with its own effects.
+    void setProgram(const Program& p) noexcept { setCombination(Combination::single(p)); }
+
+    void setCombination(const Combination& c) noexcept {
+        combi_ = c;
+        effects_.configure(c.fx);
     }
-    const Program& program() const noexcept { return program_; }
+    const Combination& combination() const noexcept { return combi_; }
+    const Program& program() const noexcept { return combi_.timbres[0].program; }
 
     void noteOn(int note, int velocity) noexcept {
         if (note < 0 || note > 127) return;
         if (velocity <= 0) { noteOff(note); return; }
         sustained_[static_cast<std::size_t>(note)] = false;
-        const Program& p = program_;
-        const double tune = p.tuneCents / 100.0;
-        switch (p.mode) {
-            case OscMode::Single:
-                startOsc(p.osc1, {12.0 * p.osc1.octave + tune, curves::ampGain(p.osc1.level), 0, false}, note, velocity);
-                break;
-            case OscMode::Double: {
-                startOsc(p.osc1, {12.0 * p.osc1.octave + tune, curves::ampGain(p.osc1.level), 0, false}, note, velocity);
-                const int delay = static_cast<int>(curves::egSeconds(p.osc2Delay) * sampleRate_);
-                startOsc(p.osc2,
-                         {12.0 * p.osc2.octave + p.osc2Interval + p.osc2Detune / 100.0 + tune,
-                          curves::ampGain(p.osc2.level), delay, false},
-                         note, velocity);
-                break;
+        for (const Timbre& t : combi_.timbres) {
+            if (!t.plays(note, velocity)) continue;
+            const int n = note + t.transpose;
+            if (n < 0 || n > 127) continue;
+            const Program& p = t.program;
+            const double tune = p.tuneCents / 100.0;
+            const double level = curves::ampGain(t.level);
+            const float pan = static_cast<float>(std::clamp(t.pan, -50, 50)) / 50.0f;
+            auto os = [&](double semis, int oscLevel, int delay, bool drum) {
+                return OscStart{semis, curves::ampGain(oscLevel) * level, delay, drum, note, pan};
+            };
+            switch (p.mode) {
+                case OscMode::Single:
+                    startOsc(t, p.osc1, os(12.0 * p.osc1.octave + tune, p.osc1.level, 0, false), n, velocity);
+                    break;
+                case OscMode::Double: {
+                    startOsc(t, p.osc1, os(12.0 * p.osc1.octave + tune, p.osc1.level, 0, false), n, velocity);
+                    const int delay = static_cast<int>(curves::egSeconds(p.osc2Delay) * sampleRate_);
+                    startOsc(t, p.osc2,
+                             os(12.0 * p.osc2.octave + p.osc2Interval + p.osc2Detune / 100.0 + tune, p.osc2.level,
+                                delay, false),
+                             n, velocity);
+                    break;
+                }
+                case OscMode::Drum:
+                    startOsc(t, p.osc1, os(tune, p.osc1.level, 0, true), n, velocity);
+                    break;
             }
-            case OscMode::Drum:
-                startOsc(p.osc1, {tune, curves::ampGain(p.osc1.level), 0, true}, note, velocity);
-                break;
         }
     }
 
@@ -94,7 +109,7 @@ public:
         if (note < 0 || note > 127) return;
         if (sustain_) { sustained_[static_cast<std::size_t>(note)] = true; return; }
         for (auto& v : voices_)
-            if (v.active() && v.note() == note) v.release();
+            if (v.active() && v.key() == note) v.release();
     }
 
     void sustain(bool on) noexcept {
@@ -140,14 +155,14 @@ public:
     const Voice& voice(int i) const noexcept { return voices_[static_cast<std::size_t>(i)]; }
 
 private:
-    void startOsc(const Osc& o, const OscStart& os, int note, int velocity) noexcept {
+    void startOsc(const Timbre& t, const Osc& o, const OscStart& os, int note, int velocity) noexcept {
         const Instrument* inst = multisound(o.multisound);
         if (!inst) return;
         for (const Zone& z : inst->zones) {
             if (!z.matches(note, velocity)) continue;
             if (z.sample < 0 || z.sample >= static_cast<int>(inst->samples.size())) continue;
             Voice& v = allocate();
-            v.start(inst->samples[static_cast<std::size_t>(z.sample)], z, program_, os, note, velocity, sampleRate_,
+            v.start(inst->samples[static_cast<std::size_t>(z.sample)], z, t.program, os, note, velocity, sampleRate_,
                     ++order_);
         }
     }
@@ -181,7 +196,7 @@ private:
     std::vector<std::shared_ptr<const Instrument>> library_;
     std::array<Voice, kPool> voices_{};
     std::uint64_t order_ = 0;
-    Program program_;
+    Combination combi_ = Combination::single(Program{});
     fx::Effects effects_;
     Controls controls_;
     bool sustain_ = false;

@@ -1,0 +1,24 @@
+{
+ "category": "Lead",
+ "format": 1,
+ "name": "Pulse Lead",
+ "params": {
+  "fx1_a": 40,
+  "fx1_b": 40,
+  "fx1_bal": 30,
+  "fx1_c": 50,
+  "fx1_type": "Chorus-Delay",
+  "fx2_type": "Off",
+  "osc1_ms": "Pulse 10%",
+  "osc1_octave": "4'",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 20,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 65
+ },
+ "type": "program"
+}

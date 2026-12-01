@@ -12,6 +12,10 @@ const std::vector<std::shared_ptr<const m100::Instrument>>& builtIns() {
     static const auto lib = m100::waves::builtIns();
     return lib;
 }
+
+const m100plug::PresetBank& bank() { return m100plug::PresetBank::factory(); }
+
+bool isFxSpec(const juce::String& id) { return id.startsWith("fx") || id.startsWith("eq_"); }
 }  // namespace
 
 int KongM100Processor::userSlot() { return static_cast<int>(builtIns().size()); }
@@ -21,8 +25,16 @@ KongM100Processor::KongM100Processor()
       apvts_(*this, nullptr, "KongM100", m100plug::createLayout()),
       programReader_(apvts_) {
     volume_ = apvts_.getRawParameterValue("volume");
+    playMode_ = apvts_.getRawParameterValue("play_mode");
     setUser(nullptr);
+    if (!bank().combis().empty()) {
+        timbres_ = bank().combis().front().timbres;
+        combiIndex_ = 0;
+    }
+    rebuildCombination();
 }
+
+// ---- library
 
 void KongM100Processor::setUser(std::shared_ptr<const m100::Instrument> inst) {
     auto lib = builtIns();
@@ -46,17 +58,80 @@ m100plug::LoadResult KongM100Processor::loadMultisound(const juce::File& sfz) {
     if (res.instrument) {
         sfzFile_ = sfz;
         setUser(res.instrument);
-        if (auto* p = apvts_.getParameter("osc1_ms")) p->setValueNotifyingHost(p->convertTo0to1(static_cast<float>(userSlot())));
+        setValue(m100plug::indexOfSpec("osc1_ms"), userSlot());
+        programIndex_ = -1;
     }
     return res;
 }
 
 juce::String KongM100Processor::multisoundName() const { return user_ ? juce::String(user_->name) : juce::String(); }
 
-void KongM100Processor::resetToInit() {
-    for (auto* p : getParameters())
-        if (auto* r = dynamic_cast<juce::RangedAudioParameter*>(p)) r->setValueNotifyingHost(r->getDefaultValue());
+// ---- presets
+
+void KongM100Processor::setValue(int specIndex, int value) {
+    if (specIndex < 0) return;
+    const auto& s = m100plug::paramSpecs()[static_cast<std::size_t>(specIndex)];
+    if (auto* p = apvts_.getParameter(s.id)) {
+        const int plain = s.choices.isEmpty() ? value : value - s.min;
+        p->setValueNotifyingHost(p->convertTo0to1(static_cast<float>(plain)));
+    }
 }
+
+void KongM100Processor::resetToInit() {
+    const auto defaults = m100plug::defaultValues();
+    for (std::size_t i = 0; i < defaults.size(); ++i) setValue(static_cast<int>(i), defaults[i]);
+    programIndex_ = -1;
+}
+
+int KongM100Processor::getNumPrograms() { return std::max(1, static_cast<int>(bank().programs().size())); }
+
+const juce::String KongM100Processor::getProgramName(int index) {
+    const auto& p = bank().programs();
+    return index >= 0 && index < static_cast<int>(p.size()) ? p[static_cast<std::size_t>(index)].name : juce::String("Init");
+}
+
+void KongM100Processor::loadProgram(int index) {
+    const auto& p = bank().programs();
+    if (index < 0 || index >= static_cast<int>(p.size())) return;
+    const auto& values = p[static_cast<std::size_t>(index)].values;
+    for (std::size_t i = 0; i < values.size(); ++i) setValue(static_cast<int>(i), values[i]);
+    programIndex_ = index;
+}
+
+void KongM100Processor::loadCombi(int index) {
+    const auto& c = bank().combis();
+    if (index < 0 || index >= static_cast<int>(c.size())) return;
+    const auto& preset = c[static_cast<std::size_t>(index)];
+    // FX: defaults, then the combination's values
+    const auto defaults = m100plug::defaultValues();
+    const auto& specs = m100plug::paramSpecs();
+    for (std::size_t i = 0; i < specs.size(); ++i)
+        if (isFxSpec(specs[i].id)) setValue(static_cast<int>(i), defaults[i]);
+    for (const auto& [id, v] : preset.fx) setValue(m100plug::indexOfSpec(id), v);
+    timbres_ = preset.timbres;
+    combiIndex_ = index;
+    rebuildCombination();
+}
+
+void KongM100Processor::setTimbre(int i, const m100plug::TimbreSetting& t) {
+    if (i < 0 || i >= m100::Combination::kTimbres) return;
+    timbres_[static_cast<std::size_t>(i)] = t;
+    rebuildCombination();
+}
+
+void KongM100Processor::rebuildCombination() {
+    auto c = bank().toCombination(timbres_);
+    const juce::SpinLock::ScopedLockType lock(combiLock_);
+    combi_ = std::move(c);
+}
+
+bool KongM100Processor::combiMode() const { return juce::roundToInt(playMode_->load()) == 1; }
+
+void KongM100Processor::setCombiMode(bool on) {
+    if (auto* p = apvts_.getParameter("play_mode")) p->setValueNotifyingHost(on ? 1.0f : 0.0f);
+}
+
+// ---- audio
 
 void KongM100Processor::prepareToPlay(double sampleRate, int samplesPerBlock) {
     engine_.prepare(sampleRate, samplesPerBlock);
@@ -88,7 +163,15 @@ void KongM100Processor::handleMidi(const juce::MidiMessage& msg) {
 void KongM100Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
-    engine_.setProgram(programReader_.read());
+    const m100::Program edit = programReader_.read();
+    if (combiMode()) {
+        // keep the last combination if the editor is writing a new one
+        if (const juce::SpinLock::ScopedTryLockType lock(combiLock_); lock.isLocked()) audioCombi_ = combi_;
+        audioCombi_.fx = edit.fx;
+        engine_.setCombination(audioCombi_);
+    } else {
+        engine_.setProgram(edit);
+    }
     const int n = buffer.getNumSamples();
     keyboard_.processNextMidiBuffer(midi, 0, n, true);
 
@@ -109,29 +192,73 @@ void KongM100Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
 
 juce::AudioProcessorEditor* KongM100Processor::createEditor() { return new KongM100Editor(*this); }
 
+// ---- state
+
 void KongM100Processor::getStateInformation(juce::MemoryBlock& destData) {
     auto state = apvts_.copyState();
     state.setProperty("multisound", sfzFile_.getFullPathName(), nullptr);
+    state.setProperty("program", programIndex_ >= 0 ? getProgramName(programIndex_) : juce::String(), nullptr);
+    juce::ValueTree combi("Combi");
+    combi.setProperty("name", combiIndex_ >= 0 ? bank().combis()[static_cast<std::size_t>(combiIndex_)].name : juce::String(), nullptr);
+    for (const auto& t : timbres_) {
+        juce::ValueTree tv("Timbre");
+        tv.setProperty("on", t.on, nullptr);
+        tv.setProperty("program", t.program >= 0 ? getProgramName(t.program) : juce::String(), nullptr);
+        tv.setProperty("lokey", t.loKey, nullptr);
+        tv.setProperty("hikey", t.hiKey, nullptr);
+        tv.setProperty("lovel", t.loVel, nullptr);
+        tv.setProperty("hivel", t.hiVel, nullptr);
+        tv.setProperty("transpose", t.transpose, nullptr);
+        tv.setProperty("level", t.level, nullptr);
+        tv.setProperty("pan", t.pan, nullptr);
+        combi.appendChild(tv, nullptr);
+    }
+    state.appendChild(combi, nullptr);
     if (auto xml = state.createXml()) copyXmlToBinary(*xml, destData);
 }
 
 void KongM100Processor::setStateInformation(const void* data, int sizeInBytes) {
-    if (auto xml = getXmlFromBinary(data, sizeInBytes); xml && xml->hasTagName(apvts_.state.getType()))
-    {
-        auto state = juce::ValueTree::fromXml(*xml);
-        const juce::String path = state.getProperty("multisound").toString();
-        state.removeProperty("multisound", nullptr);
-        apvts_.replaceState(state);
-        if (path.isEmpty() || !juce::File::isAbsolutePath(path)) {
-            clearUserMultisound();
+    auto xml = getXmlFromBinary(data, sizeInBytes);
+    if (!xml || !xml->hasTagName(apvts_.state.getType())) return;
+    auto state = juce::ValueTree::fromXml(*xml);
+    const juce::String path = state.getProperty("multisound").toString();
+    const juce::String programName = state.getProperty("program").toString();
+    const auto combi = state.getChildWithName("Combi");
+    state.removeProperty("multisound", nullptr);
+    state.removeProperty("program", nullptr);
+    state.removeChild(combi, nullptr);
+    apvts_.replaceState(state);
+    programIndex_ = bank().programIndex(programName);
+
+    if (combi.isValid()) {
+        combiIndex_ = bank().combiIndex(combi.getProperty("name").toString());
+        Timbres ts{};
+        for (int i = 0; i < combi.getNumChildren() && i < m100::Combination::kTimbres; ++i) {
+            const auto tv = combi.getChild(i);
+            auto& t = ts[static_cast<std::size_t>(i)];
+            t.program = bank().programIndex(tv.getProperty("program").toString());
+            t.on = static_cast<bool>(tv.getProperty("on")) && t.program >= 0;
+            t.loKey = tv.getProperty("lokey", 0);
+            t.hiKey = tv.getProperty("hikey", 127);
+            t.loVel = tv.getProperty("lovel", 1);
+            t.hiVel = tv.getProperty("hivel", 127);
+            t.transpose = tv.getProperty("transpose", 0);
+            t.level = tv.getProperty("level", 99);
+            t.pan = tv.getProperty("pan", 0);
+        }
+        timbres_ = ts;
+        rebuildCombination();
+    }
+
+    if (path.isEmpty() || !juce::File::isAbsolutePath(path)) {
+        clearUserMultisound();
+    } else {
+        auto res = m100plug::loadSfz(juce::File(path));
+        if (res.instrument) {
+            sfzFile_ = juce::File(path);
+            setUser(res.instrument);  // keeps the saved oscillator choices
         } else {
-            auto res = m100plug::loadSfz(juce::File(path));
-            if (res.instrument) {
-                sfzFile_ = juce::File(path);
-                setUser(res.instrument);  // keeps the saved oscillator choices
-            } else {
-                clearUserMultisound();  // the file is gone: an empty slot, not a stale sound
-            }
+            clearUserMultisound();  // the file is gone: an empty slot, not a stale sound
         }
     }
 }

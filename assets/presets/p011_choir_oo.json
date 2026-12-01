@@ -1,0 +1,30 @@
+{
+ "category": "Choir",
+ "format": 1,
+ "name": "Choir Oo",
+ "params": {
+  "fx1_a": 20,
+  "fx1_b": 40,
+  "fx1_bal": 35,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble",
+  "fx2_a": 70,
+  "fx2_b": 12,
+  "fx2_bal": 30,
+  "fx2_c": 40,
+  "fx2_type": "Concert Hall",
+  "mg_delay": 55,
+  "mg_freq": 48,
+  "mg_pitch": 10,
+  "osc1_ms": "Vox Oo",
+  "vda_eg_al": 99,
+  "vda_eg_at": 55,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 60,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 65
+ },
+ "type": "program"
+}

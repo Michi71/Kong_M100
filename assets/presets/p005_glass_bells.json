@@ -1,0 +1,28 @@
+{
+ "category": "Mallet",
+ "format": 1,
+ "name": "Glass Bells",
+ "params": {
+  "fx1_a": 70,
+  "fx1_b": 15,
+  "fx1_bal": 35,
+  "fx1_c": 30,
+  "fx1_type": "Concert Hall",
+  "fx2_type": "Off",
+  "osc1_ms": "Bell Harm",
+  "osc2_interval": 7,
+  "osc2_level": 50,
+  "osc2_ms": "Sine",
+  "osc2_octave": "4'",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 40,
+  "vda_eg_dt": 75,
+  "vda_eg_rt": 70,
+  "vda_eg_st": 80,
+  "vda_eg_sus": 0,
+  "vdf_cutoff": 90
+ },
+ "type": "program"
+}
