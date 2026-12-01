@@ -1,4 +1,12 @@
-# Kong M100 1.0.0
+# Kong M100 1.0.1
+
+## Fixed in 1.0.1
+- The panel's accent colour came out transparent in the release builds of
+  1.0.0: the knob value rings, LEDs, section names and the "M100" wordmark were
+  invisible. (A static colour was read before it was initialised; only the
+  link-time-optimised release builds were affected.)
+
+## About 1.0.0
 
 The first release: a ROM-free sample-and-synthesis workstation synthesizer
 in the spirit of the late-80s classics, as VST3, AU (macOS), CLAP and a
@@ -30,9 +38,9 @@ Kong M100 is not affiliated with or endorsed by Korg Inc.
 ## Download and install
 | Platform | File | Formats |
 |---|---|---|
-| macOS (Apple silicon + Intel) | KongM100-1.0.0-macOS.zip | VST3, AU, CLAP, Standalone |
-| Windows | KongM100-1.0.0-Windows.zip | VST3, CLAP |
-| Linux | KongM100-1.0.0-Linux.zip | VST3, CLAP, Standalone |
+| macOS (Apple silicon + Intel) | KongM100-1.0.1-macOS.zip | VST3, AU, CLAP, Standalone |
+| Windows | KongM100-1.0.1-Windows.zip | VST3, CLAP |
+| Linux | KongM100-1.0.1-Linux.zip | VST3, CLAP, Standalone |
 
 Unzip and copy the plugins into your plug-in folders:
 - macOS: `~/Library/Audio/Plug-Ins/VST3`, `.../Components` (AU), `.../CLAP`;
