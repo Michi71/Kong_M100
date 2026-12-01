@@ -33,6 +33,29 @@ slide, random to pitch, cutoff, resonance, level, pan, MG rate), MPE
 combinations saved as JSON in `~/Music/Kong M100/Presets` (usable in
 combinations). A panel with Program, Effects, Combi and Mod pages. See [KONZEPT.md](KONZEPT.md).
 
+## Download
+
+[**Kong M100 1.0.0**](https://github.com/Michi71/Kong_M100/releases/tag/v1.0.0)
+– [latest release](https://github.com/Michi71/Kong_M100/releases/latest)
+
+| Platform | File | Formats |
+|---|---|---|
+| macOS (Apple silicon + Intel) | [KongM100-1.0.0-macOS.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.0.0/KongM100-1.0.0-macOS.zip) | VST3, AU, CLAP, Standalone |
+| Windows | [KongM100-1.0.0-Windows.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.0.0/KongM100-1.0.0-Windows.zip) | VST3, CLAP |
+| Linux | [KongM100-1.0.0-Linux.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.0.0/KongM100-1.0.0-Linux.zip) | VST3, CLAP, Standalone |
+
+Copy the plugin into your plug-in folder (macOS: `~/Library/Audio/Plug-Ins/VST3`,
+`Components` for AU, `CLAP`; Windows: `C:\Program Files\Common Files\VST3` and `CLAP`;
+Linux: `~/.vst3`, `~/.clap`). The binaries are not code-signed: on macOS, allow
+them under System Settings → Privacy & Security if Gatekeeper blocks them.
+
+Check a download against `SHA256SUMS.txt` from the release, or verify where it
+was built:
+
+```bash
+gh attestation verify KongM100-1.0.0-macOS.zip -R Michi71/Kong_M100
+```
+
 ## Building
 
 ```bash
