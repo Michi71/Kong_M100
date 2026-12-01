@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2026 Michi71
 #include "PanelComponents.h"
 
+#include "Theme.h"
+
 #include <complex>
 
 #include <m100/curves.h>
@@ -9,8 +11,11 @@
 namespace m100plug {
 
 namespace {
-const juce::Colour kLcdBack{0xffd9962e}, kLcdDark{0xff2b1a06}, kLcdGlow{0xfff2b552};
-const juce::Colour kGraphBack{0xff101215}, kGrid{0xff2a2f37}, kTrace{0xffe8a33d};
+const juce::Colour& kLcdBack = theme::lcdBack;
+const juce::Colour& kLcdDark = theme::lcdInk;
+const juce::Colour& kLcdGlow = theme::lcdGlow;
+const juce::Colour kGraphBack{0xff101215}, kGrid{0xff2a2f37};
+const juce::Colour& kTrace = theme::accent;
 const juce::Colour kText{0xffe9e6df}, kDim{0xff8b9099};
 
 juce::Font mono(float h, bool bold = false) {
@@ -288,7 +293,7 @@ void Wheel::paint(juce::Graphics& g) {
     }
     // position marker
     const float my = w.getBottom() - static_cast<float>(value_) * w.getHeight();
-    g.setColour(juce::Colour(0xffe8a33d));
+    g.setColour(theme::accent);
     g.fillRect(w.getX() + 2, my - 2, w.getWidth() - 4, 4.0f);
 }
 
