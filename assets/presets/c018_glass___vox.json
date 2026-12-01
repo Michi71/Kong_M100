@@ -1,0 +1,40 @@
+{
+ "category": "Layer",
+ "format": 1,
+ "fx": {
+  "fx1_a": 25,
+  "fx1_b": 45,
+  "fx1_bal": 30,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble",
+  "fx2_a": 80,
+  "fx2_b": 15,
+  "fx2_bal": 35,
+  "fx2_c": 40,
+  "fx2_type": "Ensemble Hall"
+ },
+ "name": "Glass & Vox",
+ "timbres": [
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Glass Pad",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 60,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Vox Pad",
+   "transpose": 0
+  }
+ ],
+ "type": "combi"
+}

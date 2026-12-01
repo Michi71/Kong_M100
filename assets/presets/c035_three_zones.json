@@ -1,0 +1,50 @@
+{
+ "category": "Split",
+ "format": 1,
+ "fx": {
+  "fx1_a": 25,
+  "fx1_b": 30,
+  "fx1_bal": 20,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Chorus",
+  "fx2_a": 50,
+  "fx2_b": 10,
+  "fx2_bal": 20,
+  "fx2_c": 40,
+  "fx2_type": "Hall"
+ },
+ "name": "Three Zones",
+ "timbres": [
+  {
+   "hikey": 47,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Finger Bass",
+   "transpose": 0
+  },
+  {
+   "hikey": 71,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 48,
+   "lovel": 1,
+   "pan": 0,
+   "program": "E.Piano",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 72,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Flute",
+   "transpose": 0
+  }
+ ],
+ "type": "combi"
+}

@@ -1,0 +1,31 @@
+{
+ "category": "FX",
+ "format": 1,
+ "name": "Wind Texture",
+ "params": {
+  "fx1_a": 85,
+  "fx1_b": 20,
+  "fx1_bal": 45,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble Hall",
+  "fx2_type": "Off",
+  "mg_freq": 20,
+  "mg_vdf": 70,
+  "osc1_ms": "Vox Oo",
+  "osc2_level": 30,
+  "osc2_ms": "Digital",
+  "osc2_octave": "4'",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 70,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 80,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 60,
+  "vdf_mode": "Band",
+  "vdf_res": 50
+ },
+ "type": "program"
+}

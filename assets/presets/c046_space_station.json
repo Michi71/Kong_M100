@@ -1,0 +1,46 @@
+{
+ "category": "Ensemble",
+ "format": 1,
+ "fx": {
+  "fx1_a": 55,
+  "fx1_b": 50,
+  "fx1_bal": 40,
+  "fx1_c": 85,
+  "fx1_type": "Delay-Hall",
+  "fx2_type": "Off"
+ },
+ "name": "Space Station",
+ "timbres": [
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Wind Texture",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 40,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Random Bleeps",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 55,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Sweep Pad",
+   "transpose": 0
+  }
+ ],
+ "type": "combi"
+}

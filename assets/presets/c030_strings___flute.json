@@ -1,0 +1,36 @@
+{
+ "category": "Split",
+ "format": 1,
+ "fx": {
+  "fx1_a": 65,
+  "fx1_b": 12,
+  "fx1_bal": 28,
+  "fx1_c": 40,
+  "fx1_type": "Concert Hall",
+  "fx2_type": "Off"
+ },
+ "name": "Strings | Flute",
+ "timbres": [
+  {
+   "hikey": 66,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "String Section",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 67,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Flute",
+   "transpose": 0
+  }
+ ],
+ "type": "combi"
+}

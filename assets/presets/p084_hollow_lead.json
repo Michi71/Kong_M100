@@ -1,0 +1,26 @@
+{
+ "category": "Lead",
+ "format": 1,
+ "name": "Hollow Lead",
+ "params": {
+  "fx1_a": 35,
+  "fx1_b": 40,
+  "fx1_bal": 30,
+  "fx1_c": 50,
+  "fx1_type": "Chorus-Delay",
+  "fx2_type": "Off",
+  "mg_delay": 40,
+  "mg_freq": 55,
+  "mg_pitch": 10,
+  "osc1_ms": "Hollow",
+  "osc1_octave": "4'",
+  "vda_eg_al": 99,
+  "vda_eg_at": 10,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 25,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

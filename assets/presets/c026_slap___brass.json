@@ -1,0 +1,36 @@
+{
+ "category": "Split",
+ "format": 1,
+ "fx": {
+  "fx1_a": 35,
+  "fx1_b": 5,
+  "fx1_bal": 18,
+  "fx1_c": 40,
+  "fx1_type": "Room",
+  "fx2_type": "Off"
+ },
+ "name": "Slap | Brass",
+ "timbres": [
+  {
+   "hikey": 54,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Slap Bass",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 55,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Brass Stabs",
+   "transpose": 0
+  }
+ ],
+ "type": "combi"
+}

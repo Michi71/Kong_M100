@@ -1,0 +1,26 @@
+{
+ "category": "Piano",
+ "format": 1,
+ "name": "Dark Ballad Piano",
+ "params": {
+  "fx1_a": 65,
+  "fx1_b": 12,
+  "fx1_bal": 28,
+  "fx1_c": 60,
+  "fx1_type": "Concert Hall",
+  "fx2_type": "Off",
+  "osc1_ms": "Grand Piano",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 45,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vda_vel": 85,
+  "vdf_cutoff": 72,
+  "vdf_mode": "LP 12",
+  "vdf_vel": 45
+ },
+ "type": "program"
+}

@@ -1,0 +1,27 @@
+{
+ "category": "Organ",
+ "format": 1,
+ "name": "Drive Organ",
+ "params": {
+  "fx1_a": 35,
+  "fx1_b": 60,
+  "fx1_bal": 70,
+  "fx1_c": 65,
+  "fx1_type": "Overdrive",
+  "fx2_a": 99,
+  "fx2_b": 30,
+  "fx2_bal": 80,
+  "fx2_c": 55,
+  "fx2_type": "Rotary Speaker",
+  "osc1_ms": "Organ Full",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 8,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 75
+ },
+ "type": "program"
+}

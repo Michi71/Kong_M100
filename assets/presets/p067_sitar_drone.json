@@ -1,0 +1,26 @@
+{
+ "category": "Guitar",
+ "format": 1,
+ "name": "Sitar Drone",
+ "params": {
+  "fx1_a": 65,
+  "fx1_b": 15,
+  "fx1_bal": 30,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble Hall",
+  "fx2_type": "Off",
+  "osc1_ms": "Sitar",
+  "osc2_level": 40,
+  "osc2_ms": "Hollow",
+  "osc2_octave": "16'",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 50,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

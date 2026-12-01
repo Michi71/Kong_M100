@@ -1,0 +1,40 @@
+{
+ "category": "Layer",
+ "format": 1,
+ "fx": {
+  "fx1_a": 25,
+  "fx1_b": 35,
+  "fx1_bal": 25,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Chorus",
+  "fx2_a": 55,
+  "fx2_b": 10,
+  "fx2_bal": 22,
+  "fx2_c": 40,
+  "fx2_type": "Hall"
+ },
+ "name": "E.Piano & Strings",
+ "timbres": [
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "E.Piano",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 60,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Slow Strings",
+   "transpose": 0
+  }
+ ],
+ "type": "combi"
+}

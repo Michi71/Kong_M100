@@ -1,0 +1,29 @@
+{
+ "category": "Choir",
+ "format": 1,
+ "name": "Wide Choir",
+ "params": {
+  "fx1_a": 25,
+  "fx1_b": 55,
+  "fx1_bal": 40,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble",
+  "fx2_a": 75,
+  "fx2_b": 15,
+  "fx2_bal": 32,
+  "fx2_c": 40,
+  "fx2_type": "Concert Hall",
+  "osc1_ms": "Choir Aah",
+  "osc2_detune": 9,
+  "osc2_ms": "Choir Aah",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 45,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 60,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

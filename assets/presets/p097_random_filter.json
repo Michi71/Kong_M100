@@ -1,0 +1,28 @@
+{
+ "category": "FX",
+ "format": 1,
+ "name": "Random Filter",
+ "params": {
+  "fx1_a": 40,
+  "fx1_b": 40,
+  "fx1_bal": 30,
+  "fx1_c": 50,
+  "fx1_type": "Stereo Delay",
+  "fx2_type": "Off",
+  "mod1_amt": 60,
+  "mod1_dst": "Cutoff",
+  "mod1_src": "Random",
+  "osc1_ms": "Saw",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 0,
+  "vda_eg_dt": 62,
+  "vda_eg_rt": 40,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 0,
+  "vdf_cutoff": 55,
+  "vdf_mode": "LP 24",
+  "vdf_res": 55
+ },
+ "type": "program"
+}

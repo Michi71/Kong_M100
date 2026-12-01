@@ -1,0 +1,30 @@
+{
+ "category": "Pad",
+ "format": 1,
+ "name": "Glass Pad",
+ "params": {
+  "fx1_a": 25,
+  "fx1_b": 45,
+  "fx1_bal": 35,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble",
+  "fx2_a": 80,
+  "fx2_b": 15,
+  "fx2_bal": 35,
+  "fx2_c": 40,
+  "fx2_type": "Ensemble Hall",
+  "osc1_ms": "Bell Harm",
+  "osc2_detune": 7,
+  "osc2_level": 60,
+  "osc2_ms": "Soft Saw",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 55,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 70,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

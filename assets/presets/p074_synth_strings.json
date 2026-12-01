@@ -1,0 +1,30 @@
+{
+ "category": "Strings",
+ "format": 1,
+ "name": "Synth Strings",
+ "params": {
+  "fx1_a": 35,
+  "fx1_b": 70,
+  "fx1_bal": 55,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble",
+  "fx2_a": 55,
+  "fx2_b": 10,
+  "fx2_bal": 25,
+  "fx2_c": 50,
+  "fx2_type": "Hall",
+  "osc1_ms": "Saw",
+  "osc2_detune": 12,
+  "osc2_ms": "Saw",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 45,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 55,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 58
+ },
+ "type": "program"
+}

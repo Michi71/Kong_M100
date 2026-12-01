@@ -1,0 +1,50 @@
+{
+ "category": "Ensemble",
+ "format": 1,
+ "fx": {
+  "fx1_a": 25,
+  "fx1_b": 45,
+  "fx1_bal": 30,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble",
+  "fx2_a": 85,
+  "fx2_b": 15,
+  "fx2_bal": 38,
+  "fx2_c": 40,
+  "fx2_type": "Ensemble Hall"
+ },
+ "name": "Dream Layers",
+ "timbres": [
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Glass Pad",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 55,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Kalimba",
+   "transpose": 12
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 50,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Breath Pad",
+   "transpose": 0
+  }
+ ],
+ "type": "combi"
+}

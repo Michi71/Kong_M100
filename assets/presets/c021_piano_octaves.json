@@ -1,0 +1,36 @@
+{
+ "category": "Layer",
+ "format": 1,
+ "fx": {
+  "fx1_a": 40,
+  "fx1_b": 8,
+  "fx1_bal": 18,
+  "fx1_c": 40,
+  "fx1_type": "Large Room",
+  "fx2_type": "Off"
+ },
+ "name": "Piano Octaves",
+ "timbres": [
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Grand Piano",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 55,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Grand Piano",
+   "transpose": 12
+  }
+ ],
+ "type": "combi"
+}

@@ -1,0 +1,33 @@
+{
+ "category": "Keys",
+ "format": 1,
+ "name": "Stage E.Piano",
+ "params": {
+  "fx1_a": 35,
+  "fx1_b": 40,
+  "fx1_bal": 100,
+  "fx1_c": 0,
+  "fx1_type": "Auto Pan",
+  "fx2_a": 30,
+  "fx2_b": 5,
+  "fx2_bal": 15,
+  "fx2_c": 40,
+  "fx2_type": "Room",
+  "osc1_ms": "E.Piano",
+  "osc2_level": 65,
+  "osc2_ms": "Bell Harm",
+  "osc2_octave": "4'",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 30,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vda_vel": 85,
+  "vdf_cutoff": 99,
+  "vdf_vel": 40
+ },
+ "type": "program"
+}

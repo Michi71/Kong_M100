@@ -1,0 +1,28 @@
+{
+ "category": "Drums",
+ "format": 1,
+ "name": "Lo-Fi Synth Kit",
+ "params": {
+  "fx1_a": 15,
+  "fx1_b": 40,
+  "fx1_bal": 35,
+  "fx1_c": 60,
+  "fx1_type": "Distortion",
+  "fx2_a": 30,
+  "fx2_b": 5,
+  "fx2_bal": 12,
+  "fx2_c": 40,
+  "fx2_type": "Room",
+  "osc1_ms": "Synth Kit",
+  "osc_mode": "Drum",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 99,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 70
+ },
+ "type": "program"
+}

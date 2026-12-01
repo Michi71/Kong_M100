@@ -1,0 +1,30 @@
+{
+ "category": "Organ",
+ "format": 1,
+ "name": "Soft Organ",
+ "params": {
+  "fx1_a": 20,
+  "fx1_b": 30,
+  "fx1_bal": 30,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Chorus",
+  "fx2_a": 50,
+  "fx2_b": 8,
+  "fx2_bal": 20,
+  "fx2_c": 40,
+  "fx2_type": "Hall",
+  "osc1_ms": "Sine",
+  "osc2_level": 45,
+  "osc2_ms": "Sine",
+  "osc2_octave": "4'",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 8,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 12,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

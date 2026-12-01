@@ -1,0 +1,29 @@
+{
+ "category": "Organ",
+ "format": 1,
+ "name": "Gospel Organ",
+ "params": {
+  "fx1_a": 0,
+  "fx1_b": 50,
+  "fx1_bal": 75,
+  "fx1_c": 50,
+  "fx1_type": "Rotary Speaker",
+  "fx2_a": 45,
+  "fx2_b": 8,
+  "fx2_bal": 18,
+  "fx2_c": 50,
+  "fx2_type": "Hall",
+  "osc1_ms": "Organ Jazz",
+  "osc2_level": 70,
+  "osc2_ms": "Organ Perc",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 10,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

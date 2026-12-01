@@ -1,0 +1,30 @@
+{
+ "category": "FX",
+ "format": 1,
+ "name": "Tremolo Bells",
+ "params": {
+  "fx1_a": 60,
+  "fx1_b": 60,
+  "fx1_bal": 100,
+  "fx1_c": 40,
+  "fx1_type": "Tremolo",
+  "fx2_a": 70,
+  "fx2_b": 15,
+  "fx2_bal": 30,
+  "fx2_c": 40,
+  "fx2_type": "Concert Hall",
+  "osc1_ms": "Tubular Bell",
+  "osc2_level": 50,
+  "osc2_ms": "Bell Harm",
+  "osc2_octave": "4'",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 60,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

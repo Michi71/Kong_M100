@@ -1,0 +1,26 @@
+{
+ "category": "Bass",
+ "format": 1,
+ "name": "Fretless Chorus",
+ "params": {
+  "fx1_a": 25,
+  "fx1_b": 45,
+  "fx1_bal": 45,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Chorus",
+  "fx2_type": "Off",
+  "osc1_ms": "Fretless Bass",
+  "osc2_level": 55,
+  "osc2_ms": "Sine",
+  "osc2_octave": "16'",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 18,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

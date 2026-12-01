@@ -1,0 +1,31 @@
+{
+ "category": "Lead",
+ "format": 1,
+ "name": "Touch Lead",
+ "params": {
+  "fx1_a": 50,
+  "fx1_b": 35,
+  "fx1_bal": 22,
+  "fx1_c": 50,
+  "fx1_type": "Stereo Delay",
+  "fx2_type": "Off",
+  "mod1_amt": 85,
+  "mod1_dst": "Cutoff",
+  "mod1_src": "Aftertouch",
+  "mod2_amt": 15,
+  "mod2_dst": "Pitch",
+  "mod2_src": "Aftertouch",
+  "osc1_ms": "Saw",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 22,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 45,
+  "vdf_mode": "LP 24",
+  "vdf_res": 40
+ },
+ "type": "program"
+}

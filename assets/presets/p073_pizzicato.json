@@ -1,0 +1,23 @@
+{
+ "category": "Strings",
+ "format": 1,
+ "name": "Pizzicato",
+ "params": {
+  "fx1_a": 55,
+  "fx1_b": 10,
+  "fx1_bal": 25,
+  "fx1_c": 40,
+  "fx1_type": "Concert Hall",
+  "fx2_type": "Off",
+  "osc1_ms": "Strings",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 0,
+  "vda_eg_dt": 58,
+  "vda_eg_rt": 35,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 0,
+  "vda_vel": 60
+ },
+ "type": "program"
+}

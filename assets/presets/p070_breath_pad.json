@@ -1,0 +1,30 @@
+{
+ "category": "Pad",
+ "format": 1,
+ "name": "Breath Pad",
+ "params": {
+  "fx1_a": 20,
+  "fx1_b": 40,
+  "fx1_bal": 35,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Chorus",
+  "fx2_a": 70,
+  "fx2_b": 15,
+  "fx2_bal": 30,
+  "fx2_c": 50,
+  "fx2_type": "Hall",
+  "mg_freq": 30,
+  "mg_vdf": 25,
+  "mg_wave": "Triangle",
+  "osc1_ms": "Vox Oo",
+  "vda_eg_al": 99,
+  "vda_eg_at": 60,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 70,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 55
+ },
+ "type": "program"
+}

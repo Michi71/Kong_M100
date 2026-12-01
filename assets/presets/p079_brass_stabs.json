@@ -1,0 +1,23 @@
+{
+ "category": "Brass",
+ "format": 1,
+ "name": "Brass Stabs",
+ "params": {
+  "fx1_a": 35,
+  "fx1_b": 5,
+  "fx1_bal": 20,
+  "fx1_c": 40,
+  "fx1_type": "Room",
+  "fx2_type": "Off",
+  "osc1_ms": "Brass",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 0,
+  "vda_eg_dt": 58,
+  "vda_eg_rt": 30,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 0,
+  "vda_vel": 60
+ },
+ "type": "program"
+}

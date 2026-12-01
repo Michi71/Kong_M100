@@ -1,0 +1,26 @@
+{
+ "category": "Strings",
+ "format": 1,
+ "name": "Slow Strings",
+ "params": {
+  "fx1_a": 15,
+  "fx1_b": 30,
+  "fx1_bal": 25,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble",
+  "fx2_a": 70,
+  "fx2_b": 12,
+  "fx2_bal": 30,
+  "fx2_c": 40,
+  "fx2_type": "Concert Hall",
+  "osc1_ms": "Strings",
+  "vda_eg_al": 99,
+  "vda_eg_at": 60,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 65,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

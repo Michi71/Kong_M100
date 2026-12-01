@@ -1,0 +1,25 @@
+{
+ "category": "Guitar",
+ "format": 1,
+ "name": "Nylon & Strings",
+ "params": {
+  "fx1_a": 50,
+  "fx1_b": 10,
+  "fx1_bal": 22,
+  "fx1_c": 40,
+  "fx1_type": "Hall",
+  "fx2_type": "Off",
+  "osc1_ms": "Nylon Guitar",
+  "osc2_level": 45,
+  "osc2_ms": "Strings",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 45,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

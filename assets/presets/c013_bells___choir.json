@@ -1,0 +1,40 @@
+{
+ "category": "Layer",
+ "format": 1,
+ "fx": {
+  "fx1_a": 20,
+  "fx1_b": 35,
+  "fx1_bal": 25,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble",
+  "fx2_a": 75,
+  "fx2_b": 15,
+  "fx2_bal": 32,
+  "fx2_c": 40,
+  "fx2_type": "Concert Hall"
+ },
+ "name": "Bells & Choir",
+ "timbres": [
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 70,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Tubular Bells",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Wide Choir",
+   "transpose": 0
+  }
+ ],
+ "type": "combi"
+}

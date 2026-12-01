@@ -1,0 +1,30 @@
+{
+ "category": "FX",
+ "format": 1,
+ "name": "Random Bleeps",
+ "params": {
+  "fx1_a": 40,
+  "fx1_b": 55,
+  "fx1_bal": 40,
+  "fx1_c": 50,
+  "fx1_type": "Ping-Pong Delay",
+  "fx2_a": 60,
+  "fx2_b": 10,
+  "fx2_bal": 30,
+  "fx2_c": 40,
+  "fx2_type": "Hall",
+  "mg_freq": 75,
+  "mg_pitch": 60,
+  "mg_wave": "S&H",
+  "osc1_ms": "Sine",
+  "osc1_octave": "4'",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 30,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

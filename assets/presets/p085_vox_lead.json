@@ -1,0 +1,26 @@
+{
+ "category": "Lead",
+ "format": 1,
+ "name": "Vox Lead",
+ "params": {
+  "fx1_a": 50,
+  "fx1_b": 10,
+  "fx1_bal": 25,
+  "fx1_c": 50,
+  "fx1_type": "Hall",
+  "fx2_type": "Off",
+  "mg_delay": 45,
+  "mg_freq": 58,
+  "mg_pitch": 12,
+  "osc1_ms": "Vox Ah",
+  "vda_eg_al": 99,
+  "vda_eg_at": 8,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 25,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 75
+ },
+ "type": "program"
+}

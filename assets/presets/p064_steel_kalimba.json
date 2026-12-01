@@ -1,0 +1,26 @@
+{
+ "category": "Mallet",
+ "format": 1,
+ "name": "Steel Kalimba",
+ "params": {
+  "fx1_a": 30,
+  "fx1_b": 30,
+  "fx1_bal": 20,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Delay",
+  "fx2_type": "Off",
+  "osc1_ms": "Kalimba",
+  "osc2_level": 35,
+  "osc2_ms": "Digital",
+  "osc2_octave": "4'",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 40,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

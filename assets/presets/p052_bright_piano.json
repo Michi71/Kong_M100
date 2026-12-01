@@ -1,0 +1,31 @@
+{
+ "category": "Piano",
+ "format": 1,
+ "name": "Bright Piano",
+ "params": {
+  "fx1_a": 40,
+  "fx1_b": 50,
+  "fx1_bal": 50,
+  "fx1_c": 0,
+  "fx1_type": "Exciter",
+  "fx2_a": 35,
+  "fx2_b": 5,
+  "fx2_bal": 18,
+  "fx2_c": 40,
+  "fx2_type": "Room",
+  "osc1_ms": "Grand Piano",
+  "osc2_level": 45,
+  "osc2_ms": "Grand Piano",
+  "osc2_octave": "4'",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 35,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vda_vel": 60
+ },
+ "type": "program"
+}

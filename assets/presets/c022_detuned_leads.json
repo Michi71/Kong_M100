@@ -1,0 +1,36 @@
+{
+ "category": "Layer",
+ "format": 1,
+ "fx": {
+  "fx1_a": 45,
+  "fx1_b": 35,
+  "fx1_bal": 22,
+  "fx1_c": 50,
+  "fx1_type": "Stereo Delay",
+  "fx2_type": "Off"
+ },
+ "name": "Detuned Leads",
+ "timbres": [
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": -25,
+   "program": "Saw Lead",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 75,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 25,
+   "program": "Square Lead",
+   "transpose": 0
+  }
+ ],
+ "type": "combi"
+}

@@ -1,0 +1,27 @@
+{
+ "category": "Keys",
+ "format": 1,
+ "name": "Phase E.Piano",
+ "params": {
+  "fx1_a": 25,
+  "fx1_b": 55,
+  "fx1_bal": 50,
+  "fx1_c": 45,
+  "fx1_type": "Stereo Phaser",
+  "fx2_a": 45,
+  "fx2_b": 10,
+  "fx2_bal": 18,
+  "fx2_c": 40,
+  "fx2_type": "Hall",
+  "osc1_ms": "E.Piano",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 35,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vda_vel": 75
+ },
+ "type": "program"
+}

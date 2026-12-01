@@ -1,0 +1,31 @@
+{
+ "category": "Lead",
+ "format": 1,
+ "name": "Sync-ish Lead",
+ "params": {
+  "fx1_a": 20,
+  "fx1_b": 70,
+  "fx1_bal": 30,
+  "fx1_c": 50,
+  "fx1_type": "Distortion",
+  "fx2_a": 45,
+  "fx2_b": 30,
+  "fx2_bal": 20,
+  "fx2_c": 50,
+  "fx2_type": "Stereo Delay",
+  "osc1_ms": "Square",
+  "osc2_interval": 7,
+  "osc2_level": 70,
+  "osc2_ms": "Saw",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 20,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 70
+ },
+ "type": "program"
+}
