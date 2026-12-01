@@ -120,6 +120,8 @@ Modus „Vintage“ mit 16-Bit-Delay-RAM und Rate-Reduktion.
 
 ## 7. Sample-Kanon (der eigentliche Engpass)
 
+Geprüfte Kandidatenliste mit Lizenzen: [docs/M4_KANDIDATEN.md](docs/M4_KANDIDATEN.md).
+
 Den M1-Charakter tragen vor allem wenige Klänge. Für diese Liste werden freie
 Quellen gesucht und bewertet (Lizenz, Qualität, Größe):
 
