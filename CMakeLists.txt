@@ -1,0 +1,117 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 Michi71
+#
+# Kong M100 -- Pamplejuce layout, as in Donald D500: JUCE, the Pamplejuce
+# cmake helpers (sudara/cmake-includes) and clap-juce-extensions are git
+# submodules; the engine is its own library in engine/, the plugin code
+# lives in plugin/, the tests in tests/.
+cmake_minimum_required(VERSION 3.25)
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+include(PamplejuceVersion)
+include(CPM)
+include(PamplejuceMacOS)
+# the libc++ of current SDKs no longer supports the template's 10.14
+set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version" FORCE)
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+include(JUCEDefaults)
+
+set(PROJECT_NAME "KongM100")
+set(PRODUCT_NAME "Kong M100")
+set(COMPANY_NAME "Michi71")
+set(BUNDLE_ID "de.michi71.kongm100")
+set(FORMATS AU VST3)
+
+# Same reason as in Donald D500: the unsigned Windows .exe trips a generic
+# virus-scanner heuristic, so the standalone is opt-in there.
+if(WIN32)
+    option(M100_STANDALONE "Build the standalone app" OFF)
+else()
+    option(M100_STANDALONE "Build the standalone app" ON)
+endif()
+if(M100_STANDALONE)
+    list(PREPEND FORMATS Standalone)
+endif()
+
+option(M100_LTO "Link-time optimisation of the plugin binaries" ON)
+
+set(CMAKE_POLICY_DEFAULT_CMP0141 NEW CACHE STRING "" FORCE)
+set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT Embedded CACHE STRING "" FORCE)
+
+project(${PROJECT_NAME} VERSION ${CURRENT_VERSION})
+
+include(PamplejuceLog)
+include(PamplejuceFunctions)
+
+add_subdirectory(JUCE)
+add_subdirectory(modules/clap-juce-extensions EXCLUDE_FROM_ALL)
+
+# The engine: plain C++20, no JUCE.
+add_subdirectory(engine)
+
+juce_add_plugin("${PROJECT_NAME}"
+    COMPANY_NAME "${COMPANY_NAME}"
+    COMPANY_COPYRIGHT "Copyright 2026 Michi71, AGPL-3.0-or-later"
+    COMPANY_WEBSITE "https://github.com/Michi71/Kong_M100"
+    BUNDLE_ID "${BUNDLE_ID}"
+    COPY_PLUGIN_AFTER_BUILD FALSE
+    PLUGIN_MANUFACTURER_CODE Mi71
+    PLUGIN_CODE Km1h
+    FORMATS "${FORMATS}"
+    IS_SYNTH TRUE
+    NEEDS_MIDI_INPUT TRUE
+    NEEDS_MIDI_OUTPUT FALSE
+    IS_MIDI_EFFECT FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    VST3_CATEGORIES Instrument Synth
+    AU_MAIN_TYPE kAudioUnitType_MusicDevice
+    PRODUCT_NAME "${PRODUCT_NAME}")
+
+clap_juce_extensions_plugin(TARGET "${PROJECT_NAME}"
+    CLAP_ID "${BUNDLE_ID}"
+    CLAP_FEATURES instrument synthesizer stereo)
+
+add_library(SharedCode INTERFACE)
+target_compile_features(SharedCode INTERFACE cxx_std_20)
+if(MSVC)
+  target_compile_options(SharedCode INTERFACE /Zc:__cplusplus)
+endif()
+
+file(GLOB_RECURSE SourceFiles CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/plugin/*.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/plugin/*.h")
+target_sources(SharedCode INTERFACE ${SourceFiles})
+
+target_compile_definitions(SharedCode
+    INTERFACE
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    CMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
+    VERSION="${CURRENT_VERSION}"
+    PRODUCT_NAME_WITHOUT_VERSION="Kong M100")
+
+target_link_libraries(SharedCode
+    INTERFACE
+    m100::engine
+    juce_audio_utils
+    juce_audio_processors
+    juce_dsp
+    juce_gui_basics
+    juce_gui_extra
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_warning_flags)
+if(M100_LTO)
+  target_link_libraries(SharedCode INTERFACE juce::juce_recommended_lto_flags)
+endif()
+
+target_link_libraries("${PROJECT_NAME}" PRIVATE SharedCode)
+
+# One Tests target from tests/*.cpp.
+pamplejuce_add_tests(SOURCE_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/plugin")
+add_library(TestWarnings INTERFACE)
+if(NOT MSVC)
+  target_compile_options(TestWarnings INTERFACE -Wno-float-equal)
+endif()
+target_link_libraries(Tests PRIVATE TestWarnings)
+
+include(GitHubENV)

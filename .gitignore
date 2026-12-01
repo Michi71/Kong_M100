@@ -1,0 +1,21 @@
+build/
+build-*/
+cmake-build-*/
+.cache/
+.DS_Store
+*.user
+.vscode/
+.idea/
+compile_commands.json
+__pycache__/
+*.pyc
+Builds/*
+!Builds/.gitkeep
+.env
+demo-render/
+bank-render/
+
+# The feature video (tools/video) and the MP3 clips (tools/demo/make_clips.py):
+# built locally, never committed
+/video/
+/clips/
