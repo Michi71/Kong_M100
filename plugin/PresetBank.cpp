@@ -22,7 +22,7 @@ bool valueFor(int specIndex, const juce::var& v, int& out) {
     return true;
 }
 
-bool PresetBank::add(const juce::String& json, juce::String& error) {
+bool PresetBank::add(const juce::String& json, juce::String& error, bool user) {
     const auto root = juce::JSON::parse(json);
     if (!root.isObject() || static_cast<int>(root["format"]) != 1) {
         error = "not a format-1 preset";
@@ -34,6 +34,7 @@ bool PresetBank::add(const juce::String& json, juce::String& error) {
 
     if (type == "program") {
         ProgramPreset p;
+        p.user = user;
         p.name = name;
         p.category = root["category"];
         p.values = defaultValues();
@@ -53,6 +54,7 @@ bool PresetBank::add(const juce::String& json, juce::String& error) {
     }
     if (type == "combi") {
         CombiPreset c;
+        c.user = user;
         c.name = name;
         c.category = root["category"];
         const auto* timbres = root["timbres"].getArray();
@@ -109,6 +111,72 @@ m100::Combination PresetBank::toCombination(const std::array<TimbreSetting, m100
         t.transpose = s.transpose; t.level = s.level; t.pan = s.pan;
     }
     return c;
+}
+
+juce::StringArray PresetBank::addFolder(const juce::File& dir) {
+    juce::StringArray rejected;
+    auto files = dir.findChildFiles(juce::File::findFiles, false, "*.json");
+    std::sort(files.begin(), files.end(), [](const juce::File& a, const juce::File& b) {
+        const bool pa = a.getFileName().startsWith("p"), pb = b.getFileName().startsWith("p");
+        return pa != pb ? pa : a.getFileName() < b.getFileName();
+    });
+    for (const auto& f : files) {
+        juce::String err;
+        if (!add(f.loadFileAsString(), err, true)) rejected.add(f.getFileName() + ": " + err);
+    }
+    return rejected;
+}
+
+namespace {
+juce::var valueVar(int specIndex, int value) {
+    const auto& s = paramSpecs()[static_cast<std::size_t>(specIndex)];
+    if (!s.choices.isEmpty()) return s.choices[value - s.min];
+    return value;
+}
+}  // namespace
+
+juce::String PresetBank::programJson(const juce::String& name, const juce::String& category,
+                                     const std::vector<int>& values) {
+    auto* root = new juce::DynamicObject();
+    root->setProperty("format", 1);
+    root->setProperty("type", "program");
+    root->setProperty("name", name);
+    root->setProperty("category", category);
+    auto* params = new juce::DynamicObject();
+    const auto& specs = paramSpecs();
+    for (std::size_t i = 0; i < specs.size() && i < values.size(); ++i)
+        params->setProperty(specs[i].id, valueVar(static_cast<int>(i), values[i]));
+    root->setProperty("params", juce::var(params));
+    return juce::JSON::toString(juce::var(root));
+}
+
+juce::String PresetBank::combiJson(const juce::String& name, const juce::String& category,
+                                   const std::array<TimbreSetting, m100::Combination::kTimbres>& timbres,
+                                   const std::vector<std::pair<juce::String, int>>& fx) const {
+    auto* root = new juce::DynamicObject();
+    root->setProperty("format", 1);
+    root->setProperty("type", "combi");
+    root->setProperty("name", name);
+    root->setProperty("category", category);
+    juce::Array<juce::var> ts;
+    for (const auto& t : timbres) {
+        if (!t.on || t.program < 0 || t.program >= static_cast<int>(programs_.size())) continue;
+        auto* o = new juce::DynamicObject();
+        o->setProperty("program", programs_[static_cast<std::size_t>(t.program)].name);
+        o->setProperty("lokey", t.loKey);
+        o->setProperty("hikey", t.hiKey);
+        o->setProperty("lovel", t.loVel);
+        o->setProperty("hivel", t.hiVel);
+        o->setProperty("transpose", t.transpose);
+        o->setProperty("level", t.level);
+        o->setProperty("pan", t.pan);
+        ts.add(juce::var(o));
+    }
+    root->setProperty("timbres", ts);
+    auto* f = new juce::DynamicObject();
+    for (const auto& [id, v] : fx) f->setProperty(id, valueVar(indexOfSpec(id), v));
+    root->setProperty("fx", juce::var(f));
+    return juce::JSON::toString(juce::var(root));
 }
 
 const PresetBank& PresetBank::factory() {

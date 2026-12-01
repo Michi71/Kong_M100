@@ -17,6 +17,7 @@ namespace m100plug {
 
 struct ProgramPreset {
     juce::String name, category;
+    bool user = false;
     std::vector<int> values;  // program values in paramSpecs() order
 };
 
@@ -29,6 +30,7 @@ struct TimbreSetting {
 
 struct CombiPreset {
     juce::String name, category;
+    bool user = false;
     std::array<TimbreSetting, m100::Combination::kTimbres> timbres;
     std::vector<std::pair<juce::String, int>> fx;  // FX parameter values
 };
@@ -39,7 +41,19 @@ public:
 
     // Parses one preset file's text into the matching list; returns false
     // with a reason if it is not a valid preset (public for the tests).
-    bool add(const juce::String& json, juce::String& error);
+    bool add(const juce::String& json, juce::String& error, bool user = false);
+
+    // Adds the *.json files of a folder (programs before combinations, each
+    // in file-name order) as user presets; returns the files it rejected.
+    juce::StringArray addFolder(const juce::File& dir);
+
+    // JSON text of a program (all values; choices as labels) and of a
+    // combination (timbres by program name, FX values).
+    static juce::String programJson(const juce::String& name, const juce::String& category,
+                                    const std::vector<int>& values);
+    juce::String combiJson(const juce::String& name, const juce::String& category,
+                           const std::array<TimbreSetting, m100::Combination::kTimbres>& timbres,
+                           const std::vector<std::pair<juce::String, int>>& fx) const;
 
     const std::vector<ProgramPreset>& programs() const { return programs_; }
     const std::vector<CombiPreset>& combis() const { return combis_; }

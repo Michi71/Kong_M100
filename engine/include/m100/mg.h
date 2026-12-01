@@ -37,11 +37,12 @@ public:
     // Live parameter changes keep the phase.
     void set(const MgParams& p) noexcept { p_.wave = p.wave; p_.frequency = p.frequency; }
 
-    // Advances n samples; returns the faded wave value.
-    double advance(int n) noexcept {
+    // Advances n samples; returns the faded wave value. rateFactor scales
+    // the frequency (modulation).
+    double advance(int n, double rateFactor = 1.0) noexcept {
         const double dt = n / rate_;
         t_ += dt;
-        phase_ += curves::mgHz(p_.frequency) * dt;
+        phase_ += curves::mgHz(p_.frequency) * rateFactor * dt;
         if (phase_ >= 1.0) {
             phase_ -= std::floor(phase_);
             hold_ = random();

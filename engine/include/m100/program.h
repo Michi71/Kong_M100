@@ -17,6 +17,7 @@
 #include "m100/filter.h"
 #include "m100/fx/effects.h"
 #include "m100/mg.h"
+#include "m100/modmatrix.h"
 
 namespace m100 {
 
@@ -61,6 +62,9 @@ struct Program {
     int mgPitch = 0;      // 0..99 (99 = one octave)
     int mgFilter = 0;     // 0..99 (99 = four octaves)
     int modWheelPitch = 30;  // 0..99: how far the mod wheel adds MG to pitch
+
+    // Modulation matrix (all slots empty by default)
+    ModMatrix mod;
 
     // Effects (both processors off by default)
     fx::Settings fx;

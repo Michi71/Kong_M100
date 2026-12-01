@@ -70,9 +70,10 @@ public:
     const Combination& combination() const noexcept { return combi_; }
     const Program& program() const noexcept { return combi_.timbres[0].program; }
 
-    void noteOn(int note, int velocity) noexcept {
+    // channel 0..15: the per-note expression channel (MPE); 0 without MPE.
+    void noteOn(int note, int velocity, int channel = 0) noexcept {
         if (note < 0 || note > 127) return;
-        if (velocity <= 0) { noteOff(note); return; }
+        if (velocity <= 0) { noteOff(note, channel); return; }
         sustained_[static_cast<std::size_t>(note)] = false;
         for (const Timbre& t : combi_.timbres) {
             if (!t.plays(note, velocity)) continue;
@@ -83,7 +84,8 @@ public:
             const double level = curves::ampGain(t.level);
             const float pan = static_cast<float>(std::clamp(t.pan, -50, 50)) / 50.0f;
             auto os = [&](double semis, int oscLevel, int delay, bool drum) {
-                return OscStart{semis, curves::ampGain(oscLevel) * level, delay, drum, note, pan};
+                return OscStart{semis, curves::ampGain(oscLevel) * level, delay, drum, note,
+                                std::clamp(channel, 0, 15), pan};
             };
             switch (p.mode) {
                 case OscMode::Single:
@@ -105,11 +107,26 @@ public:
         }
     }
 
-    void noteOff(int note) noexcept {
+    // channel -1 releases the key on every channel
+    void noteOff(int note, int channel = -1) noexcept {
         if (note < 0 || note > 127) return;
         if (sustain_) { sustained_[static_cast<std::size_t>(note)] = true; return; }
         for (auto& v : voices_)
-            if (v.active() && v.key() == note) v.release();
+            if (v.active() && v.key() == note && (channel < 0 || v.channel() == channel)) v.release();
+    }
+
+    // 0..1, channel pressure for all notes
+    void aftertouch(double v) noexcept { controls_.aftertouch = std::clamp(v, 0.0, 1.0); }
+
+    // Per-note expression of an MPE member channel (1..15; 0 is unused).
+    void channelBend(int ch, double semitones) noexcept {
+        if (ch >= 0 && ch < 16) controls_.ch[static_cast<std::size_t>(ch)].bend = std::pow(2.0, semitones / 12.0);
+    }
+    void channelPressure(int ch, double v) noexcept {
+        if (ch >= 0 && ch < 16) controls_.ch[static_cast<std::size_t>(ch)].pressure = std::clamp(v, 0.0, 1.0);
+    }
+    void channelSlide(int ch, double v) noexcept {
+        if (ch >= 0 && ch < 16) controls_.ch[static_cast<std::size_t>(ch)].slide = std::clamp(v, 0.0, 1.0);
     }
 
     void sustain(bool on) noexcept {

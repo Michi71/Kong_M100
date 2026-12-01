@@ -3,7 +3,7 @@
 #include "PluginEditor.h"
 
 namespace {
-const char* kPageNames[3] = {"Program", "Effects", "Combi"};
+const char* kPageNames[4] = {"Program", "Effects", "Combi", "Mod"};
 const char* kTimbreCols[7] = {"Lo Key", "Hi Key", "Lo Vel", "Hi Vel", "Transp", "Level", "Pan"};
 }  // namespace
 
@@ -84,15 +84,16 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     next_.onClick = [this] { stepPreset(1); };
     load_.onClick = [this] { chooseMultisound(); };
     init_.onClick = [this] { proc_.resetToInit(); refreshPresetList(); };
+    save_.onClick = [this] { askSave(); };
     name_.setColour(juce::Label::textColourId, KongLook::kDim);
     volume_.setSliderStyle(juce::Slider::LinearHorizontal);
     volume_.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
-    for (auto* c : std::initializer_list<juce::Component*>{&preset_, &prev_, &next_, &load_, &init_, &name_, &volume_, &keyboard_})
+    for (auto* c : std::initializer_list<juce::Component*>{&preset_, &prev_, &next_, &load_, &init_, &save_, &name_, &volume_, &keyboard_})
         addAndMakeVisible(c);
     keyboard_.setAvailableRange(24, 108);
     keyboard_.setColour(juce::MidiKeyboardComponent::keyDownOverlayColourId, KongLook::kAccent);
 
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < 4; ++i) {
         auto& b = pageButtons_[static_cast<std::size_t>(i)];
         b.setButtonText(kPageNames[i]);
         b.setRadioGroupId(42);
@@ -126,14 +127,32 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         controls_.push_back(std::move(c));
     }
 
+    // performance settings on the Mod page
+    mpe_.addItemList({"Off", "On"}, 1);
+    mpeAtt_ = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(p.parameters(), "mpe", mpe_);
+    for (auto* s : {&mpeBend_, &bendRange_}) {
+        s->setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
+        s->setTextBoxStyle(juce::Slider::TextBoxBelow, false, 40, 15);
+    }
+    mpeBendAtt_ = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(p.parameters(), "mpe_bend", mpeBend_);
+    bendRangeAtt_ = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(p.parameters(), "bend_range", bendRange_);
+    mpeLabel_.setText("MPE", juce::dontSendNotification);
+    mpeBendLabel_.setText("MPE Bend", juce::dontSendNotification);
+    bendRangeLabel_.setText("Bend Range", juce::dontSendNotification);
+    for (auto* l : {&mpeLabel_, &mpeBendLabel_, &bendRangeLabel_}) {
+        l->setJustificationType(juce::Justification::centred);
+        l->setFont(juce::FontOptions(11.0f));
+        l->setColour(juce::Label::textColourId, KongLook::kDim);
+    }
+    for (auto* c : std::initializer_list<juce::Component*>{&mpe_, &mpeBend_, &bendRange_, &mpeLabel_, &mpeBendLabel_, &bendRangeLabel_})
+        addChildComponent(c);
+
     // combi rows
-    const auto& programs = m100plug::PresetBank::factory().programs();
     for (int r = 0; r < m100::Combination::kTimbres; ++r) {
         auto& row = rows_[static_cast<std::size_t>(r)];
         row.on.setButtonText(juce::String(r + 1));
         row.on.onClick = [this, r] { pushTimbre(r); };
         addChildComponent(row.on);
-        for (std::size_t i = 0; i < programs.size(); ++i) row.program.addItem(programs[i].name, static_cast<int>(i) + 1);
         row.program.onChange = [this, r] { pushTimbre(r); };
         addChildComponent(row.program);
         const int lo[7] = {0, 0, 1, 1, -24, 0, -50}, hi[7] = {127, 127, 127, 127, 24, 99, 50};
@@ -166,7 +185,14 @@ KongM100Editor::~KongM100Editor() { setLookAndFeel(nullptr); }
 
 bool KongM100Editor::isGroupOnPage(const juce::String& group, Page p) const {
     const bool fx = group.startsWith("FX") || group == "Master";
-    return p == Page::Effects ? fx : (p == Page::Program && !fx);
+    const bool mod = group.startsWith("Mod");
+    switch (p) {
+        case Page::Effects: return fx;
+        case Page::Mod: return mod;
+        case Page::Program: return !fx && !mod;
+        case Page::Combi: return false;
+    }
+    return false;
 }
 
 void KongM100Editor::showPage(Page p) {
@@ -178,6 +204,8 @@ void KongM100Editor::showPage(Page p) {
         if (c.slider) c.slider->setVisible(vis);
         if (c.combo) c.combo->setVisible(vis);
     }
+    for (auto* c : std::initializer_list<juce::Component*>{&mpe_, &mpeBend_, &bendRange_, &mpeLabel_, &mpeBendLabel_, &bendRangeLabel_})
+        c->setVisible(p == Page::Mod);
     for (auto& row : rows_) {
         row.on.setVisible(p == Page::Combi);
         row.program.setVisible(p == Page::Combi);
@@ -217,6 +245,14 @@ void KongM100Editor::paint(juce::Graphics& g) {
                          juce::Justification::centredLeft, 1);
         return;
     }
+    if (page_ == Page::Mod) {
+        const int y = kHeader + 4 * kRow;
+        g.setColour(KongLook::kPanel);
+        g.fillRoundedRectangle(8.0f, static_cast<float>(y + 3), static_cast<float>(getWidth() - 16), kRow - 6.0f, 6.0f);
+        g.setColour(KongLook::kAccent);
+        g.setFont(juce::FontOptions(12.0f, juce::Font::bold));
+        g.drawText("PLAY", 16, y, kGroupLabel - 12, kRow, juce::Justification::centredLeft);
+    }
     int row = 0;
     for (const auto& gname : groups_) {
         if (!isGroupOnPage(gname, page_)) continue;
@@ -239,9 +275,11 @@ void KongM100Editor::resized() {
     volume_.setBounds(getWidth() - 140, 12, 124, 26);
     load_.setBounds(190, 50, 100, 24);
     init_.setBounds(294, 50, 52, 24);
-    name_.setBounds(354, 50, 300, 24);
-    for (int i = 0; i < 3; ++i)
-        pageButtons_[static_cast<std::size_t>(i)].setBounds(getWidth() - 3 * 86 - 12 + i * 86, 50, 84, 24);
+    next_.setBounds(608, 12, 26, 26);
+    save_.setBounds(640, 12, 60, 26);
+    name_.setBounds(354, 50, 200, 24);
+    for (int i = 0; i < 4; ++i)
+        pageButtons_[static_cast<std::size_t>(i)].setBounds(getWidth() - 4 * 78 - 12 + i * 78, 50, 76, 24);
 
     std::vector<int> used(static_cast<std::size_t>(groups_.size()), 0);
     std::vector<int> rowOf(static_cast<std::size_t>(groups_.size()), -1);
@@ -268,6 +306,16 @@ void KongM100Editor::resized() {
         row.program.setBounds(80, y + 4, 180, 24);
         for (int c = 0; c < 7; ++c) row.values[static_cast<std::size_t>(c)].setBounds(270 + c * 78, y + 4, 74, 24);
     }
+    // performance row under the matrix
+    {
+        const int y = kHeader + 4 * kRow + 6;
+        mpeLabel_.setBounds(kGroupLabel, y, kCell, 14);
+        mpe_.setBounds(kGroupLabel + 4, y + 30, kCell - 8, 24);
+        mpeBendLabel_.setBounds(kGroupLabel + kCell, y, kCell, 14);
+        mpeBend_.setBounds(kGroupLabel + kCell + 6, y + 14, kCell - 12, kRow - 24);
+        bendRangeLabel_.setBounds(kGroupLabel + 2 * kCell, y, kCell, 14);
+        bendRange_.setBounds(kGroupLabel + 2 * kCell + 6, y + 14, kCell - 12, kRow - 24);
+    }
     keyboard_.setBounds(8, getHeight() - kKeys - 8, getWidth() - 16, kKeys);
 }
 
@@ -275,7 +323,13 @@ void KongM100Editor::resized() {
 
 void KongM100Editor::refreshPresetList() {
     preset_.clear(juce::dontSendNotification);
-    const auto& bank = m100plug::PresetBank::factory();
+    const auto& bank = proc_.bank();
+    for (auto& row : rows_) {
+        row.program.clear(juce::dontSendNotification);
+        for (std::size_t i = 0; i < bank.programs().size(); ++i)
+            row.program.addItem((bank.programs()[i].user ? "* " : "") + bank.programs()[i].name, static_cast<int>(i) + 1);
+    }
+    pullTimbres();
     if (proc_.combiMode()) {
         for (std::size_t i = 0; i < bank.combis().size(); ++i)
             preset_.addItem(bank.combis()[i].category + " / " + bank.combis()[i].name, static_cast<int>(i) + 1);
@@ -343,6 +397,24 @@ void KongM100Editor::timerCallback() {
                 if (c.id == pre + juce::String::charToString(static_cast<juce::juce_wchar>('a' + i)))
                     c.label->setText(juce::String(std::string(info.knobs[static_cast<std::size_t>(i)])), juce::dontSendNotification);
     }
+}
+
+void KongM100Editor::askSave() {
+    const bool combi = proc_.combiMode();
+    auto* w = new juce::AlertWindow(combi ? "Save Combination" : "Save Program",
+                                    "Saved to " + proc_.userPresetFolder().getFullPathName(),
+                                    juce::MessageBoxIconType::NoIcon);
+    w->addTextEditor("name", preset_.getText().fromLastOccurrenceOf(" / ", false, false), "Name:");
+    w->addButton("Save", 1, juce::KeyPress(juce::KeyPress::returnKey));
+    w->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+    w->enterModalState(true, juce::ModalCallbackFunction::create([this, w, combi](int result) {
+        if (result != 1) return;
+        const auto name = w->getTextEditorContents("name");
+        const auto err = combi ? proc_.saveCombi(name) : proc_.saveProgram(name);
+        if (err.isNotEmpty())
+            juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon, "Save", err);
+        refreshPresetList();
+    }), true);
 }
 
 void KongM100Editor::updateLabel() {

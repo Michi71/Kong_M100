@@ -61,6 +61,17 @@ public:
     const Timbres& timbres() const noexcept { return timbres_; }
     void setTimbre(int i, const m100plug::TimbreSetting& t);
 
+    // Factory presets plus the user's (from userPresetFolder()).
+    const m100plug::PresetBank& bank() const noexcept { return bank_; }
+    static juce::File defaultUserPresetFolder();  // ~/Music/Kong M100/Presets
+    const juce::File& userPresetFolder() const noexcept { return userFolder_; }
+    void setUserPresetFolder(const juce::File& dir);  // reloads the user presets
+    // Save the edit parameters as a user program / the current combination
+    // (timbres and FX) as a user combination; the same name overwrites.
+    // Returns an error text, empty on success.
+    juce::String saveProgram(const juce::String& name);
+    juce::String saveCombi(const juce::String& name);
+
     // The user multisound slot (the last entry of the library, after the
     // built-in waves and kit). Loading puts the SFZ there and points OSC 1 at
     // it. On failure the slot keeps its sound. The path is saved with the
@@ -74,7 +85,6 @@ public:
     // All program parameters back to their defaults (the init program).
     void resetToInit();
 
-    static constexpr double kBendRange = 2.0;  // semitones
 
     // The on-screen keyboard's notes are merged into the MIDI input.
     juce::MidiKeyboardState& keyboardState() noexcept { return keyboard_; }
@@ -88,12 +98,20 @@ private:
     juce::AudioProcessorValueTreeState apvts_;
     std::atomic<float>* volume_ = nullptr;
     std::atomic<float>* playMode_ = nullptr;
+    std::atomic<float>* mpe_ = nullptr;
+    std::atomic<float>* mpeBend_ = nullptr;
+    std::atomic<float>* bendRange_ = nullptr;
     m100plug::ProgramReader programReader_;
     m100::Engine engine_;
     juce::MidiKeyboardState keyboard_;
     std::shared_ptr<const m100::Instrument> user_;
     juce::File sfzFile_;
 
+    void reloadUserPresets();
+    juce::File presetFile(const juce::String& prefix, const juce::String& name) const;
+
+    m100plug::PresetBank bank_ = m100plug::PresetBank::factory();
+    juce::File userFolder_;
     int programIndex_ = -1, combiIndex_ = -1;
     Timbres timbres_{};
     // the resolved combination, handed to the audio thread under the lock

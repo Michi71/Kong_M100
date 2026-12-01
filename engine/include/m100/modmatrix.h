@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Michi71
+//
+// The modulation matrix of a program: eight slots, each a source, a
+// destination and an amount (-99..99, the same x|x| feel as the other
+// intensities). Sources are per voice (EGs, MG, velocity, key, the note's
+// MPE pressure and slide, a random value fixed at note-on) or shared (mod
+// wheel, aftertouch). Full scale at amount 99:
+//   Pitch +-12 semitones, Cutoff +-4 octaves, Resonance +-99 (panel units),
+//   Level +-24 dB, Pan full left/right, MG Rate x/÷ 8.
+#pragma once
+
+#include <array>
+#include <cstdint>
+
+namespace m100 {
+
+enum class ModSource : std::uint8_t {
+    None, PitchEg, FilterEg, AmpEg, Mg, Velocity, Key, ModWheel, Aftertouch, Pressure, Slide, Random
+};
+enum class ModDest : std::uint8_t { None, Pitch, Cutoff, Resonance, Level, Pan, MgRate };
+
+inline constexpr int kModSources = 12;
+inline constexpr int kModDests = 7;
+
+struct ModSlot {
+    ModSource source = ModSource::None;
+    ModDest dest = ModDest::None;
+    int amount = 0;  // -99..99
+};
+
+struct ModMatrix {
+    static constexpr int kSlots = 8;
+    std::array<ModSlot, kSlots> slot{};
+};
+
+}  // namespace m100

@@ -149,8 +149,8 @@ TEST_CASE("editor snapshot", "[.snapshot]") {
     auto* k = dynamic_cast<KongM100Editor*>(ed.get());
     REQUIRE(k != nullptr);
     const juce::File base(juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT", "/tmp/m100_editor.png"));
-    const char* names[3] = {"program", "effects", "combi"};
-    for (int i = 0; i < 3; ++i) {
+    const char* names[4] = {"program", "effects", "combi", "mod"};
+    for (int i = 0; i < 4; ++i) {
         k->showPage(static_cast<KongM100Editor::Page>(i));
         const auto img = ed->createComponentSnapshot(ed->getLocalBounds());
         const auto out = base.getSiblingFile(base.getFileNameWithoutExtension() + "_" + names[i] + ".png");

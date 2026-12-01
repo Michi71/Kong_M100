@@ -20,8 +20,6 @@ const std::vector<std::shared_ptr<const m100::Instrument>>& builtIns() {
     return lib;
 }
 
-const m100plug::PresetBank& bank() { return m100plug::PresetBank::factory(); }
-
 bool isFxSpec(const juce::String& id) { return id.startsWith("fx") || id.startsWith("eq_"); }
 }  // namespace
 
@@ -33,7 +31,12 @@ KongM100Processor::KongM100Processor()
       programReader_(apvts_) {
     volume_ = apvts_.getRawParameterValue("volume");
     playMode_ = apvts_.getRawParameterValue("play_mode");
+    mpe_ = apvts_.getRawParameterValue("mpe");
+    mpeBend_ = apvts_.getRawParameterValue("mpe_bend");
+    bendRange_ = apvts_.getRawParameterValue("bend_range");
     setUser(nullptr);
+    userFolder_ = defaultUserPresetFolder();
+    reloadUserPresets();
     if (!bank().combis().empty()) {
         timbres_ = bank().combis().front().timbres;
         combiIndex_ = 0;
@@ -127,7 +130,7 @@ void KongM100Processor::setTimbre(int i, const m100plug::TimbreSetting& t) {
 }
 
 void KongM100Processor::rebuildCombination() {
-    auto c = bank().toCombination(timbres_);
+    auto c = bank_.toCombination(timbres_);
     const juce::SpinLock::ScopedLockType lock(combiLock_);
     combi_ = std::move(c);
 }
@@ -136,6 +139,82 @@ bool KongM100Processor::combiMode() const { return juce::roundToInt(playMode_->l
 
 void KongM100Processor::setCombiMode(bool on) {
     if (auto* p = apvts_.getParameter("play_mode")) p->setValueNotifyingHost(on ? 1.0f : 0.0f);
+}
+
+// ---- user presets
+
+juce::File KongM100Processor::defaultUserPresetFolder() {
+    return juce::File::getSpecialLocation(juce::File::userMusicDirectory).getChildFile("Kong M100").getChildFile("Presets");
+}
+
+void KongM100Processor::setUserPresetFolder(const juce::File& dir) {
+    userFolder_ = dir;
+    reloadUserPresets();
+}
+
+void KongM100Processor::reloadUserPresets() {
+    // indices may move: remember the choices by name
+    const juce::String prog = programIndex_ >= 0 ? bank_.programs()[static_cast<std::size_t>(programIndex_)].name : juce::String();
+    const juce::String combi = combiIndex_ >= 0 ? bank_.combis()[static_cast<std::size_t>(combiIndex_)].name : juce::String();
+    std::array<juce::String, m100::Combination::kTimbres> names;
+    for (std::size_t i = 0; i < timbres_.size(); ++i)
+        if (timbres_[i].program >= 0 && timbres_[i].program < static_cast<int>(bank_.programs().size()))
+            names[i] = bank_.programs()[static_cast<std::size_t>(timbres_[i].program)].name;
+
+    bank_ = m100plug::PresetBank::factory();
+    if (userFolder_.isDirectory()) bank_.addFolder(userFolder_);
+
+    programIndex_ = prog.isEmpty() ? -1 : bank_.programIndex(prog);
+    combiIndex_ = combi.isEmpty() ? -1 : bank_.combiIndex(combi);
+    for (std::size_t i = 0; i < timbres_.size(); ++i)
+        if (names[i].isNotEmpty()) timbres_[i].program = bank_.programIndex(names[i]);
+    rebuildCombination();
+}
+
+juce::File KongM100Processor::presetFile(const juce::String& prefix, const juce::String& name) const {
+    juce::String slug;
+    for (auto c : name.toLowerCase()) slug += juce::CharacterFunctions::isLetterOrDigit(c) ? juce::String::charToString(c) : "_";
+    return userFolder_.getChildFile(prefix + "_user_" + slug + ".json");
+}
+
+juce::String KongM100Processor::saveProgram(const juce::String& rawName) {
+    const auto name = rawName.trim();
+    if (name.isEmpty()) return "The program needs a name.";
+    const int existing = bank_.programIndex(name);
+    if (existing >= 0 && !bank_.programs()[static_cast<std::size_t>(existing)].user)
+        return "\"" + name + "\" is a factory program; choose another name.";
+    const auto& specs = m100plug::paramSpecs();
+    std::vector<int> values;
+    for (const auto& sp : specs) {
+        const int raw = juce::roundToInt(apvts_.getRawParameterValue(sp.id)->load());
+        values.push_back(sp.choices.isEmpty() ? raw : raw + sp.min);
+    }
+    if (!userFolder_.createDirectory()) return "Cannot create " + userFolder_.getFullPathName();
+    const auto f = presetFile("p", name);
+    if (!f.replaceWithText(m100plug::PresetBank::programJson(name, "User", values))) return "Cannot write " + f.getFullPathName();
+    reloadUserPresets();
+    programIndex_ = bank_.programIndex(name);
+    return {};
+}
+
+juce::String KongM100Processor::saveCombi(const juce::String& rawName) {
+    const auto name = rawName.trim();
+    if (name.isEmpty()) return "The combination needs a name.";
+    const int existing = bank_.combiIndex(name);
+    if (existing >= 0 && !bank_.combis()[static_cast<std::size_t>(existing)].user)
+        return "\"" + name + "\" is a factory combination; choose another name.";
+    std::vector<std::pair<juce::String, int>> fx;
+    for (const auto& sp : m100plug::paramSpecs())
+        if (isFxSpec(sp.id)) {
+            const int raw = juce::roundToInt(apvts_.getRawParameterValue(sp.id)->load());
+            fx.emplace_back(sp.id, sp.choices.isEmpty() ? raw : raw + sp.min);
+        }
+    if (!userFolder_.createDirectory()) return "Cannot create " + userFolder_.getFullPathName();
+    const auto f = presetFile("c", name);
+    if (!f.replaceWithText(bank_.combiJson(name, "User", timbres_, fx))) return "Cannot write " + f.getFullPathName();
+    reloadUserPresets();
+    combiIndex_ = bank_.combiIndex(name);
+    return {};
 }
 
 // ---- audio
@@ -148,19 +227,34 @@ bool KongM100Processor::isBusesLayoutSupported(const BusesLayout& layouts) const
     return layouts.getMainOutputChannelSet() == juce::AudioChannelSet::stereo();
 }
 
+// Without MPE every channel plays the same notes and controls. With MPE
+// (lower zone), channel 1 is the master channel for global controls and
+// channels 2..16 carry one note each with its own bend, pressure and slide.
 void KongM100Processor::handleMidi(const juce::MidiMessage& msg) {
+    const bool mpe = juce::roundToInt(mpe_->load()) == 1;
+    const int ch = msg.getChannel();  // 1..16
+    const bool member = mpe && ch >= 2;
+    const int noteCh = member ? ch - 1 : 0;
     if (msg.isNoteOn())
-        engine_.noteOn(msg.getNoteNumber(), msg.getVelocity());
+        engine_.noteOn(msg.getNoteNumber(), msg.getVelocity(), noteCh);
     else if (msg.isNoteOff())
-        engine_.noteOff(msg.getNoteNumber());
-    else if (msg.isSustainPedalOn())
+        engine_.noteOff(msg.getNoteNumber(), mpe ? noteCh : -1);
+    else if (msg.isPitchWheel()) {
+        const double x = (msg.getPitchWheelValue() - 8192) / 8192.0;
+        if (member) engine_.channelBend(noteCh, x * mpeBend_->load());
+        else engine_.pitchBend(x * bendRange_->load());
+    } else if (msg.isChannelPressure()) {
+        const double v = msg.getChannelPressureValue() / 127.0;
+        if (member) engine_.channelPressure(noteCh, v);
+        else engine_.aftertouch(v);
+    } else if (msg.isControllerOfType(74) && member) {
+        engine_.channelSlide(noteCh, msg.getControllerValue() / 127.0);
+    } else if (msg.isSustainPedalOn())
         engine_.sustain(true);
     else if (msg.isSustainPedalOff())
         engine_.sustain(false);
     else if (msg.isControllerOfType(1))
         engine_.modWheel(msg.getControllerValue() / 127.0);
-    else if (msg.isPitchWheel())
-        engine_.pitchBend((msg.getPitchWheelValue() - 8192) / 8192.0 * kBendRange);
     else if (msg.isAllNotesOff() || msg.isAllSoundOff())
         engine_.allNotesOff();
 }

@@ -73,6 +73,17 @@ std::vector<ParamSpec> build() {
     v.push_back({"mg_pitch", "Pitch Int", "MG", 0, 99, d.mgPitch, {}});
     v.push_back({"mg_vdf", "VDF Int", "MG", 0, 99, d.mgFilter, {}});
     v.push_back({"mg_wheel", "Wheel > Pitch", "MG", 0, 99, d.modWheelPitch, {}});
+    const juce::StringArray sources{"-", "Pitch EG", "VDF EG", "VDA EG", "MG", "Velocity", "Key",
+                                    "Mod Wheel", "Aftertouch", "Pressure", "Slide", "Random"};
+    const juce::StringArray dests{"-", "Pitch", "Cutoff", "Resonance", "Level", "Pan", "MG Rate"};
+    for (int k = 1; k <= m100::ModMatrix::kSlots; ++k) {
+        const juce::String pre = "mod" + juce::String(k) + "_";
+        const int first = (k - 1) / 2 * 2 + 1;  // two slots per row
+        const juce::String grp = "Mod " + juce::String(first) + "-" + juce::String(first + 1);
+        v.push_back({pre + "src", juce::String(k) + " Source", grp, 0, m100::kModSources - 1, 0, sources});
+        v.push_back({pre + "dst", juce::String(k) + " Dest", grp, 0, m100::kModDests - 1, 0, dests});
+        v.push_back({pre + "amt", juce::String(k) + " Amount", grp, -99, 99, 0, {}});
+    }
     juce::StringArray fxNames;
     for (const auto& t : m100::fx::kTypes) fxNames.add(juce::String(std::string(t.name)));
     // plugin defaults: a medium hall on FX 1
@@ -105,6 +116,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout() {
         juce::ParameterID{"volume", 1}, "Volume", juce::NormalisableRange<float>(0.0f, 1.0f), 0.8f));
     layout.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"play_mode", 1}, "Play Mode",
                                                             juce::StringArray{"Program", "Combi"}, 0));
+    // performance settings, not part of a program
+    layout.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"mpe", 1}, "MPE",
+                                                            juce::StringArray{"Off", "On"}, 0));
+    layout.add(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{"mpe_bend", 1}, "MPE Bend Range", 1, 96, 48));
+    layout.add(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{"bend_range", 1}, "Bend Range", 1, 24, 2));
     for (const auto& s : paramSpecs()) {
         const juce::String name = s.group + " " + s.name;
         if (!s.choices.isEmpty())
@@ -193,6 +209,11 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
     p.mgPitch = next();
     p.mgFilter = next();
     p.modWheelPitch = next();
+    for (auto& m : p.mod.slot) {
+        m.source = static_cast<m100::ModSource>(next());
+        m.dest = static_cast<m100::ModDest>(next());
+        m.amount = next();
+    }
     for (auto& slot : p.fx.slot) {
         slot.type = next();
         slot.a = next();

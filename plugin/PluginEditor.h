@@ -28,7 +28,7 @@ public:
     void paint(juce::Graphics&) override;
     void resized() override;
 
-    enum class Page { Program, Effects, Combi };
+    enum class Page { Program, Effects, Combi, Mod };
     void showPage(Page p);  // public for the snapshot test
 
 private:
@@ -54,6 +54,7 @@ private:
     void updateLabel();
     void refreshPresetList();
     void stepPreset(int delta);
+    void askSave();
     void pushTimbre(int i);
     void pullTimbres();
     bool isGroupOnPage(const juce::String& group, Page p) const;
@@ -67,11 +68,17 @@ private:
     juce::TextButton prev_{"<"}, next_{">"};
     juce::TextButton load_{"Load SFZ..."};
     juce::TextButton init_{"Init"};
+    juce::TextButton save_{"Save"};
     juce::Label name_;
     std::unique_ptr<juce::FileChooser> chooser_;
     juce::Slider volume_;
     juce::AudioProcessorValueTreeState::SliderAttachment volumeAttachment_;
-    std::array<juce::TextButton, 3> pageButtons_;
+    std::array<juce::TextButton, 4> pageButtons_;
+    juce::ComboBox mpe_;
+    juce::Slider mpeBend_, bendRange_;
+    juce::Label mpeLabel_, mpeBendLabel_, bendRangeLabel_;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> mpeAtt_;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> mpeBendAtt_, bendRangeAtt_;
 
     std::vector<Control> controls_;
     juce::StringArray groups_;
