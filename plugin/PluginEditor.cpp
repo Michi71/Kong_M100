@@ -168,7 +168,10 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         addChildComponent(*c.label);
         if (!s.choices.isEmpty()) {
             c.combo = std::make_unique<juce::ComboBox>();
-            c.wide = s.choices.size() > 6;
+            // two cells when the list is long or a label would not fit one
+            int longest = 0;
+            for (const auto& ch : s.choices) longest = std::max(longest, ch.length());
+            c.wide = s.choices.size() > 6 || longest > 4;
             c.combo->addItemList(s.choices, 1);
             addChildComponent(*c.combo);
             c.cAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(p.parameters(), s.id, *c.combo);
