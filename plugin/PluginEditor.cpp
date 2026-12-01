@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: 2026 Michi71
 #include "PluginEditor.h"
 
+#include <map>
+
 namespace {
 const char* kPageNames[4] = {"Program", "Effects", "Combi", "Mod"};
 const char* kTimbreCols[7] = {"Lo Key", "Hi Key", "Lo Vel", "Hi Vel", "Transp", "Level", "Pan"};
@@ -58,14 +60,65 @@ void KongLook::drawRotarySlider(juce::Graphics& g, int x, int y, int w, int h, f
     g.drawLine(c.x, c.y, tip.x, tip.y, 2.0f);
 }
 
+void KongLook::drawButtonBackground(juce::Graphics& g, juce::Button& b, const juce::Colour& base, bool over,
+                                    bool down) {
+    if (!b.getProperties().contains("led")) {
+        LookAndFeel_V4::drawButtonBackground(g, b, base, over, down);
+        return;
+    }
+    auto r = b.getLocalBounds().toFloat().reduced(1.0f);
+    const auto key = juce::Colour(0xff2e333b);
+    g.setGradientFill(juce::ColourGradient(key.brighter(down ? 0.0f : 0.15f), r.getX(), r.getY(),
+                                           key.darker(down ? 0.1f : 0.35f), r.getX(), r.getBottom(), false));
+    g.fillRoundedRectangle(r, 4.0f);
+    g.setColour(juce::Colours::black.withAlpha(0.7f));
+    g.drawRoundedRectangle(r, 4.0f, 1.0f);
+    if (over) {
+        g.setColour(juce::Colours::white.withAlpha(0.05f));
+        g.fillRoundedRectangle(r, 4.0f);
+    }
+    // the LED
+    const bool on = b.getToggleState();
+    const juce::Rectangle<float> led(r.getX() + 8.0f, r.getCentreY() - 3.5f, 7.0f, 7.0f);
+    if (on) {
+        g.setColour(kAccent.withAlpha(0.35f));
+        g.fillEllipse(led.expanded(3.0f));
+    }
+    g.setColour(on ? kAccent : juce::Colour(0xff4a3a22));
+    g.fillEllipse(led);
+}
+
+void KongLook::drawButtonText(juce::Graphics& g, juce::TextButton& b, bool over, bool down) {
+    if (!b.getProperties().contains("led")) {
+        LookAndFeel_V4::drawButtonText(g, b, over, down);
+        return;
+    }
+    g.setColour(b.getToggleState() ? kText : kText.withAlpha(0.75f));
+    g.setFont(juce::FontOptions(11.0f, juce::Font::bold));
+    g.drawText(b.getButtonText().toUpperCase(), b.getLocalBounds().withTrimmedLeft(20), juce::Justification::centred);
+}
+
 // ---- editor
 
 KongM100Editor::KongM100Editor(KongM100Processor& p)
     : AudioProcessorEditor(p),
       proc_(p),
       volumeAttachment_(p.parameters(), "volume", volume_),
-      keyboard_(p.keyboardState(), juce::MidiKeyboardComponent::horizontalKeyboard) {
+      keyboard_(p.keyboardState(), juce::MidiKeyboardComponent::horizontalKeyboard),
+      reader_(p.parameters()) {
     setLookAndFeel(&look_);
+    for (auto* b : {&modeProgram_, &modeCombi_, &load_, &init_, &save_}) b->getProperties().set("led", true);
+    lcd_.onClick = [this] { showPresetMenu(); };
+    addAndMakeVisible(lcd_);
+    for (auto* gph : std::initializer_list<juce::Component*>{&pitchEg_, &vdfEg_, &vdaEg_, &filter_, &mg_}) addChildComponent(gph);
+    pitchWheel_.onChange = [this](double v) {
+        proc_.addUiMidi(juce::MidiMessage::pitchWheel(1, juce::jlimit(0, 16383, juce::roundToInt(v * 16383.0))));
+    };
+    modWheel_.onChange = [this](double v) {
+        proc_.addUiMidi(juce::MidiMessage::controllerEvent(1, 1, juce::roundToInt(v * 127.0)));
+    };
+    addAndMakeVisible(pitchWheel_);
+    addAndMakeVisible(modWheel_);
 
     for (auto* b : {&modeProgram_, &modeCombi_}) {
         b->setClickingTogglesState(false);
@@ -98,6 +151,7 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         b.setButtonText(kPageNames[i]);
         b.setRadioGroupId(42);
         b.setClickingTogglesState(true);
+        b.getProperties().set("led", true);
         b.onClick = [this, i] { showPage(static_cast<Page>(i)); };
         addAndMakeVisible(b);
     }
@@ -175,8 +229,10 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     updateLabel();
     lastCombi_ = !proc_.combiMode();  // force the first refresh
     timerCallback();
-    startTimerHz(10);
-    setSize(kGroupLabel + 10 * kCell + 24, kHeader + 8 * kRow + kKeys + 20);
+    preset_.setVisible(false);  // the LCD opens the preset menu
+    volume_.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
+    startTimerHz(20);
+    setSize(graphX() + kGraph + 16, kHeader + 8 * kRow + kKeys + 20);
     pageButtons_[0].setToggleState(true, juce::dontSendNotification);
     showPage(Page::Program);
 }
@@ -206,6 +262,8 @@ void KongM100Editor::showPage(Page p) {
     }
     for (auto* c : std::initializer_list<juce::Component*>{&mpe_, &mpeBend_, &bendRange_, &mpeLabel_, &mpeBendLabel_, &bendRangeLabel_})
         c->setVisible(p == Page::Mod);
+    for (auto* gph : std::initializer_list<juce::Component*>{&pitchEg_, &vdfEg_, &vdaEg_, &filter_, &mg_})
+        gph->setVisible(p == Page::Program);
     for (auto& row : rows_) {
         row.on.setVisible(p == Page::Combi);
         row.program.setVisible(p == Page::Combi);
@@ -217,14 +275,31 @@ void KongM100Editor::showPage(Page p) {
 
 void KongM100Editor::paint(juce::Graphics& g) {
     g.fillAll(KongLook::kBack);
-    g.setColour(KongLook::kText);
-    g.setFont(juce::FontOptions(26.0f, juce::Font::bold));
-    g.drawText("KONG", 14, 8, 90, 30, juce::Justification::centredLeft);
+    // top plate: brushed graphite with a fine grain
+    const auto plate = juce::Rectangle<float>(0, 0, static_cast<float>(getWidth()), kHeader - 6.0f);
+    g.setGradientFill(juce::ColourGradient(juce::Colour(0xff3a3f47), 0, 0, juce::Colour(0xff22262c), 0, plate.getBottom(), false));
+    g.fillRect(plate);
+    juce::Random grain(42);
+    for (int y = 0; y < static_cast<int>(plate.getBottom()); y += 2) {
+        g.setColour(juce::Colours::white.withAlpha(0.012f + 0.012f * grain.nextFloat()));
+        g.drawHorizontalLine(y, 0, plate.getRight());
+    }
     g.setColour(KongLook::kAccent);
-    g.drawText("M100", 90, 8, 90, 30, juce::Justification::centredLeft);
-    g.setFont(juce::FontOptions(10.0f));
+    g.fillRect(0.0f, plate.getBottom() - 3.0f, plate.getWidth(), 3.0f);
+    // wordmark
+    g.setColour(KongLook::kText);
+    g.setFont(juce::FontOptions(30.0f, juce::Font::bold));
+    g.drawText("KONG", 16, 14, 100, 34, juce::Justification::centredLeft);
+    g.setColour(KongLook::kAccent);
+    g.drawText("M100", 106, 14, 90, 34, juce::Justification::centredLeft);
+    g.setFont(juce::FontOptions(9.5f, juce::Font::bold));
     g.setColour(KongLook::kDim);
-    g.drawText("v" VERSION, 14, 36, 100, 14, juce::Justification::centredLeft);
+    g.drawText("SAMPLE & SYNTHESIS WORKSTATION", 17, 46, 190, 14, juce::Justification::centredLeft);
+    g.drawText("v" VERSION, 17, 60, 100, 12, juce::Justification::centredLeft);
+    g.drawText("VOLUME", getWidth() - 86, 74, 70, 12, juce::Justification::centred);
+    // wheel well next to the keyboard
+    m100plug::drawPanel(g, juce::Rectangle<float>(8, static_cast<float>(getHeight() - kKeys - 8),
+                                                  kWheels - 4.0f, static_cast<float>(kKeys)), KongLook::kPanel);
 
     if (page_ == Page::Combi) {
         const int top = kHeader + 6;
@@ -257,8 +332,8 @@ void KongM100Editor::paint(juce::Graphics& g) {
     for (const auto& gname : groups_) {
         if (!isGroupOnPage(gname, page_)) continue;
         const int y = kHeader + row * kRow;
-        g.setColour(KongLook::kPanel);
-        g.fillRoundedRectangle(8.0f, static_cast<float>(y + 3), static_cast<float>(getWidth() - 16), kRow - 6.0f, 6.0f);
+        m100plug::drawPanel(g, juce::Rectangle<float>(8.0f, static_cast<float>(y + 3), static_cast<float>(getWidth() - 16), kRow - 6.0f),
+                            KongLook::kPanel);
         g.setColour(KongLook::kAccent);
         g.setFont(juce::FontOptions(12.0f, juce::Font::bold));
         g.drawText(gname.toUpperCase(), 16, y, kGroupLabel - 12, kRow, juce::Justification::centredLeft);
@@ -267,19 +342,19 @@ void KongM100Editor::paint(juce::Graphics& g) {
 }
 
 void KongM100Editor::resized() {
-    modeProgram_.setBounds(190, 12, 84, 26);
-    modeCombi_.setBounds(276, 12, 70, 26);
-    prev_.setBounds(358, 12, 26, 26);
-    preset_.setBounds(386, 12, 220, 26);
-    next_.setBounds(608, 12, 26, 26);
-    volume_.setBounds(getWidth() - 140, 12, 124, 26);
-    load_.setBounds(190, 50, 100, 24);
-    init_.setBounds(294, 50, 52, 24);
-    next_.setBounds(608, 12, 26, 26);
-    save_.setBounds(640, 12, 60, 26);
-    name_.setBounds(354, 50, 200, 24);
+    lcd_.setBounds(214, 10, 400, 76);
+    modeProgram_.setBounds(626, 12, 104, 26);
+    modeCombi_.setBounds(626, 46, 104, 26);
+    prev_.setBounds(736, 12, 44, 26);
+    next_.setBounds(784, 12, 44, 26);
+    save_.setBounds(736, 46, 92, 26);
+    preset_.setBounds(0, 0, 1, 1);
+    volume_.setBounds(getWidth() - 80, 8, 60, 64);
+    load_.setBounds(16, 92, 110, 24);
+    init_.setBounds(130, 92, 70, 24);
+    name_.setBounds(214, 92, 300, 24);
     for (int i = 0; i < 4; ++i)
-        pageButtons_[static_cast<std::size_t>(i)].setBounds(getWidth() - 4 * 78 - 12 + i * 78, 50, 76, 24);
+        pageButtons_[static_cast<std::size_t>(i)].setBounds(getWidth() - 4 * 96 - 12 + i * 96, 92, 92, 24);
 
     std::vector<int> used(static_cast<std::size_t>(groups_.size()), 0);
     std::vector<int> rowOf(static_cast<std::size_t>(groups_.size()), -1);
@@ -316,7 +391,21 @@ void KongM100Editor::resized() {
         bendRangeLabel_.setBounds(kGroupLabel + 2 * kCell, y, kCell, 14);
         bendRange_.setBounds(kGroupLabel + 2 * kCell + 6, y + 14, kCell - 12, kRow - 24);
     }
-    keyboard_.setBounds(8, getHeight() - kKeys - 8, getWidth() - 16, kKeys);
+    pitchWheel_.setBounds(14, getHeight() - kKeys - 4, 30, kKeys - 8);
+    modWheel_.setBounds(46, getHeight() - kKeys - 4, 30, kKeys - 8);
+    keyboard_.setBounds(8 + kWheels, getHeight() - kKeys - 8, getWidth() - 16 - kWheels, kKeys);
+    keyboard_.setKeyWidth(static_cast<float>(keyboard_.getWidth()) / 50.0f);  // C1..C8: 50 white keys
+
+    // graphs in the right column of the program page, next to their rows
+    auto rowRect = [this](const juce::String& group) {
+        const int row = groups_.indexOf(group);
+        return juce::Rectangle<int>(graphX(), kHeader + row * kRow + 10, kGraph - 8, kRow - 20);
+    };
+    pitchEg_.setBounds(rowRect("Pitch EG"));
+    filter_.setBounds(rowRect("VDF"));
+    vdfEg_.setBounds(rowRect("VDF EG"));
+    vdaEg_.setBounds(rowRect("VDA EG"));
+    mg_.setBounds(rowRect("MG"));
 }
 
 // ---- presets and combi
@@ -381,13 +470,13 @@ void KongM100Editor::timerCallback() {
     const bool combi = proc_.combiMode();
     if (combi != lastCombi_) {
         lastCombi_ = combi;
-        modeProgram_.setColour(juce::TextButton::buttonColourId, combi ? KongLook::kPanel : KongLook::kAccent);
-        modeProgram_.setColour(juce::TextButton::textColourOffId, combi ? KongLook::kText : KongLook::kBack);
-        modeCombi_.setColour(juce::TextButton::buttonColourId, combi ? KongLook::kAccent : KongLook::kPanel);
-        modeCombi_.setColour(juce::TextButton::textColourOffId, combi ? KongLook::kBack : KongLook::kText);
+        modeProgram_.setToggleState(!combi, juce::dontSendNotification);
+        modeCombi_.setToggleState(combi, juce::dontSendNotification);
         refreshPresetList();
         repaint();
     }
+    updateGraphs();
+    updateLcd();
     for (int k = 1; k <= 2; ++k) {
         const juce::String pre = "fx" + juce::String(k) + "_";
         auto* t = proc_.parameters().getRawParameterValue(pre + "type");
@@ -415,6 +504,76 @@ void KongM100Editor::askSave() {
             juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon, "Save", err);
         refreshPresetList();
     }), true);
+}
+
+void KongM100Editor::updateGraphs() {
+    const auto p = reader_.read();
+    pitchEg_.set(p.pitchEg, true);
+    vdfEg_.set(p.filterEg, true);
+    vdaEg_.set(p.ampEg, false);
+    filter_.set(p.filterMode, p.cutoff, p.resonance);
+    mg_.set(p.mg.wave, p.mg.frequency);
+}
+
+void KongM100Editor::updateLcd() {
+    // the parameter touched last, shown in the LCD's bottom line
+    const auto& specs = m100plug::paramSpecs();
+    std::vector<int> now;
+    now.reserve(specs.size());
+    for (const auto& sp : specs) {
+        const int raw = juce::roundToInt(proc_.parameters().getRawParameterValue(sp.id)->load());
+        now.push_back(sp.choices.isEmpty() ? raw : raw + sp.min);
+    }
+    if (lastValues_.size() == now.size())
+        for (std::size_t i = 0; i < now.size(); ++i)
+            if (now[i] != lastValues_[i]) {
+                const auto& sp = specs[i];
+                const juce::String v = sp.choices.isEmpty() ? juce::String(now[i]) : sp.choices[now[i] - sp.min];
+                juce::String name = sp.name;
+                if (sp.group.startsWith("FX") && (sp.id.endsWith("_a") || sp.id.endsWith("_b") || sp.id.endsWith("_c"))) {
+                    const int t = now[static_cast<std::size_t>(m100plug::indexOfSpec(sp.id.upToLastOccurrenceOf("_", false, false) + "_type"))];
+                    name = juce::String(std::string(m100::fx::typeInfo(t).knobs[static_cast<std::size_t>(sp.id.getLastCharacter() - 'a')]));
+                }
+                lastTouched_ = sp.group.toUpperCase() + "  " + name + " = " + v;
+            }
+    lastValues_ = std::move(now);
+
+    const auto& bank = proc_.bank();
+    juce::String top, main;
+    if (proc_.combiMode()) {
+        const int i = proc_.combiIndex();
+        top = "COMBI  " + (i >= 0 ? "C" + juce::String(i + 1).paddedLeft('0', 3) + "  " + bank.combis()[static_cast<std::size_t>(i)].category.toUpperCase() : juce::String("---"));
+        main = i >= 0 ? bank.combis()[static_cast<std::size_t>(i)].name : juce::String("Combination");
+    } else {
+        const int i = proc_.programIndex();
+        top = "PROGRAM  " + (i >= 0 ? "P" + juce::String(i + 1).paddedLeft('0', 3) + "  " + bank.programs()[static_cast<std::size_t>(i)].category.toUpperCase() : juce::String("---"));
+        main = i >= 0 ? bank.programs()[static_cast<std::size_t>(i)].name : juce::String("Init Program");
+        if (i >= 0 && lastValues_ != bank.programs()[static_cast<std::size_t>(i)].values) main += " *";  // edited
+    }
+    lcd_.setLines(top, main, lastTouched_.isEmpty() ? juce::String("Click here for the preset list") : lastTouched_);
+}
+
+void KongM100Editor::showPresetMenu() {
+    const auto& bank = proc_.bank();
+    juce::PopupMenu menu;
+    std::map<juce::String, juce::PopupMenu> cats;
+    juce::StringArray order;
+    const bool combi = proc_.combiMode();
+    const int n = static_cast<int>(combi ? bank.combis().size() : bank.programs().size());
+    const int current = combi ? proc_.combiIndex() : proc_.programIndex();
+    for (int i = 0; i < n; ++i) {
+        const auto& cat = combi ? bank.combis()[static_cast<std::size_t>(i)].category : bank.programs()[static_cast<std::size_t>(i)].category;
+        const auto& name = combi ? bank.combis()[static_cast<std::size_t>(i)].name : bank.programs()[static_cast<std::size_t>(i)].name;
+        order.addIfNotAlreadyThere(cat);
+        cats[cat].addItem(i + 1, (combi ? "C" : "P") + juce::String(i + 1).paddedLeft('0', 3) + "  " + name, true, i == current);
+    }
+    for (const auto& c : order) menu.addSubMenu(c, cats[c]);
+    menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&lcd_), [this, combi](int r) {
+        if (r <= 0) return;
+        if (combi) { proc_.loadCombi(r - 1); pullTimbres(); }
+        else proc_.loadProgram(r - 1);
+        refreshPresetList();
+    });
 }
 
 void KongM100Editor::updateLabel() {

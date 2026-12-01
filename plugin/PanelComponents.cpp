@@ -1,0 +1,295 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Michi71
+#include "PanelComponents.h"
+
+#include <complex>
+
+#include <m100/curves.h>
+
+namespace m100plug {
+
+namespace {
+const juce::Colour kLcdBack{0xffd9962e}, kLcdDark{0xff2b1a06}, kLcdGlow{0xfff2b552};
+const juce::Colour kGraphBack{0xff101215}, kGrid{0xff2a2f37}, kTrace{0xffe8a33d};
+const juce::Colour kText{0xffe9e6df}, kDim{0xff8b9099};
+
+juce::Font mono(float h, bool bold = false) {
+    return juce::Font(juce::FontOptions(juce::Font::getDefaultMonospacedFontName(), h,
+                                        bold ? juce::Font::bold : juce::Font::plain));
+}
+
+void graphFrame(juce::Graphics& g, juce::Rectangle<float> r) {
+    g.setColour(kGraphBack);
+    g.fillRoundedRectangle(r, 4.0f);
+    g.setColour(kGrid);
+    for (int i = 1; i < 4; ++i) {
+        const float x = r.getX() + r.getWidth() * static_cast<float>(i) / 4.0f;
+        g.drawVerticalLine(static_cast<int>(x), r.getY() + 2, r.getBottom() - 2);
+    }
+    g.setColour(juce::Colours::black.withAlpha(0.6f));
+    g.drawRoundedRectangle(r, 4.0f, 1.0f);
+}
+}  // namespace
+
+void drawPanel(juce::Graphics& g, juce::Rectangle<float> r, juce::Colour base) {
+    g.setGradientFill(juce::ColourGradient(base.brighter(0.08f), r.getX(), r.getY(), base.darker(0.15f), r.getX(),
+                                           r.getBottom(), false));
+    g.fillRoundedRectangle(r, 6.0f);
+    g.setColour(juce::Colours::white.withAlpha(0.06f));  // top highlight
+    g.drawLine(r.getX() + 6, r.getY() + 1, r.getRight() - 6, r.getY() + 1, 1.0f);
+    g.setColour(juce::Colours::black.withAlpha(0.5f));
+    g.drawRoundedRectangle(r, 6.0f, 1.0f);
+}
+
+// ---- LCD
+
+void Lcd::setLines(const juce::String& top, const juce::String& main, const juce::String& bottom) {
+    if (top == top_ && main == main_ && bottom == bottom_) return;
+    top_ = top;
+    main_ = main;
+    bottom_ = bottom;
+    repaint();
+}
+
+void Lcd::paint(juce::Graphics& g) {
+    auto r = getLocalBounds().toFloat();
+    // bezel
+    g.setColour(juce::Colour(0xff0b0c0e));
+    g.fillRoundedRectangle(r, 6.0f);
+    auto glass = r.reduced(5.0f);
+    g.setGradientFill(juce::ColourGradient(kLcdGlow, glass.getCentreX(), glass.getY(), kLcdBack, glass.getCentreX(),
+                                           glass.getBottom(), false));
+    g.fillRoundedRectangle(glass, 3.0f);
+    // dot-matrix texture
+    g.setColour(kLcdDark.withAlpha(0.06f));
+    for (float y = glass.getY() + 1; y < glass.getBottom(); y += 3.0f)
+        g.drawHorizontalLine(static_cast<int>(y), glass.getX() + 2, glass.getRight() - 2);
+    auto t = glass.reduced(10.0f, 4.0f);
+    g.setColour(kLcdDark);
+    g.setFont(mono(12.0f, true));
+    g.drawText(top_, t.removeFromTop(16), juce::Justification::centredLeft);
+    g.setFont(mono(24.0f, true));
+    g.drawFittedText(main_, t.removeFromTop(28).toNearestInt(), juce::Justification::centredLeft, 1);
+    g.setFont(mono(12.0f));
+    g.drawText(bottom_, t, juce::Justification::centredLeft);
+}
+
+// ---- EG
+
+void EgGraph::set(const m100::EgParams& p, bool bipolar) {
+    const bool same = valid_ && bipolar == bipolar_ && p.startLevel == p_.startLevel && p.attackTime == p_.attackTime &&
+                      p.attackLevel == p_.attackLevel && p.decayTime == p_.decayTime && p.breakLevel == p_.breakLevel &&
+                      p.slopeTime == p_.slopeTime && p.sustainLevel == p_.sustainLevel &&
+                      p.releaseTime == p_.releaseTime && p.releaseLevel == p_.releaseLevel;
+    if (same) return;
+    p_ = p;
+    bipolar_ = bipolar;
+    valid_ = true;
+    repaint();
+}
+
+void EgGraph::paint(juce::Graphics& g) {
+    auto r = getLocalBounds().toFloat().reduced(1.0f);
+    graphFrame(g, r);
+    auto a = r.reduced(6.0f, 6.0f);
+    // segment widths follow sqrt(seconds) so short and long times stay visible
+    auto w = [](int t) { return std::sqrt(m100::curves::egSeconds(t)) + 0.02; };
+    const double ws[5] = {w(p_.attackTime), w(p_.decayTime), w(p_.slopeTime), 0.6, w(p_.releaseTime)};
+    double total = 0;
+    for (double x : ws) total += x;
+    const double lv[6] = {p_.startLevel / 99.0, p_.attackLevel / 99.0, p_.breakLevel / 99.0, p_.sustainLevel / 99.0,
+                          p_.sustainLevel / 99.0, p_.releaseLevel / 99.0};
+    auto yOf = [&](double l) {
+        return bipolar_ ? a.getCentreY() - static_cast<float>(l) * a.getHeight() / 2.0f
+                        : a.getBottom() - static_cast<float>(std::max(0.0, l)) * a.getHeight();
+    };
+    if (bipolar_) {
+        g.setColour(kGrid.brighter(0.2f));
+        g.drawHorizontalLine(static_cast<int>(a.getCentreY()), a.getX(), a.getRight());
+    }
+    juce::Path path;
+    float x = a.getX();
+    path.startNewSubPath(x, yOf(lv[0]));
+    std::vector<juce::Point<float>> points{{x, yOf(lv[0])}};
+    for (int i = 0; i < 5; ++i) {
+        x += static_cast<float>(ws[i] / total) * a.getWidth();
+        path.lineTo(x, yOf(lv[i + 1]));
+        points.emplace_back(x, yOf(lv[i + 1]));
+    }
+    juce::Path fill = path;
+    const float base = bipolar_ ? a.getCentreY() : a.getBottom();
+    fill.lineTo(x, base);
+    fill.lineTo(a.getX(), base);
+    fill.closeSubPath();
+    g.setColour(kTrace.withAlpha(0.15f));
+    g.fillPath(fill);
+    g.setColour(kTrace);
+    g.strokePath(path, juce::PathStrokeType(2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    for (auto& pt : points) {
+        g.setColour(kText);
+        g.fillEllipse(pt.x - 2.5f, pt.y - 2.5f, 5.0f, 5.0f);
+    }
+    // key-off marker
+    const float off = points[4].x;
+    g.setColour(kDim);
+    g.drawVerticalLine(static_cast<int>(off), a.getY(), a.getBottom());
+    g.setFont(juce::FontOptions(9.0f));
+    g.drawText("OFF", juce::Rectangle<float>(off + 2, a.getY(), 24, 10), juce::Justification::left);
+}
+
+// ---- filter
+
+double FilterGraph::responseDb(m100::FilterMode mode, int cutoff, int resonance, double f) {
+    // the SVF is the bilinear (prewarped) image of the analog prototype:
+    // evaluate the prototype at s = j * tan(pi f / fs) / tan(pi fc / fs)
+    constexpr double fs = 48000.0;
+    const double fc = std::min(m100::curves::cutoffHz(cutoff), 0.49 * fs);
+    const double q = m100::curves::resonanceQ(resonance);
+    const std::complex<double> s(0.0, std::tan(juce::MathConstants<double>::pi * std::min(f, 0.499 * fs) / fs) /
+                                          std::tan(juce::MathConstants<double>::pi * fc / fs));
+    auto den = [&](double qq) { return s * s + s / qq + 1.0; };
+    std::complex<double> h;
+    switch (mode) {
+        case m100::FilterMode::Classic: h = 1.0 / (den(0.5412) * den(1.3066)); break;
+        case m100::FilterMode::LP24: h = 1.0 / (den(0.5412) * den(std::max(1.3066, q))); break;
+        case m100::FilterMode::LP12: h = 1.0 / den(std::max(0.5, q)); break;
+        case m100::FilterMode::BP: h = (s / std::max(0.5, q)) / den(std::max(0.5, q)); break;  // unity at the centre
+        case m100::FilterMode::HP: h = s * s / den(std::max(0.5, q)); break;
+    }
+    return 20.0 * std::log10(std::max(std::abs(h), 1e-9));
+}
+
+void FilterGraph::set(m100::FilterMode mode, int cutoff, int resonance) {
+    if (mode == mode_ && cutoff == cutoff_ && resonance == res_) return;
+    mode_ = mode;
+    cutoff_ = cutoff;
+    res_ = resonance;
+    repaint();
+}
+
+void FilterGraph::paint(juce::Graphics& g) {
+    auto r = getLocalBounds().toFloat().reduced(1.0f);
+    graphFrame(g, r);
+    auto a = r.reduced(6.0f, 6.0f);
+    const double top = 18.0, bottom = -48.0;  // dB range
+    juce::Path path, fill;
+    const int n = static_cast<int>(a.getWidth());
+    for (int i = 0; i <= n; ++i) {
+        const double f = 20.0 * std::pow(1000.0, static_cast<double>(i) / n);  // 20 Hz .. 20 kHz
+        const double db = std::clamp(responseDb(mode_, cutoff_, res_, f), bottom, top);
+        const float x = a.getX() + static_cast<float>(i);
+        const float y = a.getY() + static_cast<float>((top - db) / (top - bottom)) * a.getHeight();
+        if (i == 0) { path.startNewSubPath(x, y); fill.startNewSubPath(x, a.getBottom()); }
+        else path.lineTo(x, y);
+        fill.lineTo(x, y);
+    }
+    fill.lineTo(a.getRight(), a.getBottom());
+    fill.closeSubPath();
+    // 0 dB line
+    g.setColour(kGrid.brighter(0.2f));
+    g.drawHorizontalLine(static_cast<int>(a.getY() + top / (top - bottom) * a.getHeight()), a.getX(), a.getRight());
+    g.setColour(kTrace.withAlpha(0.15f));
+    g.fillPath(fill);
+    g.setColour(kTrace);
+    g.strokePath(path, juce::PathStrokeType(2.0f));
+    g.setColour(kDim);
+    g.setFont(juce::FontOptions(9.0f));
+    const double hz = m100::curves::cutoffHz(cutoff_);
+    g.drawText(hz >= 1000 ? juce::String(hz / 1000.0, 1) + " kHz" : juce::String(juce::roundToInt(hz)) + " Hz",
+               a.removeFromTop(10), juce::Justification::right);
+}
+
+// ---- MG
+
+void MgGraph::set(m100::MgWave w, int frequency) {
+    if (w == wave_ && frequency == freq_) return;
+    wave_ = w;
+    freq_ = frequency;
+    repaint();
+}
+
+void MgGraph::paint(juce::Graphics& g) {
+    auto r = getLocalBounds().toFloat().reduced(1.0f);
+    graphFrame(g, r);
+    auto a = r.reduced(6.0f, 8.0f);
+    juce::Path path;
+    const int n = static_cast<int>(a.getWidth());
+    std::uint32_t seed = 7;
+    double hold = 0;
+    for (int i = 0; i <= n; ++i) {
+        const double ph = 2.0 * static_cast<double>(i) / n;  // two cycles
+        const double p = ph - std::floor(ph);
+        double v = 0;
+        switch (wave_) {
+            case m100::MgWave::Triangle: v = p < 0.5 ? 4 * p - 1 : 3 - 4 * p; break;
+            case m100::MgWave::SawUp: v = 2 * p - 1; break;
+            case m100::MgWave::SawDown: v = 1 - 2 * p; break;
+            case m100::MgWave::Square: v = p < 0.5 ? 1 : -1; break;
+            case m100::MgWave::Sine: v = std::sin(2 * juce::MathConstants<double>::pi * p); break;
+            case m100::MgWave::SampleHold:
+                if (i % std::max(1, n / 8) == 0) {
+                    seed = seed * 1664525u + 1013904223u;
+                    hold = (seed >> 8) / static_cast<double>(1u << 24) * 2 - 1;
+                }
+                v = hold;
+                break;
+        }
+        const float x = a.getX() + static_cast<float>(i);
+        const float y = a.getCentreY() - static_cast<float>(v) * a.getHeight() / 2;
+        if (i == 0) path.startNewSubPath(x, y);
+        else path.lineTo(x, y);
+    }
+    g.setColour(kTrace);
+    g.strokePath(path, juce::PathStrokeType(2.0f));
+    g.setColour(kDim);
+    g.setFont(juce::FontOptions(9.0f));
+    g.drawText(juce::String(m100::curves::mgHz(freq_), 2) + " Hz", r.reduced(6, 2).removeFromTop(10),
+               juce::Justification::right);
+}
+
+// ---- wheels
+
+void Wheel::setValue(double v) {
+    v = std::clamp(v, 0.0, 1.0);
+    if (std::abs(v - value_) < 1e-9) return;
+    value_ = v;
+    repaint();
+    if (onChange) onChange(value_);
+}
+
+void Wheel::mouseDown(const juce::MouseEvent&) { dragStart_ = value_; }
+
+void Wheel::mouseDrag(const juce::MouseEvent& e) {
+    setValue(dragStart_ - e.getDistanceFromDragStartY() / static_cast<double>(getHeight() - 10));
+}
+
+void Wheel::mouseUp(const juce::MouseEvent&) {
+    if (spring_) setValue(0.5);
+}
+
+void Wheel::paint(juce::Graphics& g) {
+    auto r = getLocalBounds().toFloat().reduced(2.0f);
+    g.setColour(juce::Colour(0xff0b0c0e));
+    g.fillRoundedRectangle(r, 5.0f);
+    auto w = r.reduced(5.0f, 4.0f);
+    // the wheel's rim: shaded like a cylinder, with ribs that move with the value
+    juce::ColourGradient cyl(juce::Colour(0xff121417), w.getX(), w.getY(), juce::Colour(0xff121417), w.getX(),
+                             w.getBottom(), false);
+    cyl.addColour(0.5, juce::Colour(0xff4a505a));
+    g.setGradientFill(cyl);
+    g.fillRoundedRectangle(w, 4.0f);
+    g.setColour(juce::Colours::black.withAlpha(0.45f));
+    const float off = static_cast<float>(value_) * 40.0f;
+    for (float y = std::fmod(off, 8.0f); y < w.getHeight(); y += 8.0f) {
+        const float yy = w.getY() + y;
+        const float dist = std::abs(yy - w.getCentreY()) / (w.getHeight() / 2);
+        g.setColour(juce::Colours::black.withAlpha(0.5f * (1.0f - dist * dist)));
+        g.drawHorizontalLine(static_cast<int>(yy), w.getX() + 2, w.getRight() - 2);
+    }
+    // position marker
+    const float my = w.getBottom() - static_cast<float>(value_) * w.getHeight();
+    g.setColour(juce::Colour(0xffe8a33d));
+    g.fillRect(w.getX() + 2, my - 2, w.getWidth() - 4, 4.0f);
+}
+
+}  // namespace m100plug

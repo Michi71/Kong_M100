@@ -88,6 +88,11 @@ public:
 
     // The on-screen keyboard's notes are merged into the MIDI input.
     juce::MidiKeyboardState& keyboardState() noexcept { return keyboard_; }
+    // Messages from the editor's wheels (any thread), merged at the next block.
+    void addUiMidi(const juce::MidiMessage& m) {
+        const juce::SpinLock::ScopedLockType lock(uiLock_);
+        uiMidi_.addEvent(m, 0);
+    }
 
 private:
     void setUser(std::shared_ptr<const m100::Instrument> inst);
@@ -104,6 +109,8 @@ private:
     m100plug::ProgramReader programReader_;
     m100::Engine engine_;
     juce::MidiKeyboardState keyboard_;
+    juce::SpinLock uiLock_;
+    juce::MidiBuffer uiMidi_;  // filled by the editor, emptied at the next block
     std::shared_ptr<const m100::Instrument> user_;
     juce::File sfzFile_;
 

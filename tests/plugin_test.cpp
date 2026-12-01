@@ -10,7 +10,10 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include "PluginEditor.h"
+#include "PanelComponents.h"
 #include "PluginProcessor.h"
+
+#include <m100/curves.h>
 
 TEST_CASE("processor reports its name and stereo output", "[plugin]") {
     KongM100Processor p;
@@ -200,4 +203,13 @@ TEST_CASE("render the icon", "[.icon]") {
     png.deleteFile();
     juce::FileOutputStream os(png);
     REQUIRE(juce::PNGImageFormat().writeImageToStream(img, os));
+}
+
+TEST_CASE("the filter graph draws the response the VDF has", "[plugin][editor]") {
+    using m100plug::FilterGraph;
+    const double fc = m100::curves::cutoffHz(50);
+    CHECK(std::abs(FilterGraph::responseDb(m100::FilterMode::Classic, 50, 0, fc) + 3.0) < 0.2);
+    CHECK(FilterGraph::responseDb(m100::FilterMode::Classic, 50, 0, fc * 4) < -40.0);
+    CHECK(std::abs(FilterGraph::responseDb(m100::FilterMode::BP, 50, 40, fc)) < 0.2);
+    CHECK(FilterGraph::responseDb(m100::FilterMode::LP24, 50, 80, fc) > 10.0);
 }

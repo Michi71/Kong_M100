@@ -274,6 +274,10 @@ void KongM100Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
         engine_.setProgram(edit);
     }
     const int n = buffer.getNumSamples();
+    if (const juce::SpinLock::ScopedTryLockType lock(uiLock_); lock.isLocked() && !uiMidi_.isEmpty()) {
+        midi.addEvents(uiMidi_, 0, -1, 0);  // at the block start
+        uiMidi_.clear();
+    }
     keyboard_.processNextMidiBuffer(midi, 0, n, true);
 
     float* l = buffer.getWritePointer(0);

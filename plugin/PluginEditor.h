@@ -10,6 +10,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#include "PanelComponents.h"
 #include "PluginProcessor.h"
 
 class KongLook final : public juce::LookAndFeel_V4 {
@@ -17,6 +18,9 @@ public:
     KongLook();
     void drawRotarySlider(juce::Graphics&, int x, int y, int w, int h, float pos, float start, float end,
                           juce::Slider&) override;
+    // buttons with the "led" property: a hardware key with an LED
+    void drawButtonBackground(juce::Graphics&, juce::Button&, const juce::Colour&, bool over, bool down) override;
+    void drawButtonText(juce::Graphics&, juce::TextButton&, bool over, bool down) override;
     static const juce::Colour kBack, kPanel, kAccent, kText, kDim;
 };
 
@@ -50,6 +54,9 @@ private:
     };
 
     void timerCallback() override;
+    void updateLcd();
+    void updateGraphs();
+    void showPresetMenu();
     void chooseMultisound();
     void updateLabel();
     void refreshPresetList();
@@ -84,10 +91,20 @@ private:
     juce::StringArray groups_;
     std::array<TimbreRow, m100::Combination::kTimbres> rows_;
     juce::MidiKeyboardComponent keyboard_;
+    m100plug::Lcd lcd_;
+    m100plug::EgGraph pitchEg_, vdfEg_, vdaEg_;
+    m100plug::FilterGraph filter_;
+    m100plug::MgGraph mg_;
+    m100plug::Wheel pitchWheel_{true}, modWheel_{false};
+    m100plug::ProgramReader reader_;
+    std::vector<int> lastValues_;
+    juce::String lastTouched_;
     bool lastCombi_ = false;
     int lastPresetShown_ = -2;
 
-    static constexpr int kHeader = 96, kRow = 82, kCell = 72, kGroupLabel = 92, kKeys = 64, kTimbreRow = 34;
+    static constexpr int kHeader = 126, kRow = 82, kCell = 72, kGroupLabel = 92, kKeys = 72, kTimbreRow = 34,
+                         kGraph = 224, kWheels = 76;
+    int graphX() const { return kGroupLabel + 10 * kCell + 8; }
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(KongM100Editor)
 };
