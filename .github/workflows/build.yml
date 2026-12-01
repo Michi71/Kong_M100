@@ -130,6 +130,7 @@ jobs:
           cp "${{ github.workspace }}/LICENSE" LICENSE.txt
           cp "${{ github.workspace }}/THIRD_PARTY.md" THIRD_PARTY.md
           cp "${{ github.workspace }}/assets/samples/musescore_general/LICENSE.md" SAMPLES_LICENSE.md
+          cp "${{ github.workspace }}/packaging/CREDITS.md" CREDITS.md
           7z a -tzip "${{ env.ARTIFACT_NAME }}.zip" "-xr!*.a" "-xr!*.lib" "-xr!*.pdb" .
 
       - name: Upload

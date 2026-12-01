@@ -183,3 +183,21 @@ TEST_CASE("loading an SFZ points OSC 1 at the user slot; init resets", "[plugin]
     CHECK(p.multisoundName() == juce::String("Test Tone"));  // the slot keeps its sound
     dir.deleteRecursively();
 }
+
+// Renders assets/icon/kong_m100_icon.svg to the 1024 px PNG the build uses:
+//   M100_ICON_SVG=... M100_ICON_PNG=... Builds/Tests "[.icon]"
+TEST_CASE("render the icon", "[.icon]") {
+    const juce::File svg(juce::SystemStats::getEnvironmentVariable("M100_ICON_SVG", ""));
+    const juce::File png(juce::SystemStats::getEnvironmentVariable("M100_ICON_PNG", ""));
+    REQUIRE(svg.existsAsFile());
+    auto drawable = juce::Drawable::createFromSVGFile(svg);
+    REQUIRE(drawable != nullptr);
+    juce::Image img(juce::Image::ARGB, 1024, 1024, true);
+    {
+        juce::Graphics g(img);
+        drawable->drawWithin(g, {0.0f, 0.0f, 1024.0f, 1024.0f}, juce::RectanglePlacement::centred, 1.0f);
+    }
+    png.deleteFile();
+    juce::FileOutputStream os(png);
+    REQUIRE(juce::PNGImageFormat().writeImageToStream(img, os));
+}

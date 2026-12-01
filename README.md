@@ -1,5 +1,7 @@
 # Kong M100
 
+<img src="assets/icon/kong_m100_icon.png" alt="Kong M100 icon" width="128">
+
 Kong M100 is a ROM-free sample-and-synthesis synthesizer, as a plugin and
 standalone app, inspired by the late-80s workstation sound and extended
 beyond it. Sister project of Donald D500: same build, same provenance rules,
@@ -8,7 +10,7 @@ its own engine. The plan is in [KONZEPT.md](KONZEPT.md).
 Kong M100 is an independent project. It is not affiliated with or endorsed
 by Korg Inc.; "M1" is mentioned only to describe the inspiration.
 
-**State: M7** – a playable program in Single, Double or Drum mode. Each
+**Version 1.0.0** – a playable program in Single, Double or Drum mode. Each
 oscillator chooses a multisound: 16 built-in additive waves, a synthesized
 drum kit, 20 sampled multisounds (piano, choir, basses, acoustic kit,
 strings, brass, winds, mallets; from MuseScore_General, MIT), or the user's
@@ -54,6 +56,8 @@ development builds. Plugins land in `Builds/KongM100_artefacts/Release/`.
 | `tools/` | provenance check, preset generator (`tools/presets`) |
 | `assets/samples/` | factory multisounds with manifest and licence (`tools/extract/sf2_multisound.py`) |
 | `assets/presets/` | factory presets (generated; CI checks they match the generator) |
+| `packaging/` | release notes and credits shipped with the binaries |
+| `assets/icon/` | the icon (SVG source; PNG rendered by `Builds/Tests "[.icon]"`) |
 | `docs/` | [PROVENANCE.md](docs/PROVENANCE.md) |
 
 ## License
