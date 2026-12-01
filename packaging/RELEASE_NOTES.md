@@ -27,6 +27,27 @@ notices are in SAMPLES_LICENSE.md next to the binaries.
 
 Kong M100 is not affiliated with or endorsed by Korg Inc.
 
+## Download and install
+| Platform | File | Formats |
+|---|---|---|
+| macOS (Apple silicon + Intel) | KongM100-1.0.0-macOS.zip | VST3, AU, CLAP, Standalone |
+| Windows | KongM100-1.0.0-Windows.zip | VST3, CLAP |
+| Linux | KongM100-1.0.0-Linux.zip | VST3, CLAP, Standalone |
+
+Unzip and copy the plugins into your plug-in folders:
+- macOS: `~/Library/Audio/Plug-Ins/VST3`, `.../Components` (AU), `.../CLAP`;
+  the app anywhere, e.g. `/Applications`.
+- Windows: `C:\Program Files\Common Files\VST3` and `...\CLAP`.
+- Linux: `~/.vst3` and `~/.clap`.
+
+Then let the host rescan its plugins. The binaries are not code-signed: on
+macOS, if Gatekeeper blocks them, allow them under System Settings → Privacy &
+Security (or run `xattr -dr com.apple.quarantine` on the copied bundles). The
+Windows standalone app is left out for now; the VST3 and CLAP work in any host.
+
+User presets are saved to `~/Music/Kong M100/Presets`.
+
 ## Verify a download
-`gh attestation verify <file> -R Michi71/Kong_M100`, and compare with
-SHA256SUMS.txt.
+Compare the ZIP with `SHA256SUMS.txt` (every file inside: `SHA256SUMS-contents.txt`),
+or check where it was built:
+`gh attestation verify <file> -R Michi71/Kong_M100`
