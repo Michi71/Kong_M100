@@ -11,11 +11,9 @@
 namespace m100plug {
 
 namespace {
-const juce::Colour& kLcdBack = theme::lcdBack;
-const juce::Colour& kLcdDark = theme::lcdInk;
-const juce::Colour& kLcdGlow = theme::lcdGlow;
+const juce::Colour kLcdBack{theme::lcdBack}, kLcdDark{theme::lcdInk}, kLcdGlow{theme::lcdGlow};
 const juce::Colour kGraphBack{0xff101215}, kGrid{0xff2a2f37};
-const juce::Colour& kTrace = theme::accent;
+const juce::Colour kTrace{theme::accent};
 const juce::Colour kText{0xffe9e6df}, kDim{0xff8b9099};
 
 juce::Font mono(float h, bool bold = false) {
@@ -293,7 +291,7 @@ void Wheel::paint(juce::Graphics& g) {
     }
     // position marker
     const float my = w.getBottom() - static_cast<float>(value_) * w.getHeight();
-    g.setColour(theme::accent);
+    g.setColour(juce::Colour(theme::accent));
     g.fillRect(w.getX() + 2, my - 2, w.getWidth() - 4, 4.0f);
 }
 

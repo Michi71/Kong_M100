@@ -11,6 +11,8 @@
 
 #include "PluginEditor.h"
 #include "PanelComponents.h"
+#include "PluginEditor.h"
+#include "Theme.h"
 #include "PluginProcessor.h"
 
 #include <m100/curves.h>
@@ -216,4 +218,12 @@ TEST_CASE("the filter graph draws the response the VDF has", "[plugin][editor]")
     CHECK(FilterGraph::responseDb(m100::FilterMode::Classic, 50, 0, fc * 4) < -40.0);
     CHECK(std::abs(FilterGraph::responseDb(m100::FilterMode::BP, 50, 40, fc)) < 0.2);
     CHECK(FilterGraph::responseDb(m100::FilterMode::LP24, 50, 80, fc) > 10.0);
+}
+
+TEST_CASE("panel colours are initialised (no static-order surprise)", "[plugin][editor]") {
+    // In the LTO release of 1.0.0 the accent was read before it was set and
+    // came out transparent: the knob rings, LEDs and labels disappeared.
+    CHECK(KongLook::kAccent.getARGB() == m100plug::theme::accent);
+    CHECK(KongLook::kAccent.getAlpha() == 255);
+    CHECK(KongLook::kBack.getAlpha() == 255);
 }

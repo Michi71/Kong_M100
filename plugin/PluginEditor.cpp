@@ -15,7 +15,7 @@ const char* kTimbreCols[7] = {"Lo Key", "Hi Key", "Lo Vel", "Hi Vel", "Transp", 
 
 const juce::Colour KongLook::kBack{0xff15171b};
 const juce::Colour KongLook::kPanel{0xff23272e};
-const juce::Colour KongLook::kAccent = m100plug::theme::accent;
+const juce::Colour KongLook::kAccent{m100plug::theme::accent};
 const juce::Colour KongLook::kText{0xffe9e6df};
 const juce::Colour KongLook::kDim{0xff8b9099};
 
@@ -86,7 +86,7 @@ void KongLook::drawButtonBackground(juce::Graphics& g, juce::Button& b, const ju
         g.setColour(kAccent.withAlpha(0.35f));
         g.fillEllipse(led.expanded(3.0f));
     }
-    g.setColour(on ? kAccent : m100plug::theme::ledOff);
+    g.setColour(on ? kAccent : juce::Colour(m100plug::theme::ledOff));
     g.fillEllipse(led);
 }
 
