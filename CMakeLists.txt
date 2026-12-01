@@ -9,7 +9,9 @@ cmake_minimum_required(VERSION 3.25)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(PamplejuceVersion)
-include(CPM)
+# CPM 0.42.0, kept in the repository (MIT, SHA-256 2020b4fc...ce8a): the
+# Pamplejuce helper downloads it on every configure, which failed in CI.
+include("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/CPM_0.42.0.cmake")
 include(PamplejuceMacOS)
 # the libc++ of current SDKs no longer supports the template's 10.14
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version" FORCE)

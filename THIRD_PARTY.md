@@ -9,6 +9,7 @@
 | CLAP SDK (via clap-juce-extensions) | MIT | yes |
 | Steinberg VST3 SDK (via JUCE) | MIT | yes |
 | Pamplejuce cmake helpers (sudara/cmake-includes) | MIT | no |
+| CPM.cmake 0.42.0 (`tools/cmake/`, kept in the repository) | MIT | no |
 | Catch2 (tests only) | BSL-1.0 | no |
 
 ## Factory samples: MuseScore_General.sf2 v0.2 (MIT)
