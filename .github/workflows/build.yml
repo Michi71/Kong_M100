@@ -23,6 +23,9 @@ env:
   HOMEBREW_NO_INSTALL_CLEANUP: 1
   SCCACHE_GHA_ENABLED: true
   SCCACHE_CACHE_MULTIARCH: 1
+  # a cache outage (seen: DNS errors on the cache host) compiles without the
+  # cache instead of failing the build
+  SCCACHE_IGNORE_SERVER_IO_ERROR: 1
 
 defaults:
   run:
