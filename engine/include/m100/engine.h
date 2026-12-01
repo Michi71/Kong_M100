@@ -1,12 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Michi71
 //
-// Kong M100 engine, milestone M0: the public interface the plugin talks to.
-// It tracks held notes and renders silence; the sampler voice arrives in M1.
+// Kong M100 engine: voice allocation over one multisound (M1). Programs,
+// envelopes and effects follow in later milestones.
+//
+// Threading: setInstrument() must not run concurrently with render(); the
+// plugin suspends processing while it swaps the instrument.
 #pragma once
 
 #include <array>
-#include <cstddef>
+#include <cmath>
+#include <cstdint>
+#include <memory>
+
+#include "m100/instrument.h"
+#include "m100/voice.h"
 
 namespace m100 {
 
@@ -20,38 +28,100 @@ public:
         reset();
     }
 
-    void reset() noexcept { held_.fill(false); }
+    void reset() noexcept {
+        for (auto& v : voices_) v.kill();
+        sustain_ = false;
+        sustained_.fill(false);
+    }
 
-    void noteOn(int note, float velocity) noexcept {
-        if (note >= 0 && note < 128) held_[static_cast<std::size_t>(note)] = velocity > 0.0f;
+    void setInstrument(std::shared_ptr<const Instrument> inst) noexcept {
+        reset();
+        instrument_ = std::move(inst);
+    }
+    const Instrument* instrument() const noexcept { return instrument_.get(); }
+
+    void noteOn(int note, int velocity) noexcept {
+        if (note < 0 || note > 127) return;
+        if (velocity <= 0) { noteOff(note); return; }
+        if (!instrument_) return;
+        sustained_[static_cast<std::size_t>(note)] = false;
+        for (const Zone& z : instrument_->zones) {
+            if (!z.matches(note, velocity)) continue;
+            if (z.sample < 0 || z.sample >= static_cast<int>(instrument_->samples.size())) continue;
+            Voice& v = allocate();
+            v.start(instrument_->samples[static_cast<std::size_t>(z.sample)], z, note, velocity, sampleRate_, ++order_);
+            v.setPitchFactor(bendFactor_);
+        }
     }
 
     void noteOff(int note) noexcept {
-        if (note >= 0 && note < 128) held_[static_cast<std::size_t>(note)] = false;
+        if (note < 0 || note > 127) return;
+        if (sustain_) { sustained_[static_cast<std::size_t>(note)] = true; return; }
+        for (auto& v : voices_)
+            if (v.active() && v.note() == note) v.release();
     }
 
-    void allNotesOff() noexcept { reset(); }
+    void sustain(bool on) noexcept {
+        sustain_ = on;
+        if (on) return;
+        for (int n = 0; n < 128; ++n)
+            if (sustained_[static_cast<std::size_t>(n)]) {
+                sustained_[static_cast<std::size_t>(n)] = false;
+                noteOff(n);
+            }
+    }
+
+    // semitones, e.g. +-2 for a full bend
+    void pitchBend(double semitones) noexcept {
+        bendFactor_ = std::pow(2.0, semitones / 12.0);
+        for (auto& v : voices_)
+            if (v.active()) v.setPitchFactor(bendFactor_);
+    }
+
+    void allNotesOff() noexcept {
+        sustain_ = false;
+        sustained_.fill(false);
+        for (auto& v : voices_) v.release();
+    }
 
     // Adds the engine's output to left/right (the caller clears the buffers).
     void render(float* left, float* right, int frames) noexcept {
-        (void)left;
-        (void)right;
-        (void)frames;
+        for (auto& v : voices_) v.render(left, right, frames);
     }
 
-    int heldNotes() const noexcept {
+    int activeVoices() const noexcept {
         int n = 0;
-        for (bool h : held_) n += h ? 1 : 0;
+        for (const auto& v : voices_) n += v.active() ? 1 : 0;
         return n;
     }
 
     double sampleRate() const noexcept { return sampleRate_; }
     int maxBlock() const noexcept { return maxBlock_; }
+    const Voice& voice(int i) const noexcept { return voices_[static_cast<std::size_t>(i)]; }
 
 private:
+    // A free voice, else the oldest releasing one, else the oldest.
+    Voice& allocate() noexcept {
+        Voice* best = nullptr;
+        for (auto& v : voices_)
+            if (!v.active()) return v;
+        for (auto& v : voices_)
+            if (v.releasing() && (!best || v.order() < best->order())) best = &v;
+        if (best) return *best;
+        best = &voices_[0];
+        for (auto& v : voices_)
+            if (v.order() < best->order()) best = &v;
+        return *best;
+    }
+
     double sampleRate_ = 48000.0;
     int maxBlock_ = 512;
-    std::array<bool, 128> held_{};
+    std::shared_ptr<const Instrument> instrument_;
+    std::array<Voice, kMaxVoices> voices_{};
+    std::uint64_t order_ = 0;
+    double bendFactor_ = 1.0;
+    bool sustain_ = false;
+    std::array<bool, 128> sustained_{};
 };
 
 }  // namespace m100

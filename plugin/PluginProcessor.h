@@ -6,6 +6,8 @@
 
 #include <m100/engine.h>
 
+#include "SfzLoader.h"
+
 class KongM100Processor final : public juce::AudioProcessor {
 public:
     KongM100Processor();
@@ -38,12 +40,25 @@ public:
     juce::AudioProcessorValueTreeState& parameters() noexcept { return apvts_; }
     const m100::Engine& engine() const noexcept { return engine_; }
 
+    // Loads a multisound and swaps it in (message thread). On failure the
+    // current one stays. The path is saved with the plugin state.
+    m100plug::LoadResult loadMultisound(const juce::File& sfz);
+    void useInitSound();
+    juce::String multisoundName() const;
+    const juce::File& multisoundFile() const noexcept { return sfzFile_; }
+
+    static constexpr double kBendRange = 2.0;  // semitones
+
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
     juce::AudioProcessorValueTreeState apvts_;
     std::atomic<float>* volume_ = nullptr;
     m100::Engine engine_;
+    std::shared_ptr<const m100::Instrument> instrument_;
+    juce::File sfzFile_;
+
+    void swapInstrument(std::shared_ptr<const m100::Instrument> inst);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(KongM100Processor)
 };

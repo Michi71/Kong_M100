@@ -8,7 +8,11 @@ its own engine. The plan is in [KONZEPT.md](KONZEPT.md).
 Kong M100 is an independent project. It is not affiliated with or endorsed
 by Korg Inc.; "M1" is mentioned only to describe the inspiration.
 
-**State: M0** – the scaffold builds, the plugin loads and renders silence.
+**State: M1** – a 64-voice sampler: multisounds from SFZ (WAV / AIFF / FLAC,
+loops from the file or the SFZ), band-limited 32-tap sinc interpolation with
+octave mip levels, loop crossfades, sustain pedal and pitch bend. Without a
+loaded SFZ it plays a built-in additive saw. Envelopes, filter and effects
+follow in M2 and later; see [KONZEPT.md](KONZEPT.md).
 
 ## Building
 

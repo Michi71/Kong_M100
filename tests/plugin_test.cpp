@@ -4,6 +4,9 @@
 // Plugin-level checks: the processor as a host would see it.
 #include <catch2/catch_test_macros.hpp>
 
+#include <cmath>
+#include <unordered_map>
+
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include "PluginEditor.h"
@@ -16,15 +19,15 @@ TEST_CASE("processor reports its name and stereo output", "[plugin]") {
     CHECK(p.acceptsMidi());
 }
 
-TEST_CASE("processor handles MIDI and renders a block", "[plugin]") {
+TEST_CASE("processor plays the init sound", "[plugin]") {
     KongM100Processor p;
     p.prepareToPlay(48000.0, 512);
     juce::AudioBuffer<float> buf(2, 512);
     juce::MidiBuffer midi;
     midi.addEvent(juce::MidiMessage::noteOn(1, 60, 0.9f), 0);
     p.processBlock(buf, midi);
-    CHECK(p.engine().heldNotes() == 1);
-    CHECK(buf.getMagnitude(0, 512) == 0.0f);
+    CHECK(p.engine().activeVoices() == 1);
+    CHECK(buf.getMagnitude(0, 512) > 0.01f);  // the init sound
 }
 
 TEST_CASE("state round-trips", "[plugin]") {
@@ -45,4 +48,70 @@ TEST_CASE("editor opens", "[plugin][editor]") {
     std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
     REQUIRE(ed != nullptr);
     CHECK(ed->getWidth() > 0);
+}
+
+namespace {
+// Writes a looped sine WAV (smpl chunk) and an .sfz using it into dir.
+juce::File writeTestSfz(const juce::File& dir) {
+    dir.createDirectory();
+    const juce::File wav = dir.getChildFile("tone A4.wav");
+    std::unordered_map<juce::String, juce::String> meta;
+    meta.emplace("NumSampleLoops", "1");
+    meta.emplace("Loop0Start", "0");
+    meta.emplace("Loop0End", "43999");  // 44000 frames = exactly 439 cycles of 441 Hz
+    meta.emplace("Loop0Type", "0");
+    meta.emplace("MidiUnityNote", "69");
+    juce::AudioBuffer<float> b(1, 44000);
+    for (int i = 0; i < 44000; ++i) b.setSample(0, i, 0.5f * std::sin(2.0f * juce::MathConstants<float>::pi * 441.0f * static_cast<float>(i) / 44100.0f));
+    {
+        wav.deleteFile();
+        juce::WavAudioFormat fmt;
+        std::unique_ptr<juce::OutputStream> os(wav.createOutputStream());
+        auto writer = fmt.createWriterFor(os, juce::AudioFormatWriterOptions{}.withSampleRate(44100.0).withNumChannels(1).withBitsPerSample(24).withMetadataValues(meta));
+        REQUIRE(writer != nullptr);
+        writer->writeFromAudioSampleBuffer(b, 0, b.getNumSamples());
+    }
+    const juce::File sfz = dir.getChildFile("Test Tone.sfz");
+    sfz.replaceWithText("<region> sample=tone A4.wav pitch_keycenter=69 lokey=0 hikey=127\n");
+    return sfz;
+}
+}  // namespace
+
+TEST_CASE("an SFZ multisound loads, plays, loops and survives a state round-trip", "[plugin][sfz]") {
+    const auto dir = juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("kongm100_sfz_test");
+    const auto sfz = writeTestSfz(dir);
+
+    KongM100Processor p;
+    p.prepareToPlay(44100.0, 512);
+    const auto res = p.loadMultisound(sfz);
+    REQUIRE(res.instrument != nullptr);
+    CHECK(p.multisoundName() == juce::String("Test Tone"));
+    REQUIRE(res.instrument->samples.size() == 1);
+    CHECK(res.instrument->samples[0].looped());
+
+    juce::AudioBuffer<float> buf(2, 512);
+    juce::MidiBuffer midi;
+    midi.addEvent(juce::MidiMessage::noteOn(1, 69, 1.0f), 0);
+    p.processBlock(buf, midi);
+    midi.clear();
+    for (int b = 0; b < 200; ++b) p.processBlock(buf, midi);  // ~2.3 s, longer than the sample
+    CHECK(buf.getMagnitude(0, 512) > 0.1f);
+
+    juce::MemoryBlock state;
+    p.getStateInformation(state);
+    KongM100Processor q;
+    q.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
+    CHECK(q.multisoundName() == juce::String("Test Tone"));
+    CHECK(q.multisoundFile() == sfz);
+
+    dir.deleteRecursively();
+}
+
+TEST_CASE("a broken SFZ keeps the current sound", "[plugin][sfz]") {
+    KongM100Processor p;
+    const auto before = p.multisoundName();
+    const auto res = p.loadMultisound(juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("does_not_exist.sfz"));
+    CHECK(res.instrument == nullptr);
+    CHECK_FALSE(res.messages.isEmpty());
+    CHECK(p.multisoundName() == before);
 }

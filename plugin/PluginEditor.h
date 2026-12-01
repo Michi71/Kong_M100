@@ -14,6 +14,14 @@ public:
     void resized() override;
 
 private:
+    void chooseMultisound();
+    void updateLabel();
+
+    KongM100Processor& proc_;
+    juce::TextButton load_{"Load SFZ..."};
+    juce::TextButton init_{"Init"};
+    juce::Label name_;
+    std::unique_ptr<juce::FileChooser> chooser_;
     juce::Slider volume_;
     juce::AudioProcessorValueTreeState::SliderAttachment volumeAttachment_;
 
