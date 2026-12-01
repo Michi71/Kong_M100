@@ -132,7 +132,11 @@ inline Result parse(std::string_view text) {
         for (auto& [k, v] : region) op[k] = v;
         Region reg;
         float transpose = 0.0f;
-        for (auto& [k, v] : op) {
+        for (auto& kv : op) {
+            // named references, not a structured binding: older Clang cannot
+            // capture structured bindings in the lambda below
+            const std::string& k = kv.first;
+            const std::string& v = kv.second;
             const char* c = v.c_str();
             auto key = [&](int& out) {
                 const int n = parseKey(v);
