@@ -141,3 +141,13 @@ TEST_CASE("host parameters reach the engine's program", "[plugin][program]") {
     CHECK(prog.mg.wave == m100::MgWave::Sine);
     CHECK(prog.octave == 1);
 }
+
+TEST_CASE("editor snapshot", "[.snapshot]") {
+    KongM100Processor p;
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+    const auto img = ed->createComponentSnapshot(ed->getLocalBounds());
+    const juce::File out(juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT", "/tmp/m100_editor.png"));
+    out.deleteFile();
+    juce::FileOutputStream os(out);
+    juce::PNGImageFormat().writeImageToStream(img, os);
+}
