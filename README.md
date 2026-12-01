@@ -8,7 +8,7 @@ its own engine. The plan is in [KONZEPT.md](KONZEPT.md).
 Kong M100 is an independent project. It is not affiliated with or endorsed
 by Korg Inc.; "M1" is mentioned only to describe the inspiration.
 
-**State: M3** – a playable program in Single, Double or Drum mode. Each
+**State: M5** (M4, the sample canon, is still open) – a playable program in Single, Double or Drum mode. Each
 oscillator chooses a multisound: 16 built-in additive waves, a synthesized
 drum kit, or the user's SFZ (WAV / AIFF / FLAC). Playback is band-limited
 (32-tap sinc, octave mip levels chosen continuously as the pitch moves),
@@ -16,8 +16,11 @@ then pitch EG, VDF (Classic 24 dB without resonance, or LP24 / LP12 / band /
 high-pass with resonance) with its EG, keyboard tracking and velocity, VDA
 with its EG, velocity and keyboard tracking, and one MG. OSC 2 adds
 interval, detune and a start delay. 64 voices, stolen voices fade out,
-MIDI events land on their sample. Effects, combinations and presets follow;
-see [KONZEPT.md](KONZEPT.md).
+MIDI events land on their sample. Two effect processors (serial or
+parallel) with 33 types each – reverbs, early reflections, delays, chorus /
+ensemble / flanger, phasers, rotary speaker, tremolo / auto-pan, exciter,
+overdrive, distortion, EQ, chorus-delay and delay-hall – and a master EQ.
+Combinations and presets follow; see [KONZEPT.md](KONZEPT.md).
 
 ## Building
 

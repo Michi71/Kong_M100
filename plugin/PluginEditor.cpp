@@ -22,6 +22,7 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
 
     for (const auto& s : m100plug::paramSpecs()) {
         Control c;
+        c.id = s.id;
         c.group = s.group;
         groups_.addIfNotAlreadyThere(s.group);
         c.label = std::make_unique<juce::Label>(juce::String(), s.name);
@@ -44,6 +45,8 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         controls_.push_back(std::move(c));
     }
     updateLabel();
+    startTimerHz(10);
+    timerCallback();
     setSize(kGroupLabel + 10 * kCell + 24, kHeader + groups_.size() * kRow + kKeys + 16);
 }
 
@@ -88,6 +91,18 @@ void KongM100Editor::resized() {
         }
     }
     keyboard_.setBounds(8, getHeight() - kKeys - 8, getWidth() - 16, kKeys);
+}
+
+void KongM100Editor::timerCallback() {
+    for (int k = 1; k <= 2; ++k) {
+        const juce::String pre = "fx" + juce::String(k) + "_";
+        auto* t = proc_.parameters().getRawParameterValue(pre + "type");
+        const auto& info = m100::fx::typeInfo(juce::roundToInt(t->load()));
+        for (auto& c : controls_)
+            for (int i = 0; i < 3; ++i)
+                if (c.id == pre + juce::String::charToString(static_cast<juce::juce_wchar>('a' + i)))
+                    c.label->setText(juce::String(std::string(info.knobs[static_cast<std::size_t>(i)])), juce::dontSendNotification);
+    }
 }
 
 void KongM100Editor::updateLabel() {

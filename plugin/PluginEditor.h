@@ -11,7 +11,7 @@
 
 #include "PluginProcessor.h"
 
-class KongM100Editor final : public juce::AudioProcessorEditor {
+class KongM100Editor final : public juce::AudioProcessorEditor, private juce::Timer {
 public:
     explicit KongM100Editor(KongM100Processor&);
     ~KongM100Editor() override;
@@ -21,6 +21,7 @@ public:
 
 private:
     struct Control {
+        juce::String id;
         juce::String group;
         bool wide = false;  // a long choice list gets two cells
         std::unique_ptr<juce::Label> label;
@@ -30,6 +31,7 @@ private:
         std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> cAtt;
     };
 
+    void timerCallback() override;  // FX knob names follow the chosen type
     void chooseMultisound();
     void updateLabel();
 

@@ -70,6 +70,22 @@ std::vector<ParamSpec> build() {
     v.push_back({"mg_pitch", "Pitch Int", "MG", 0, 99, d.mgPitch, {}});
     v.push_back({"mg_vdf", "VDF Int", "MG", 0, 99, d.mgFilter, {}});
     v.push_back({"mg_wheel", "Wheel > Pitch", "MG", 0, 99, d.modWheelPitch, {}});
+    juce::StringArray fxNames;
+    for (const auto& t : m100::fx::kTypes) fxNames.add(juce::String(std::string(t.name)));
+    // plugin defaults: a medium hall on FX 1
+    const int fxDef[2][5] = {{1, 45, 8, 40, 22}, {0, 50, 30, 40, 30}};
+    for (int k = 0; k < 2; ++k) {
+        const juce::String pre = "fx" + juce::String(k + 1) + "_";
+        const juce::String grp = "FX " + juce::String(k + 1);
+        v.push_back({pre + "type", "Type", grp, 0, m100::fx::kTypeCount - 1, fxDef[k][0], fxNames});
+        v.push_back({pre + "a", "A", grp, 0, 99, fxDef[k][1], {}});
+        v.push_back({pre + "b", "B", grp, 0, 99, fxDef[k][2], {}});
+        v.push_back({pre + "c", "C", grp, 0, 99, fxDef[k][3], {}});
+        v.push_back({pre + "bal", "Balance", grp, 0, 100, fxDef[k][4], {}});
+    }
+    v.push_back({"fx_routing", "Routing", "Master", 0, 1, 0, juce::StringArray{"Serial", "Parallel"}});
+    v.push_back({"eq_low", "EQ Low", "Master", -12, 12, 0, {}});
+    v.push_back({"eq_high", "EQ High", "Master", -12, 12, 0, {}});
     return v;
 }
 
@@ -151,6 +167,16 @@ m100::Program ProgramReader::read() const noexcept {
     p.mgPitch = next();
     p.mgFilter = next();
     p.modWheelPitch = next();
+    for (auto& slot : p.fx.slot) {
+        slot.type = next();
+        slot.a = next();
+        slot.b = next();
+        slot.c = next();
+        slot.balance = next();
+    }
+    p.fx.parallel = next() == 1;
+    p.fx.eqLow = next();
+    p.fx.eqHigh = next();
     jassert(i == specs.size());
     return p;
 }

@@ -31,6 +31,7 @@ public:
     void prepare(double sampleRate, int maxBlock) noexcept {
         sampleRate_ = sampleRate;
         maxBlock_ = maxBlock;
+        effects_.prepare(sampleRate);
         reset();
     }
 
@@ -39,6 +40,7 @@ public:
         sustain_ = false;
         sustained_.fill(false);
         controls_ = Controls{};
+        effects_.clear();
     }
 
     // The multisounds a program's oscillators choose from, by index.
@@ -57,7 +59,10 @@ public:
     }
 
     // Copied; EG shapes apply from the next note, everything else at once.
-    void setProgram(const Program& p) noexcept { program_ = p; }
+    void setProgram(const Program& p) noexcept {
+        program_ = p;
+        effects_.configure(p.fx);
+    }
     const Program& program() const noexcept { return program_; }
 
     void noteOn(int note, int velocity) noexcept {
@@ -114,10 +119,14 @@ public:
         for (auto& v : voices_) v.release();
     }
 
-    // Adds the engine's output to left/right (the caller clears the buffers).
+    // Adds the voices to left/right, then runs the effects over the result
+    // (in place). The caller clears the buffers.
     void render(float* left, float* right, int frames) noexcept {
         for (auto& v : voices_) v.render(left, right, frames, controls_);
+        effects_.process(left, right, frames);
     }
+
+    const fx::Effects& effects() const noexcept { return effects_; }
 
     // Voices sounding, not counting those fading out after being stolen.
     int activeVoices() const noexcept {
@@ -173,6 +182,7 @@ private:
     std::array<Voice, kPool> voices_{};
     std::uint64_t order_ = 0;
     Program program_;
+    fx::Effects effects_;
     Controls controls_;
     bool sustain_ = false;
     std::array<bool, 128> sustained_{};

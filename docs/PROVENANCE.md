@@ -33,6 +33,12 @@ checks"):
 | Synth Kit (`waves.h`) | kick (sine with pitch sweep), snare (two sines + high-passed noise), clap (filtered noise bursts), hats and cymbal (six square partials + noise, high-passed), toms (sine with pitch drop); General MIDI keys | own synthesis recipes | M3 |
 | OSC 2 delay | same curve as the EG times | own choice | M3 |
 | Voice steal fade | linear, 5 ms | own choice | M3 |
+| Reverb (`fx/reverb.h`) | 8-line FDN, Hadamard matrix, line lengths 29.7…73.1 ms × size, gains `10^(−3·len/(T60·fs))`, one-pole damping, 4 input allpasses, slow line modulation; type presets (size, diffusion, damping, modulation, low cut) chosen by ear | textbook FDN design (Jot / Stautner–Puckette family) | M5 |
+| Early reflections | 24 taps from a fixed-seed generator per pattern (hall: quadratic spacing, room: linear, gated: flat, reverse: rising) | own design | M5 |
+| Delay, chorus, flanger, phaser, tremolo, rotary | standard structures (Hermite-interpolated modulated delays, six first-order allpasses 200 Hz–4 kHz, rotor speeds 0.8/6.7 Hz horn and 0.67/5.8 Hz drum, crossover 800 Hz) | common textbook values, no instrument measured | M5 |
+| Drive | tanh with first-order antiderivative anti-aliasing (log cosh) | published ADAA method (Parker et al.) | M5 |
+| EQ | RBJ cookbook biquads; master shelves at 200 Hz / 6 kHz | textbook | M5 |
+| Knob curves | reverb time `0.2 · 60^(k/99)` s, delay `0.01 + 1.49·(k/99)²` s, damping `1.5 · 12^((99−k)/99)` kHz | own choice | M5 |
 
 ## Samples
 
