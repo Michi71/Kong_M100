@@ -2,6 +2,8 @@
 
 <img src="assets/icon/kong_m100_icon.png" alt="Kong M100 icon" width="128">
 
+![Kong M100 panel: the LCD with the program "Sweep Pad", the oscillator, pitch EG, VDF, VDA and MG sections with their knobs, the envelope, filter and MG graphs on the right, the pitch and mod wheels and the on-screen keyboard](docs/images/kong_m100.png)
+
 Kong M100 is a ROM-free sample-and-synthesis synthesizer, as a plugin and
 standalone app, inspired by the late-80s workstation sound and extended
 beyond it. Sister project of Donald D500: same build, same provenance rules,

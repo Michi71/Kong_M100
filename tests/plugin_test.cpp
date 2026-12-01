@@ -147,7 +147,11 @@ TEST_CASE("host parameters reach the engine's program", "[plugin][program]") {
 
 TEST_CASE("editor snapshot", "[.snapshot]") {
     KongM100Processor p;
-    p.setCombiMode(true);
+    // M100_SNAPSHOT_PROGRAM=<name>: program mode with that factory program
+    // (the README picture); otherwise combi mode with the first combination
+    const auto program = juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT_PROGRAM", "");
+    if (program.isNotEmpty()) p.loadProgram(p.bank().programIndex(program));
+    else p.setCombiMode(true);
     std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
     auto* k = dynamic_cast<KongM100Editor*>(ed.get());
     REQUIRE(k != nullptr);
