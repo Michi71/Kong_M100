@@ -1,98 +1,106 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Michi71
 //
-// One sampler voice: reads a prepared sample at a pitch-dependent rate with
-// the band-limited interpolator. Milestone M1 has a fixed short attack and
-// release ramp in place of the envelopes (M2).
+// One voice: the sample read with the band-limited interpolator, then VDF
+// and VDA, steered by three EGs and an MG. Control values (pitch, cutoff,
+// gain) are recomputed every kControlBlock samples; the gain is ramped
+// linearly across the block so it never steps.
 #pragma once
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 
+#include "m100/curves.h"
+#include "m100/eg.h"
+#include "m100/filter.h"
 #include "m100/instrument.h"
+#include "m100/mg.h"
+#include "m100/program.h"
 #include "m100/sinc.h"
 
 namespace m100 {
 
+// Performance controls shared by all voices.
+struct Controls {
+    double bend = 1.0;      // pitch factor
+    double modWheel = 0.0;  // 0..1
+};
+
 class Voice {
 public:
-    static constexpr double kAttackSeconds = 0.001;
-    static constexpr double kReleaseSeconds = 0.03;
+    static constexpr int kControlBlock = 16;
 
-    void start(const PreparedSample& s, const Zone& z, int note, int velocity, double outRate,
-               std::uint64_t order) noexcept {
+    void start(const PreparedSample& s, const Zone& z, const Program& prog, int note, int velocity,
+               double outRate, std::uint64_t order) noexcept {
         sample_ = &s;
+        prog_ = &prog;
         note_ = note;
+        velocity_ = velocity;
         order_ = order;
+        rate_ = outRate;
         loop_ = z.loop && s.looped();
-        const double semis = static_cast<double>(note) - static_cast<double>(z.rootKey) + z.tuneCents / 100.0;
+        const double semis = static_cast<double>(note) - static_cast<double>(z.rootKey) + z.tuneCents / 100.0 +
+                             12.0 * prog.octave + prog.tuneCents / 100.0;
         baseStep_ = s.rate() / outRate * std::pow(2.0, semis / 12.0);
         level_ = 0;
         while (level_ + 1 < s.levels() && baseStep_ / std::ldexp(1.0, level_) >= 2.0) ++level_;
-        setPitchFactor(1.0);
         pos_ = 0.0;
 
-        const double v = std::clamp(velocity, 1, 127) / 127.0;
-        const double gain = std::pow(10.0, z.gainDb / 20.0) * v * v;
         const double p = (std::clamp(z.pan, -1.0f, 1.0f) + 1.0) * Sinc::kPi / 4.0;
-        gainL_ = static_cast<float>(gain * std::cos(p));
-        gainR_ = static_cast<float>(gain * std::sin(p));
-        env_ = 0.0f;
-        attackInc_ = static_cast<float>(1.0 / std::max(1.0, kAttackSeconds * outRate));
-        releaseDec_ = static_cast<float>(1.0 / std::max(1.0, kReleaseSeconds * outRate));
-        stage_ = Stage::Attack;
-    }
+        const double zoneGain = std::pow(10.0, z.gainDb / 20.0);
+        panL_ = static_cast<float>(zoneGain * std::cos(p));
+        panR_ = static_cast<float>(zoneGain * std::sin(p));
+        velGain_ = curves::velocityGain(velocity, prog.ampVelocity);
+        kbdGainDb_ = curves::depth(prog.ampKbdTrack) * 6.0 * (note - 60) / 12.0;
 
-    // Multiplies the pitch (pitch bend, later modulation); keeps the mip level.
-    void setPitchFactor(double f) noexcept {
-        step_ = baseStep_ * f / std::ldexp(1.0, level_);
-        cutoffIndex_ = Sinc::indexFor(Sinc::cutoffForStep(step_));
+        pitchEg_.start(prog.pitchEg, outRate);
+        filterEg_.start(prog.filterEg, outRate);
+        ampEg_.start(prog.ampEg, outRate);
+        mg_.start(prog.mg, outRate, static_cast<std::uint32_t>(order));
+        vdf_.reset();
+        gain_ = 0.0f;
+        counter_ = 0;
+        active_ = true;
     }
 
     void release() noexcept {
-        if (stage_ == Stage::Attack || stage_ == Stage::Sustain) stage_ = Stage::Release;
+        pitchEg_.release();
+        filterEg_.release();
+        ampEg_.release();
     }
 
-    void kill() noexcept { stage_ = Stage::Idle; }
+    void kill() noexcept { active_ = false; }
 
-    bool active() const noexcept { return stage_ != Stage::Idle; }
-    bool releasing() const noexcept { return stage_ == Stage::Release; }
+    bool active() const noexcept { return active_; }
+    bool releasing() const noexcept { return ampEg_.released(); }
     int note() const noexcept { return note_; }
     std::uint64_t order() const noexcept { return order_; }
     int mipLevel() const noexcept { return level_; }
     double step() const noexcept { return step_; }
+    double cutoffHz() const noexcept { return cutoffHz_; }
 
     // Adds n frames to left/right.
-    void render(float* left, float* right, int n) noexcept {
-        if (stage_ == Stage::Idle) return;
+    void render(float* left, float* right, int n, const Controls& c) noexcept {
+        if (!active_) return;
         const MipLevel& lv = sample_->level(level_);
         const Sinc& sinc = Sinc::table();
         const double end = lv.frames;
         const double loopLen = lv.loopLength;
         for (int i = 0; i < n; ++i) {
-            if (!loop_ && pos_ >= end) {
-                stage_ = Stage::Idle;
-                return;
+            if (counter_ == 0) {
+                if (!control(c)) { active_ = false; return; }
+                counter_ = kControlBlock;
             }
-            const int ip = static_cast<int>(pos_);
-            const float x = sinc.interpolate(lv.at(ip), pos_ - ip, cutoffIndex_);
+            --counter_;
+            if (!loop_ && pos_ >= end) { active_ = false; return; }
 
-            switch (stage_) {
-                case Stage::Attack:
-                    env_ += attackInc_;
-                    if (env_ >= 1.0f) { env_ = 1.0f; stage_ = Stage::Sustain; }
-                    break;
-                case Stage::Release:
-                    env_ -= releaseDec_;
-                    if (env_ <= 0.0f) { stage_ = Stage::Idle; return; }
-                    break;
-                case Stage::Idle:
-                case Stage::Sustain: break;
-            }
-            const float y = x * env_;
-            left[i] += y * gainL_;
-            right[i] += y * gainR_;
+            const int ip = static_cast<int>(pos_);
+            float x = sinc.interpolate(lv.at(ip), pos_ - ip, cutoffIndex_);
+            x = vdf_.process(x) * gain_;
+            gain_ += gainInc_;
+            left[i] += x * panL_;
+            right[i] += x * panR_;
 
             pos_ += step_;
             if (loop_) while (pos_ >= end) pos_ -= loopLen;
@@ -100,20 +108,60 @@ public:
     }
 
 private:
-    enum class Stage { Idle, Attack, Sustain, Release };
+    // Advances the EGs and the MG one control block; false when the voice ended.
+    bool control(const Controls& c) noexcept {
+        const Program& p = *prog_;
+        const double pe = pitchEg_.advance(kControlBlock);
+        const double fe = filterEg_.advance(kControlBlock);
+        const double ae = ampEg_.advance(kControlBlock);
+        mg_.set(p.mg);
+        const double m = mg_.advance(kControlBlock);
+
+        if (ampEg_.done() && gain_ <= 1e-6f) return false;
+
+        // pitch
+        const double mgPitch = curves::depth(p.mgPitch) + c.modWheel * curves::depth(p.modWheelPitch);
+        const double semis = 12.0 * curves::depth(p.pitchEgIntensity) * pe + 12.0 * std::min(1.0, mgPitch) * m;
+        step_ = baseStep_ * c.bend * std::pow(2.0, semis / 12.0) / std::ldexp(1.0, level_);
+        cutoffIndex_ = Sinc::indexFor(Sinc::cutoffForStep(step_));
+
+        // filter: octaves above the panel cutoff
+        const double oct = curves::depth(p.filterKbdTrack) * (note_ - 60) / 12.0 +
+                           8.0 * curves::depth(p.filterEgIntensity) * fe +
+                           4.0 * curves::depth(p.filterVelocity) * curves::velocityBipolar(velocity_) / 2.0 +
+                           4.0 * curves::depth(p.mgFilter) * m;
+        cutoffHz_ = curves::cutoffHz(p.cutoff) * std::pow(2.0, oct);
+        vdf_.set(p.filterMode, cutoffHz_, curves::resonanceQ(p.resonance), rate_);
+
+        // amplifier
+        // a finished amp EG always ends in silence, whatever its release level
+        const double env = ampEg_.done() ? 0.0 : std::max(0.0, ae);
+        const double target = curves::ampGain(p.level) * curves::ampGain(99.0 * env) * velGain_ *
+                              std::pow(10.0, kbdGainDb_ / 20.0);
+        gainInc_ = (static_cast<float>(target) - gain_) / kControlBlock;
+        return true;
+    }
 
     const PreparedSample* sample_ = nullptr;
-    Stage stage_ = Stage::Idle;
+    const Program* prog_ = nullptr;
+    bool active_ = false;
     int note_ = -1;
+    int velocity_ = 0;
     std::uint64_t order_ = 0;
+    double rate_ = 48000.0;
     bool loop_ = false;
     int level_ = 0;
     int cutoffIndex_ = 0;
     double baseStep_ = 1.0;
     double step_ = 1.0;
     double pos_ = 0.0;
-    float gainL_ = 0.0f, gainR_ = 0.0f;
-    float env_ = 0.0f, attackInc_ = 1.0f, releaseDec_ = 1.0f;
+    double velGain_ = 1.0, kbdGainDb_ = 0.0, cutoffHz_ = 20000.0;
+    float panL_ = 0.0f, panR_ = 0.0f;
+    float gain_ = 0.0f, gainInc_ = 0.0f;
+    int counter_ = 0;
+    Eg pitchEg_, filterEg_, ampEg_;
+    Mg mg_;
+    Vdf vdf_;
 };
 
 }  // namespace m100

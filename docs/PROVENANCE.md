@@ -21,7 +21,14 @@ checks"):
 | Cutoff per read step | `1.2 / step − 0.14` (stop band where an alias would land below 0.8 × output Nyquist) | own design rule, checked by `engine_test.cpp` | M1 |
 | Mip-level decimator (`sample.h`) | 33-tap Blackman-windowed sinc at 0.45 of the new rate, decimation by 2 | textbook design | M1 |
 | Loop crossfade (`sample.h`) | equal-power (cos/sin), up to 20 ms, baked into the loop end | own design (same rule as Donald D500) | M1 |
-| Velocity → gain (`voice.h`) | `(v / 127)²`, placeholder until M2 | none | M1 |
+| EG time (`curves.h`) | `0.001 s · 30000^((t − 1) / 98)`, 0 = instant (1 ms … 30 s) | musical range, own choice | M2 |
+| VDF cutoff | `20 Hz · 2^(10 · c / 99)` (20 Hz … 20.5 kHz) | own choice | M2 |
+| Resonance → Q | `0.5 · 50^(r / 99)` | own choice | M2 |
+| MG frequency / delay | `0.03 Hz · 1000^(f / 99)`; delay `5 s · (d / 99)²`, fade-in over the same time | own choice | M2 |
+| Intensities | `x·|x|` with `x = i / 99` (fine at low settings); pitch EG and MG: 1 octave at 99, VDF EG: 8 octaves, VDF velocity and MG→VDF: 4 octaves, VDA kbd: 6 dB / octave | own choice | M2 |
+| VDA level | `(l / 99)²` | own choice | M2 |
+| Velocity → gain | `(1 − s) + s · (v / 127)²` with `s = sens / 99` | own choice | M2 |
+| VDF filter (`filter.h`) | zero-delay-feedback SVF (A. Simper's published trapezoidal design); Classic = two Butterworth sections (Q 0.5412, 1.3066) | textbook design, same code family as Donald D500 | M2 |
 | Init sound (`waves.h`) | additive sawtooth, harmonic h at `1/h · e^(−h/60)`, 256-frame period at 44.1 kHz | own design | M1 |
 
 ## Samples

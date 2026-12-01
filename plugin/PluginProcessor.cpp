@@ -8,7 +8,8 @@
 
 KongM100Processor::KongM100Processor()
     : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts_(*this, nullptr, "KongM100", createLayout()) {
+      apvts_(*this, nullptr, "KongM100", m100plug::createLayout()),
+      programReader_(apvts_) {
     volume_ = apvts_.getRawParameterValue("volume");
     useInitSound();
 }
@@ -41,13 +42,6 @@ juce::String KongM100Processor::multisoundName() const {
     return instrument_ ? juce::String(instrument_->name) : juce::String();
 }
 
-juce::AudioProcessorValueTreeState::ParameterLayout KongM100Processor::createLayout() {
-    juce::AudioProcessorValueTreeState::ParameterLayout layout;
-    layout.add(std::make_unique<juce::AudioParameterFloat>(
-        juce::ParameterID{"volume", 1}, "Volume", juce::NormalisableRange<float>(0.0f, 1.0f), 0.8f));
-    return layout;
-}
-
 void KongM100Processor::prepareToPlay(double sampleRate, int samplesPerBlock) {
     engine_.prepare(sampleRate, samplesPerBlock);
 }
@@ -59,6 +53,8 @@ bool KongM100Processor::isBusesLayoutSupported(const BusesLayout& layouts) const
 void KongM100Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
+    engine_.setProgram(programReader_.read());
+    keyboard_.processNextMidiBuffer(midi, 0, buffer.getNumSamples(), true);
 
     for (const auto meta : midi) {
         const auto msg = meta.getMessage();
@@ -70,6 +66,8 @@ void KongM100Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
             engine_.sustain(true);
         else if (msg.isSustainPedalOff())
             engine_.sustain(false);
+        else if (msg.isControllerOfType(1))
+            engine_.modWheel(msg.getControllerValue() / 127.0);
         else if (msg.isPitchWheel())
             engine_.pitchBend((msg.getPitchWheelValue() - 8192) / 8192.0 * kBendRange);
         else if (msg.isAllNotesOff() || msg.isAllSoundOff())

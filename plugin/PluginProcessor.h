@@ -2,10 +2,12 @@
 // SPDX-FileCopyrightText: 2026 Michi71
 #pragma once
 
+#include <juce_audio_basics/juce_audio_basics.h>
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include <m100/engine.h>
 
+#include "Parameters.h"
 #include "SfzLoader.h"
 
 class KongM100Processor final : public juce::AudioProcessor {
@@ -49,12 +51,15 @@ public:
 
     static constexpr double kBendRange = 2.0;  // semitones
 
-private:
-    static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
+    // The on-screen keyboard's notes are merged into the MIDI input.
+    juce::MidiKeyboardState& keyboardState() noexcept { return keyboard_; }
 
+private:
     juce::AudioProcessorValueTreeState apvts_;
     std::atomic<float>* volume_ = nullptr;
+    m100plug::ProgramReader programReader_;
     m100::Engine engine_;
+    juce::MidiKeyboardState keyboard_;
     std::shared_ptr<const m100::Instrument> instrument_;
     juce::File sfzFile_;
 

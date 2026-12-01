@@ -1,0 +1,128 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Michi71
+#include "Parameters.h"
+
+namespace m100plug {
+
+namespace {
+
+const juce::StringArray kModes{"Classic", "LP 24", "LP 12", "Band", "High"};
+const juce::StringArray kWaves{"Triangle", "Saw Up", "Saw Down", "Square", "Sine", "S&H"};
+const juce::StringArray kOctaves{"16'", "8'", "4'"};
+
+// EG parameters: prefix_xx; levels bipolar unless amp
+void addEg(std::vector<ParamSpec>& v, const char* p, const char* group, bool bipolar, const m100::EgParams& d) {
+    const int lo = bipolar ? -99 : 0;
+    auto id = [p](const char* s) { return juce::String(p) + "_" + s; };
+    if (bipolar) v.push_back({id("sl"), "Start Level", group, lo, 99, d.startLevel, {}});
+    v.push_back({id("at"), "Attack Time", group, 0, 99, d.attackTime, {}});
+    v.push_back({id("al"), "Attack Level", group, lo, 99, d.attackLevel, {}});
+    v.push_back({id("dt"), "Decay Time", group, 0, 99, d.decayTime, {}});
+    v.push_back({id("bl"), "Break Level", group, lo, 99, d.breakLevel, {}});
+    v.push_back({id("st"), "Slope Time", group, 0, 99, d.slopeTime, {}});
+    v.push_back({id("sus"), "Sustain Level", group, lo, 99, d.sustainLevel, {}});
+    v.push_back({id("rt"), "Release Time", group, 0, 99, d.releaseTime, {}});
+    if (bipolar) v.push_back({id("rl"), "Release Level", group, lo, 99, d.releaseLevel, {}});
+}
+
+std::vector<ParamSpec> build() {
+    const m100::Program d;
+    std::vector<ParamSpec> v;
+    v.push_back({"osc_octave", "Octave", "Oscillator", -1, 1, d.octave, kOctaves});
+    v.push_back({"osc_tune", "Tune", "Oscillator", -50, 50, d.tuneCents, {}});
+    v.push_back({"pitch_eg_int", "EG Intensity", "Pitch EG", -99, 99, d.pitchEgIntensity, {}});
+    addEg(v, "pitch_eg", "Pitch EG", true, d.pitchEg);
+    v.push_back({"vdf_mode", "Mode", "VDF", 0, 4, static_cast<int>(d.filterMode), kModes});
+    v.push_back({"vdf_cutoff", "Cutoff", "VDF", 0, 99, d.cutoff, {}});
+    v.push_back({"vdf_res", "Resonance", "VDF", 0, 99, d.resonance, {}});
+    v.push_back({"vdf_kbd", "Kbd Track", "VDF", -99, 99, d.filterKbdTrack, {}});
+    v.push_back({"vdf_eg_int", "EG Intensity", "VDF", -99, 99, d.filterEgIntensity, {}});
+    v.push_back({"vdf_vel", "Velocity", "VDF", -99, 99, d.filterVelocity, {}});
+    addEg(v, "vdf_eg", "VDF EG", true, d.filterEg);
+    v.push_back({"vda_level", "Level", "VDA", 0, 99, d.level, {}});
+    v.push_back({"vda_vel", "Velocity", "VDA", 0, 99, d.ampVelocity, {}});
+    v.push_back({"vda_kbd", "Kbd Track", "VDA", -99, 99, d.ampKbdTrack, {}});
+    addEg(v, "vda_eg", "VDA EG", false, d.ampEg);
+    v.push_back({"mg_wave", "Wave", "MG", 0, 5, static_cast<int>(d.mg.wave), kWaves});
+    v.push_back({"mg_freq", "Frequency", "MG", 0, 99, d.mg.frequency, {}});
+    v.push_back({"mg_delay", "Delay", "MG", 0, 99, d.mg.delay, {}});
+    v.push_back({"mg_pitch", "Pitch Int", "MG", 0, 99, d.mgPitch, {}});
+    v.push_back({"mg_vdf", "VDF Int", "MG", 0, 99, d.mgFilter, {}});
+    v.push_back({"mg_wheel", "Wheel > Pitch", "MG", 0, 99, d.modWheelPitch, {}});
+    return v;
+}
+
+}  // namespace
+
+const std::vector<ParamSpec>& paramSpecs() {
+    static const std::vector<ParamSpec> specs = build();
+    return specs;
+}
+
+juce::AudioProcessorValueTreeState::ParameterLayout createLayout() {
+    juce::AudioProcessorValueTreeState::ParameterLayout layout;
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID{"volume", 1}, "Volume", juce::NormalisableRange<float>(0.0f, 1.0f), 0.8f));
+    for (const auto& s : paramSpecs()) {
+        const juce::String name = s.group + " " + s.name;
+        if (!s.choices.isEmpty())
+            layout.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{s.id, 1}, name, s.choices,
+                                                                    s.def - s.min));
+        else
+            layout.add(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{s.id, 1}, name, s.min, s.max, s.def));
+    }
+    return layout;
+}
+
+ProgramReader::ProgramReader(juce::AudioProcessorValueTreeState& s) {
+    for (const auto& p : paramSpecs()) v_.push_back(s.getRawParameterValue(p.id));
+}
+
+m100::Program ProgramReader::read() const noexcept {
+    m100::Program p;
+    std::size_t i = 0;
+    const auto& specs = paramSpecs();
+    // raw values: int params give their value, choice params their index
+    auto next = [&]() {
+        const auto& s = specs[i];
+        const float raw = v_[i++]->load();
+        return s.choices.isEmpty() ? juce::roundToInt(raw) : juce::roundToInt(raw) + s.min;
+    };
+    auto eg = [&](m100::EgParams& e, bool bipolar) {
+        if (bipolar) e.startLevel = next();
+        e.attackTime = next();
+        e.attackLevel = next();
+        e.decayTime = next();
+        e.breakLevel = next();
+        e.slopeTime = next();
+        e.sustainLevel = next();
+        e.releaseTime = next();
+        if (bipolar) e.releaseLevel = next();
+        else { e.startLevel = 0; e.releaseLevel = 0; }
+    };
+    p.octave = next();
+    p.tuneCents = next();
+    p.pitchEgIntensity = next();
+    eg(p.pitchEg, true);
+    p.filterMode = static_cast<m100::FilterMode>(next());
+    p.cutoff = next();
+    p.resonance = next();
+    p.filterKbdTrack = next();
+    p.filterEgIntensity = next();
+    p.filterVelocity = next();
+    eg(p.filterEg, true);
+    p.level = next();
+    p.ampVelocity = next();
+    p.ampKbdTrack = next();
+    eg(p.ampEg, false);
+    p.mg.wave = static_cast<m100::MgWave>(next());
+    p.mg.frequency = next();
+    p.mg.delay = next();
+    p.mgPitch = next();
+    p.mgFilter = next();
+    p.modWheelPitch = next();
+    jassert(i == specs.size());
+    return p;
+}
+
+}  // namespace m100plug

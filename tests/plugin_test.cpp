@@ -115,3 +115,29 @@ TEST_CASE("a broken SFZ keeps the current sound", "[plugin][sfz]") {
     CHECK_FALSE(res.messages.isEmpty());
     CHECK(p.multisoundName() == before);
 }
+
+TEST_CASE("host parameters reach the engine's program", "[plugin][program]") {
+    KongM100Processor p;
+    p.prepareToPlay(48000.0, 256);
+    auto set = [&](const char* id, float plain) {
+        auto* prm = p.parameters().getParameter(id);
+        REQUIRE(prm != nullptr);
+        prm->setValueNotifyingHost(prm->convertTo0to1(plain));
+    };
+    set("vdf_cutoff", 42);
+    set("vdf_mode", 3);  // Band
+    set("vda_eg_rt", 77);
+    set("pitch_eg_sl", -20);
+    set("mg_wave", 4);  // Sine
+    set("osc_octave", 2);  // index 2 = 4'
+    juce::AudioBuffer<float> buf(2, 256);
+    juce::MidiBuffer midi;
+    p.processBlock(buf, midi);
+    const auto& prog = p.engine().program();
+    CHECK(prog.cutoff == 42);
+    CHECK(prog.filterMode == m100::FilterMode::BP);
+    CHECK(prog.ampEg.releaseTime == 77);
+    CHECK(prog.pitchEg.startLevel == -20);
+    CHECK(prog.mg.wave == m100::MgWave::Sine);
+    CHECK(prog.octave == 1);
+}

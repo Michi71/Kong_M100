@@ -8,11 +8,15 @@ its own engine. The plan is in [KONZEPT.md](KONZEPT.md).
 Kong M100 is an independent project. It is not affiliated with or endorsed
 by Korg Inc.; "M1" is mentioned only to describe the inspiration.
 
-**State: M1** – a 64-voice sampler: multisounds from SFZ (WAV / AIFF / FLAC,
-loops from the file or the SFZ), band-limited 32-tap sinc interpolation with
-octave mip levels, loop crossfades, sustain pedal and pitch bend. Without a
-loaded SFZ it plays a built-in additive saw. Envelopes, filter and effects
-follow in M2 and later; see [KONZEPT.md](KONZEPT.md).
+**State: M2** – a playable single program: a 64-voice sampler over a
+multisound from SFZ (WAV / AIFF / FLAC; band-limited 32-tap sinc
+interpolation with octave mip levels, loop crossfades), then pitch EG, VDF
+(Classic 24 dB without resonance, or LP24 / LP12 / band / high-pass with
+resonance) with its EG, keyboard tracking and velocity, VDA with its EG,
+velocity and keyboard tracking, and one MG for vibrato and filter sweeps
+(mod wheel adds vibrato). Sustain pedal and pitch bend. Without a loaded
+SFZ it plays a built-in additive saw. Effects, combinations and presets
+follow; see [KONZEPT.md](KONZEPT.md).
 
 ## Building
 

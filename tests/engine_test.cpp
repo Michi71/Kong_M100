@@ -168,7 +168,7 @@ TEST_CASE("release fades out, sustain pedal holds", "[engine]") {
     render(e, 5000);
     CHECK(e.activeVoices() == 1);
     e.sustain(false);
-    render(e, static_cast<int>(kRate * m100::Voice::kReleaseSeconds) + 512);
+    render(e, static_cast<int>(kRate * 0.1));
     CHECK(e.activeVoices() == 0);
 }
 
