@@ -1,0 +1,23 @@
+{
+ "category": "Bass",
+ "format": 1,
+ "name": "Fretless",
+ "params": {
+  "fx1_a": 20,
+  "fx1_b": 30,
+  "fx1_bal": 20,
+  "fx1_c": 30,
+  "fx1_type": "Chorus",
+  "fx2_type": "Off",
+  "osc1_ms": "Fretless Bass",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 18,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vda_vel": 60
+ },
+ "type": "program"
+}

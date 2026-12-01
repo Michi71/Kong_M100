@@ -1,0 +1,16 @@
+// Vibraphone -- exported from MuseScore_General.sf2 (bank 0, program 11, velocity 100) by tools/extract/sf2_multisound.py
+// License: MIT. MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016
+
+<region> sample=vibes_216.wav lokey=0 hikey=57 pitch_keycenter=57 volume=-2.0 loop_mode=loop_continuous
+<region> sample=vibes_217.wav lokey=58 hikey=63 pitch_keycenter=63 volume=-2.0 loop_mode=loop_continuous
+<region> sample=vibes_218.wav lokey=64 hikey=66 pitch_keycenter=66 volume=-2.0 loop_mode=loop_continuous
+<region> sample=vibes_219.wav lokey=67 hikey=71 pitch_keycenter=71 volume=-2.0 loop_mode=loop_continuous
+<region> sample=vibes_220.wav lokey=72 hikey=78 pitch_keycenter=78 volume=-2.0 loop_mode=loop_continuous
+<region> sample=vibes_221.wav lokey=79 hikey=81 pitch_keycenter=81 volume=-2.0 loop_mode=loop_continuous
+<region> sample=vibes_222.wav lokey=82 hikey=85 pitch_keycenter=85 volume=-2.0 loop_mode=loop_continuous
+<region> sample=vibes_223.wav lokey=86 hikey=88 pitch_keycenter=88 volume=-2.0 loop_mode=loop_continuous
+<region> sample=vibes_224.wav lokey=89 hikey=94 pitch_keycenter=94 volume=-2.0 loop_mode=loop_continuous
+<region> sample=vibes_225.wav lokey=95 hikey=96 pitch_keycenter=96 volume=-2.0 loop_mode=loop_continuous
+<region> sample=vibes_226.wav lokey=97 hikey=99 pitch_keycenter=99 volume=-2.0 loop_mode=loop_continuous
+<region> sample=vibes_227.wav lokey=100 hikey=103 pitch_keycenter=103 volume=-2.0 loop_mode=loop_continuous
+<region> sample=vibes_228.wav lokey=104 hikey=108 pitch_keycenter=107 volume=-2.0 loop_mode=loop_continuous

@@ -1,0 +1,30 @@
+{
+ "category": "Choir",
+ "format": 1,
+ "name": "Choir & Voices",
+ "params": {
+  "fx1_a": 20,
+  "fx1_b": 40,
+  "fx1_bal": 30,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble",
+  "fx2_a": 75,
+  "fx2_b": 15,
+  "fx2_bal": 32,
+  "fx2_c": 40,
+  "fx2_type": "Ensemble Hall",
+  "osc1_ms": "Choir Aah",
+  "osc2_detune": 5,
+  "osc2_level": 75,
+  "osc2_ms": "Voice Ooh",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 40,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 60,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

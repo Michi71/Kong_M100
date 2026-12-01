@@ -1,0 +1,9 @@
+// Trumpet -- exported from MuseScore_General.sf2 (bank 0, program 56, velocity 100) by tools/extract/sf2_multisound.py
+// License: MIT. MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016
+
+<region> sample=trumpet_187.wav lokey=0 hikey=66 pitch_keycenter=64 loop_mode=loop_continuous
+<region> sample=trumpet_188.wav lokey=67 hikey=71 pitch_keycenter=67 loop_mode=loop_continuous
+<region> sample=trumpet_189.wav lokey=72 hikey=75 pitch_keycenter=72 loop_mode=loop_continuous
+<region> sample=trumpet_190.wav lokey=76 hikey=83 pitch_keycenter=79 loop_mode=loop_continuous
+<region> sample=trumpet_191.wav lokey=84 hikey=90 pitch_keycenter=88 loop_mode=loop_continuous
+<region> sample=trumpet_192.wav lokey=91 hikey=108 pitch_keycenter=96 loop_mode=loop_continuous

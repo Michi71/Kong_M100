@@ -6,10 +6,17 @@
 
 #include <m100/waves.h>
 
+#include "FactorySamples.h"
+
 namespace {
-// Computed once per process: every instance shares the built-in sources.
+// Computed once per process: every instance shares the built-in sources:
+// the additive waves and the synth kit, then the sampled multisounds.
 const std::vector<std::shared_ptr<const m100::Instrument>>& builtIns() {
-    static const auto lib = m100::waves::builtIns();
+    static const auto lib = [] {
+        auto v = m100::waves::builtIns();
+        for (const auto& s : m100plug::factorySamples()) v.push_back(s);
+        return v;
+    }();
     return lib;
 }
 

@@ -1,0 +1,24 @@
+{
+ "category": "Brass",
+ "format": 1,
+ "name": "Brass Section",
+ "params": {
+  "fx1_a": 45,
+  "fx1_b": 10,
+  "fx1_bal": 20,
+  "fx1_c": 50,
+  "fx1_type": "Hall",
+  "fx2_type": "Off",
+  "osc1_ms": "Brass",
+  "vda_eg_al": 99,
+  "vda_eg_at": 10,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 25,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 80,
+  "vdf_vel": 50
+ },
+ "type": "program"
+}

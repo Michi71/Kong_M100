@@ -7,6 +7,7 @@
 
 #include <juce_audio_formats/juce_audio_formats.h>
 
+#include <functional>
 #include <memory>
 
 #include <m100/instrument.h>
@@ -22,5 +23,10 @@ struct LoadResult {
 // (WAV smpl, AIFF inst). Loops play unless loop_mode is no_loop / one_shot.
 // Stereo files are mixed to mono; files over 60 s are skipped.
 LoadResult loadSfz(const juce::File& sfzFile);
+
+// The same from SFZ text; `open` returns a stream for a sample path as the
+// SFZ names it (nullptr if missing). Used for the embedded factory samples.
+using SampleOpener = std::function<std::unique_ptr<juce::InputStream>(const juce::String&)>;
+LoadResult loadSfzText(const juce::String& name, const juce::String& text, const SampleOpener& open);
 
 }  // namespace m100plug

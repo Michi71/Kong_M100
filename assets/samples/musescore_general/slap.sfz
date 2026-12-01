@@ -1,0 +1,12 @@
+// Slap Bass -- exported from MuseScore_General.sf2 (bank 0, program 36, velocity 100) by tools/extract/sf2_multisound.py
+// License: MIT. MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016
+
+<region> sample=slap_082.wav lokey=0 hikey=28 pitch_keycenter=28 tune=-2 loop_mode=no_loop
+<region> sample=slap_083.wav lokey=29 hikey=30 pitch_keycenter=30 tune=4 loop_mode=no_loop
+<region> sample=slap_084.wav lokey=31 hikey=32 pitch_keycenter=32 tune=4 loop_mode=no_loop
+<region> sample=slap_085.wav lokey=33 hikey=35 pitch_keycenter=35 loop_mode=no_loop
+<region> sample=slap_086.wav lokey=36 hikey=37 pitch_keycenter=36 loop_mode=no_loop
+<region> sample=slap_087.wav lokey=38 hikey=39 pitch_keycenter=39 tune=-2 loop_mode=no_loop
+<region> sample=slap_088.wav lokey=40 hikey=42 pitch_keycenter=41 tune=-4 loop_mode=no_loop
+<region> sample=slap_089.wav lokey=43 hikey=45 pitch_keycenter=43 tune=-1 loop_mode=no_loop
+<region> sample=slap_090.wav lokey=46 hikey=84 pitch_keycenter=48 tune=2 loop_mode=no_loop

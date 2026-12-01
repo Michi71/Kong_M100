@@ -1,0 +1,23 @@
+{
+ "category": "Mallet",
+ "format": 1,
+ "name": "Kalimba",
+ "params": {
+  "fx1_a": 40,
+  "fx1_b": 8,
+  "fx1_bal": 22,
+  "fx1_c": 40,
+  "fx1_type": "Large Room",
+  "fx2_type": "Off",
+  "osc1_ms": "Kalimba",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 35,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vda_vel": 70
+ },
+ "type": "program"
+}

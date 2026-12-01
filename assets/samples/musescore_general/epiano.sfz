@@ -1,0 +1,16 @@
+// E.Piano -- exported from MuseScore_General.sf2 (bank 0, program 4, velocity 100) by tools/extract/sf2_multisound.py
+// License: MIT. MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016
+
+<region> sample=epiano_040.wav lokey=0 hikey=27 pitch_keycenter=24 volume=-5.6 loop_mode=no_loop
+<region> sample=epiano_041.wav lokey=28 hikey=33 pitch_keycenter=31 volume=-5.6 loop_mode=no_loop
+<region> sample=epiano_042.wav lokey=34 hikey=39 pitch_keycenter=36 volume=-5.6 loop_mode=no_loop
+<region> sample=epiano_043.wav lokey=40 hikey=45 pitch_keycenter=40 volume=-5.6 loop_mode=loop_continuous
+<region> sample=epiano_044.wav lokey=46 hikey=51 pitch_keycenter=48 volume=-5.6 loop_mode=loop_continuous
+<region> sample=epiano_045.wav lokey=52 hikey=57 pitch_keycenter=55 volume=-5.6 loop_mode=loop_continuous
+<region> sample=epiano_046.wav lokey=58 hikey=63 pitch_keycenter=60 volume=-5.6 loop_mode=loop_continuous
+<region> sample=epiano_047.wav lokey=64 hikey=69 pitch_keycenter=67 volume=-5.6 loop_mode=loop_continuous
+<region> sample=epiano_048.wav lokey=70 hikey=75 pitch_keycenter=72 volume=-5.6 loop_mode=loop_continuous
+<region> sample=epiano_049.wav lokey=76 hikey=81 pitch_keycenter=79 volume=-5.6 loop_mode=loop_continuous
+<region> sample=epiano_050.wav lokey=82 hikey=87 pitch_keycenter=84 volume=-5.6 loop_mode=loop_continuous
+<region> sample=epiano_051.wav lokey=88 hikey=93 pitch_keycenter=91 volume=-5.6 loop_mode=loop_continuous
+<region> sample=epiano_052.wav lokey=94 hikey=108 pitch_keycenter=96 volume=-5.6 loop_mode=loop_continuous

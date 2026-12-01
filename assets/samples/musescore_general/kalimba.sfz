@@ -1,0 +1,9 @@
+// Kalimba -- exported from MuseScore_General.sf2 (bank 0, program 108, velocity 100) by tools/extract/sf2_multisound.py
+// License: MIT. MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016
+
+<region> sample=kalimba_230.wav lokey=0 hikey=56 pitch_keycenter=55 loop_mode=loop_continuous
+<region> sample=kalimba_231.wav lokey=57 hikey=65 pitch_keycenter=65 loop_mode=loop_continuous
+<region> sample=kalimba_232.wav lokey=66 hikey=69 pitch_keycenter=69 loop_mode=loop_continuous
+<region> sample=kalimba_233.wav lokey=70 hikey=78 pitch_keycenter=77 loop_mode=loop_continuous
+<region> sample=kalimba_234.wav lokey=79 hikey=84 pitch_keycenter=84 loop_mode=loop_continuous
+<region> sample=kalimba_235.wav lokey=85 hikey=127 pitch_keycenter=96 loop_mode=loop_continuous

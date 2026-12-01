@@ -51,4 +51,4 @@ instrument's factory sound.
 
 | Source folder | License | Origin |
 |---|---|---|
-| *(none yet, M0)* | | |
+| `assets/samples/musescore_general/` | MIT (see its LICENSE.md) | MuseScore_General.sf2 v0.2, SHA-256 `ee51d2c4…8b9bf3`, exported by `tools/extract/sf2_multisound.py`; 20 multisounds: piano, e.piano, choir, voice, fretless/slap/finger bass, acoustic kit, strings, brass, trumpet, flute, pan flute, marimba, vibraphone, tubular bell, kalimba, nylon guitar, orchestra hit, sitar |

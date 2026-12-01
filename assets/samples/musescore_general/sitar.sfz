@@ -1,0 +1,11 @@
+// Sitar -- exported from MuseScore_General.sf2 (bank 0, program 104, velocity 100) by tools/extract/sf2_multisound.py
+// License: MIT. MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016
+
+<region> sample=sitar_248.wav lokey=0 hikey=54 pitch_keycenter=52 tune=1 volume=-1.8 loop_mode=loop_continuous
+<region> sample=sitar_249.wav lokey=55 hikey=59 pitch_keycenter=55 tune=1 volume=-1.8 loop_mode=loop_continuous
+<region> sample=sitar_250.wav lokey=60 hikey=63 pitch_keycenter=60 tune=1 volume=-1.8 loop_mode=loop_continuous
+<region> sample=sitar_251.wav lokey=64 hikey=67 pitch_keycenter=64 tune=1 volume=-1.8 loop_mode=loop_continuous
+<region> sample=sitar_252.wav lokey=68 hikey=72 pitch_keycenter=72 tune=1 volume=-1.8 loop_mode=loop_continuous
+<region> sample=sitar_253.wav lokey=73 hikey=80 pitch_keycenter=76 tune=1 volume=-1.8 loop_mode=loop_continuous
+<region> sample=sitar_254.wav lokey=81 hikey=88 pitch_keycenter=84 tune=1 volume=-1.8 loop_mode=loop_continuous
+<region> sample=sitar_255.wav lokey=89 hikey=108 pitch_keycenter=91 tune=1 volume=-1.8 loop_mode=loop_continuous

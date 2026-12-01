@@ -1,0 +1,3946 @@
+{
+ "multisounds": [
+  {
+   "id": "piano",
+   "name": "Grand Piano",
+   "regions": 40
+  },
+  {
+   "id": "epiano",
+   "name": "E.Piano",
+   "regions": 13
+  },
+  {
+   "id": "choir",
+   "name": "Choir Aah",
+   "regions": 15
+  },
+  {
+   "id": "voice",
+   "name": "Voice Ooh",
+   "regions": 7
+  },
+  {
+   "id": "fretless",
+   "name": "Fretless Bass",
+   "regions": 7
+  },
+  {
+   "id": "slap",
+   "name": "Slap Bass",
+   "regions": 9
+  },
+  {
+   "id": "finger",
+   "name": "Finger Bass",
+   "regions": 9
+  },
+  {
+   "id": "kit",
+   "name": "Acoustic Kit",
+   "regions": 61
+  },
+  {
+   "id": "strings",
+   "name": "Strings",
+   "regions": 17
+  },
+  {
+   "id": "brass",
+   "name": "Brass",
+   "regions": 10
+  },
+  {
+   "id": "trumpet",
+   "name": "Trumpet",
+   "regions": 6
+  },
+  {
+   "id": "flute",
+   "name": "Flute",
+   "regions": 9
+  },
+  {
+   "id": "panflute",
+   "name": "Pan Flute",
+   "regions": 8
+  },
+  {
+   "id": "marimba",
+   "name": "Marimba",
+   "regions": 6
+  },
+  {
+   "id": "vibes",
+   "name": "Vibraphone",
+   "regions": 13
+  },
+  {
+   "id": "bells",
+   "name": "Tubular Bell",
+   "regions": 1
+  },
+  {
+   "id": "kalimba",
+   "name": "Kalimba",
+   "regions": 6
+  },
+  {
+   "id": "nylon",
+   "name": "Nylon Guitar",
+   "regions": 10
+  },
+  {
+   "id": "orchhit",
+   "name": "Orchestra Hit",
+   "regions": 2
+  },
+  {
+   "id": "sitar",
+   "name": "Sitar",
+   "regions": 8
+  }
+ ],
+ "samples": [
+  {
+   "id": "piano_000",
+   "file": "piano_000.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF Bv1(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_001",
+   "file": "piano_001.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF D#0(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_002",
+   "file": "piano_002.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF F0(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_003",
+   "file": "piano_003.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF G0(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_004",
+   "file": "piano_004.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF A0(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_005",
+   "file": "piano_005.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF B0(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_006",
+   "file": "piano_006.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF D1(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_007",
+   "file": "piano_007.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF E1(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_008",
+   "file": "piano_008.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF G1(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_009",
+   "file": "piano_009.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF A1(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_010",
+   "file": "piano_010.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF B1(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_011",
+   "file": "piano_011.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF C2(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_012",
+   "file": "piano_012.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF D2(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_013",
+   "file": "piano_013.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF E2(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_014",
+   "file": "piano_014.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF G2(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_015",
+   "file": "piano_015.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF A2(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_016",
+   "file": "piano_016.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF B2(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_017",
+   "file": "piano_017.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF C3(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_018",
+   "file": "piano_018.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF D3(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_019",
+   "file": "piano_019.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF E3(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_020",
+   "file": "piano_020.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF G3(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_021",
+   "file": "piano_021.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF A3(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_022",
+   "file": "piano_022.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF B3(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_023",
+   "file": "piano_023.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF C4(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_024",
+   "file": "piano_024.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF E4(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_025",
+   "file": "piano_025.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF G4(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_026",
+   "file": "piano_026.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF G#4(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_027",
+   "file": "piano_027.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF B4(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_028",
+   "file": "piano_028.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF C#5(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_029",
+   "file": "piano_029.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF D#5(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_030",
+   "file": "piano_030.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF F5(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_031",
+   "file": "piano_031.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF G5(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_032",
+   "file": "piano_032.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF A5(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_033",
+   "file": "piano_033.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF B5(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_034",
+   "file": "piano_034.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF C#6(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_035",
+   "file": "piano_035.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF D#6(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_036",
+   "file": "piano_036.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF F6(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_037",
+   "file": "piano_037.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF G6(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_038",
+   "file": "piano_038.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF A6(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "piano_039",
+   "file": "piano_039.wav",
+   "multisound": "piano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Piano MF B6(L)",
+    "bank": 0,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "epiano_040",
+   "file": "epiano_040.wav",
+   "multisound": "epiano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rhodes C2",
+    "bank": 0,
+    "program": 4,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "epiano_041",
+   "file": "epiano_041.wav",
+   "multisound": "epiano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rhodes G2",
+    "bank": 0,
+    "program": 4,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "epiano_042",
+   "file": "epiano_042.wav",
+   "multisound": "epiano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rhodes C3",
+    "bank": 0,
+    "program": 4,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "epiano_043",
+   "file": "epiano_043.wav",
+   "multisound": "epiano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rhodes E3",
+    "bank": 0,
+    "program": 4,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "epiano_044",
+   "file": "epiano_044.wav",
+   "multisound": "epiano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rhodes C4",
+    "bank": 0,
+    "program": 4,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "epiano_045",
+   "file": "epiano_045.wav",
+   "multisound": "epiano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rhodes G4",
+    "bank": 0,
+    "program": 4,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "epiano_046",
+   "file": "epiano_046.wav",
+   "multisound": "epiano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rhodes C5",
+    "bank": 0,
+    "program": 4,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "epiano_047",
+   "file": "epiano_047.wav",
+   "multisound": "epiano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rhodes G5",
+    "bank": 0,
+    "program": 4,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "epiano_048",
+   "file": "epiano_048.wav",
+   "multisound": "epiano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rhodes C6",
+    "bank": 0,
+    "program": 4,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "epiano_049",
+   "file": "epiano_049.wav",
+   "multisound": "epiano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rhodes G6",
+    "bank": 0,
+    "program": 4,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "epiano_050",
+   "file": "epiano_050.wav",
+   "multisound": "epiano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rhodes C7",
+    "bank": 0,
+    "program": 4,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "epiano_051",
+   "file": "epiano_051.wav",
+   "multisound": "epiano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rhodes G7",
+    "bank": 0,
+    "program": 4,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "epiano_052",
+   "file": "epiano_052.wav",
+   "multisound": "epiano",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rhodes C8",
+    "bank": 0,
+    "program": 4,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_053",
+   "file": "choir_053.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir D#3-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_054",
+   "file": "choir_054.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir F#3-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_055",
+   "file": "choir_055.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir G#3-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_056",
+   "file": "choir_056.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir C4-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_057",
+   "file": "choir_057.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir D#4-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_058",
+   "file": "choir_058.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir F#4-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_059",
+   "file": "choir_059.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir A4-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_060",
+   "file": "choir_060.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir C5-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_061",
+   "file": "choir_061.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir D#5-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_062",
+   "file": "choir_062.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir F#5-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_063",
+   "file": "choir_063.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir A5-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_064",
+   "file": "choir_064.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir C6-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_065",
+   "file": "choir_065.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir D#6-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_066",
+   "file": "choir_066.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir F#6-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "choir_067",
+   "file": "choir_067.wav",
+   "multisound": "choir",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ahh Choir A6-L",
+    "bank": 0,
+    "program": 52,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "voice_068",
+   "file": "voice_068.wav",
+   "multisound": "voice",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ohh Voices C4",
+    "bank": 0,
+    "program": 53,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "voice_069",
+   "file": "voice_069.wav",
+   "multisound": "voice",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ohh Voices F#4",
+    "bank": 0,
+    "program": 53,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "voice_070",
+   "file": "voice_070.wav",
+   "multisound": "voice",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ohh Voices C5",
+    "bank": 0,
+    "program": 53,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "voice_071",
+   "file": "voice_071.wav",
+   "multisound": "voice",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ohh Voices F#5",
+    "bank": 0,
+    "program": 53,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "voice_072",
+   "file": "voice_072.wav",
+   "multisound": "voice",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ohh Voices C6",
+    "bank": 0,
+    "program": 53,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "voice_073",
+   "file": "voice_073.wav",
+   "multisound": "voice",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ohh Voices F#6",
+    "bank": 0,
+    "program": 53,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "voice_074",
+   "file": "voice_074.wav",
+   "multisound": "voice",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ohh Voices C7",
+    "bank": 0,
+    "program": 53,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "fretless_075",
+   "file": "fretless_075.wav",
+   "multisound": "fretless",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Fretless E1",
+    "bank": 0,
+    "program": 35,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "fretless_076",
+   "file": "fretless_076.wav",
+   "multisound": "fretless",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Fretless G1",
+    "bank": 0,
+    "program": 35,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "fretless_077",
+   "file": "fretless_077.wav",
+   "multisound": "fretless",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Fretless A#1",
+    "bank": 0,
+    "program": 35,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "fretless_078",
+   "file": "fretless_078.wav",
+   "multisound": "fretless",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Fretless D2",
+    "bank": 0,
+    "program": 35,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "fretless_079",
+   "file": "fretless_079.wav",
+   "multisound": "fretless",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Fretless G#2",
+    "bank": 0,
+    "program": 35,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "fretless_080",
+   "file": "fretless_080.wav",
+   "multisound": "fretless",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Fretless C3",
+    "bank": 0,
+    "program": 35,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "fretless_081",
+   "file": "fretless_081.wav",
+   "multisound": "fretless",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Fretless A3",
+    "bank": 0,
+    "program": 35,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "slap_082",
+   "file": "slap_082.wav",
+   "multisound": "slap",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Slap Bass E0",
+    "bank": 0,
+    "program": 36,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "slap_083",
+   "file": "slap_083.wav",
+   "multisound": "slap",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Slap Bass E2",
+    "bank": 0,
+    "program": 36,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "slap_084",
+   "file": "slap_084.wav",
+   "multisound": "slap",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Slap Bass E4",
+    "bank": 0,
+    "program": 36,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "slap_085",
+   "file": "slap_085.wav",
+   "multisound": "slap",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Slap Bass A1",
+    "bank": 0,
+    "program": 36,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "slap_086",
+   "file": "slap_086.wav",
+   "multisound": "slap",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Slap Bass A3",
+    "bank": 0,
+    "program": 36,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "slap_087",
+   "file": "slap_087.wav",
+   "multisound": "slap",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Slap Bass D1",
+    "bank": 0,
+    "program": 36,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "slap_088",
+   "file": "slap_088.wav",
+   "multisound": "slap",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Slap Bass D3",
+    "bank": 0,
+    "program": 36,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "slap_089",
+   "file": "slap_089.wav",
+   "multisound": "slap",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Slap Bass G0",
+    "bank": 0,
+    "program": 36,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "slap_090",
+   "file": "slap_090.wav",
+   "multisound": "slap",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Slap Bass G5",
+    "bank": 0,
+    "program": 36,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "finger_091",
+   "file": "finger_091.wav",
+   "multisound": "finger",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Finger Bass EO",
+    "bank": 0,
+    "program": 33,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "finger_092",
+   "file": "finger_092.wav",
+   "multisound": "finger",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Finger Bass E2",
+    "bank": 0,
+    "program": 33,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "finger_093",
+   "file": "finger_093.wav",
+   "multisound": "finger",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Finger Bass E4",
+    "bank": 0,
+    "program": 33,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "finger_094",
+   "file": "finger_094.wav",
+   "multisound": "finger",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Finger Bass A1",
+    "bank": 0,
+    "program": 33,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "finger_095",
+   "file": "finger_095.wav",
+   "multisound": "finger",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Finger Bass A3",
+    "bank": 0,
+    "program": 33,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "finger_096",
+   "file": "finger_096.wav",
+   "multisound": "finger",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Finger Bass D1",
+    "bank": 0,
+    "program": 33,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "finger_097",
+   "file": "finger_097.wav",
+   "multisound": "finger",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Finger Bass D3",
+    "bank": 0,
+    "program": 33,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "finger_098",
+   "file": "finger_098.wav",
+   "multisound": "finger",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Finger Bass GO",
+    "bank": 0,
+    "program": 33,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "finger_099",
+   "file": "finger_099.wav",
+   "multisound": "finger",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Finger Bass G5",
+    "bank": 0,
+    "program": 33,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_100",
+   "file": "kit_100.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "High Q",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_101",
+   "file": "kit_101.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Slap",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_102",
+   "file": "kit_102.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Scratch Push",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_103",
+   "file": "kit_103.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Scratch Pull",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_104",
+   "file": "kit_104.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Sticks(L)",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_105",
+   "file": "kit_105.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Square Click",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_106",
+   "file": "kit_106.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Metronome Click",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_107",
+   "file": "kit_107.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Metronome Bell(L)",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_108",
+   "file": "kit_108.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Std Kick",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_109",
+   "file": "kit_109.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Rim Tap",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_110",
+   "file": "kit_110.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Std Snr 1",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_111",
+   "file": "kit_111.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Clap",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_112",
+   "file": "kit_112.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Std Snr 2",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_113",
+   "file": "kit_113.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Low Flr Studio",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_114",
+   "file": "kit_114.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Hi-Hat Closed",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_115",
+   "file": "kit_115.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Flr Studio",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_116",
+   "file": "kit_116.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Hi-Hat Foot",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_117",
+   "file": "kit_117.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Low Studio",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_118",
+   "file": "kit_118.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Hi-Hat Half-Open",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_119",
+   "file": "kit_119.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Md Studio(L)",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_120",
+   "file": "kit_120.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "MdHi Studio(L)",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_121",
+   "file": "kit_121.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Crsh 1",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_122",
+   "file": "kit_122.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Hi Studio",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_123",
+   "file": "kit_123.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ride1",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_124",
+   "file": "kit_124.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "China Crash",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_125",
+   "file": "kit_125.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "BellRide",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_126",
+   "file": "kit_126.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Tambourine",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_127",
+   "file": "kit_127.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Splash",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_128",
+   "file": "kit_128.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Cow Bell",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_129",
+   "file": "kit_129.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Crsh 2",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_130",
+   "file": "kit_130.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibra Slap",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_131",
+   "file": "kit_131.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Ride2",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_132",
+   "file": "kit_132.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Bongo Rim",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_133",
+   "file": "kit_133.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Low Bongo",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_134",
+   "file": "kit_134.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Closed Slap",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_135",
+   "file": "kit_135.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "High Conga",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_136",
+   "file": "kit_136.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Low Tumba",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_137",
+   "file": "kit_137.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "High Timbale",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_138",
+   "file": "kit_138.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Low Timbale",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_139",
+   "file": "kit_139.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "High Agogo",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_140",
+   "file": "kit_140.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Low Agogo",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_141",
+   "file": "kit_141.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Cabasa",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_142",
+   "file": "kit_142.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Maracas",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_143",
+   "file": "kit_143.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Short Whistle",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_144",
+   "file": "kit_144.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Long Whistle",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_145",
+   "file": "kit_145.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Guiro Down",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_146",
+   "file": "kit_146.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Guiro Up",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_147",
+   "file": "kit_147.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Clave",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_148",
+   "file": "kit_148.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "High Woodblock",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_149",
+   "file": "kit_149.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Low Woodblock",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_150",
+   "file": "kit_150.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Quica Hi",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_151",
+   "file": "kit_151.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Quica Low",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_152",
+   "file": "kit_152.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Triangle",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_153",
+   "file": "kit_153.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Triangle",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_154",
+   "file": "kit_154.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Small Shaker",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_155",
+   "file": "kit_155.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Sleigh Bells",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_156",
+   "file": "kit_156.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Bell Tree",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_157",
+   "file": "kit_157.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Castanet",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_158",
+   "file": "kit_158.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Short Taiko Hit",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kit_159",
+   "file": "kit_159.wav",
+   "multisound": "kit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Long Taiko Hit",
+    "bank": 128,
+    "program": 0,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_160",
+   "file": "strings_160.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings G2L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_161",
+   "file": "strings_161.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings A#2L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_162",
+   "file": "strings_162.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings C#3L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_163",
+   "file": "strings_163.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings E3L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_164",
+   "file": "strings_164.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings G3L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_165",
+   "file": "strings_165.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings B3L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_166",
+   "file": "strings_166.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings C#4L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_167",
+   "file": "strings_167.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings E4L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_168",
+   "file": "strings_168.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings A#4L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_169",
+   "file": "strings_169.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings C#5L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_170",
+   "file": "strings_170.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings E5L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_171",
+   "file": "strings_171.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings G5L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_172",
+   "file": "strings_172.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings A#5L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_173",
+   "file": "strings_173.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings C#6L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_174",
+   "file": "strings_174.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings E6L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_175",
+   "file": "strings_175.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings G6L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "strings_176",
+   "file": "strings_176.wav",
+   "multisound": "strings",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Strings B6L",
+    "bank": 0,
+    "program": 48,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "brass_177",
+   "file": "brass_177.wav",
+   "multisound": "brass",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Brass Section F3",
+    "bank": 0,
+    "program": 61,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "brass_178",
+   "file": "brass_178.wav",
+   "multisound": "brass",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Brass Section C4",
+    "bank": 0,
+    "program": 61,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "brass_179",
+   "file": "brass_179.wav",
+   "multisound": "brass",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Brass Section F#4",
+    "bank": 0,
+    "program": 61,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "brass_180",
+   "file": "brass_180.wav",
+   "multisound": "brass",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Brass Section A#4",
+    "bank": 0,
+    "program": 61,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "brass_181",
+   "file": "brass_181.wav",
+   "multisound": "brass",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Brass Section C5",
+    "bank": 0,
+    "program": 61,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "brass_182",
+   "file": "brass_182.wav",
+   "multisound": "brass",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Brass Section F5",
+    "bank": 0,
+    "program": 61,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "brass_183",
+   "file": "brass_183.wav",
+   "multisound": "brass",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Brass Section A5",
+    "bank": 0,
+    "program": 61,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "brass_184",
+   "file": "brass_184.wav",
+   "multisound": "brass",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Brass Section C6",
+    "bank": 0,
+    "program": 61,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "brass_185",
+   "file": "brass_185.wav",
+   "multisound": "brass",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Brass Section F6",
+    "bank": 0,
+    "program": 61,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "brass_186",
+   "file": "brass_186.wav",
+   "multisound": "brass",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Brass Section C7",
+    "bank": 0,
+    "program": 61,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "trumpet_187",
+   "file": "trumpet_187.wav",
+   "multisound": "trumpet",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Trumpet E3",
+    "bank": 0,
+    "program": 56,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "trumpet_188",
+   "file": "trumpet_188.wav",
+   "multisound": "trumpet",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Trumpet G3",
+    "bank": 0,
+    "program": 56,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "trumpet_189",
+   "file": "trumpet_189.wav",
+   "multisound": "trumpet",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Trumpet C4",
+    "bank": 0,
+    "program": 56,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "trumpet_190",
+   "file": "trumpet_190.wav",
+   "multisound": "trumpet",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Trumpet G4",
+    "bank": 0,
+    "program": 56,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "trumpet_191",
+   "file": "trumpet_191.wav",
+   "multisound": "trumpet",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Trumpet E5",
+    "bank": 0,
+    "program": 56,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "trumpet_192",
+   "file": "trumpet_192.wav",
+   "multisound": "trumpet",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Trumpet C6",
+    "bank": 0,
+    "program": 56,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "flute_193",
+   "file": "flute_193.wav",
+   "multisound": "flute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Flute C#4",
+    "bank": 0,
+    "program": 73,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "flute_194",
+   "file": "flute_194.wav",
+   "multisound": "flute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Flute E4",
+    "bank": 0,
+    "program": 73,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "flute_195",
+   "file": "flute_195.wav",
+   "multisound": "flute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Flute G4",
+    "bank": 0,
+    "program": 73,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "flute_196",
+   "file": "flute_196.wav",
+   "multisound": "flute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Flute B4",
+    "bank": 0,
+    "program": 73,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "flute_197",
+   "file": "flute_197.wav",
+   "multisound": "flute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Flute D5",
+    "bank": 0,
+    "program": 73,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "flute_198",
+   "file": "flute_198.wav",
+   "multisound": "flute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Flute F#5",
+    "bank": 0,
+    "program": 73,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "flute_199",
+   "file": "flute_199.wav",
+   "multisound": "flute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Flute G#5",
+    "bank": 0,
+    "program": 73,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "flute_200",
+   "file": "flute_200.wav",
+   "multisound": "flute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Flute C6",
+    "bank": 0,
+    "program": 73,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "flute_201",
+   "file": "flute_201.wav",
+   "multisound": "flute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Flute F#6",
+    "bank": 0,
+    "program": 73,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "panflute_202",
+   "file": "panflute_202.wav",
+   "multisound": "panflute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Pan Flute F#4",
+    "bank": 0,
+    "program": 75,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "panflute_203",
+   "file": "panflute_203.wav",
+   "multisound": "panflute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Pan Flute C5",
+    "bank": 0,
+    "program": 75,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "panflute_204",
+   "file": "panflute_204.wav",
+   "multisound": "panflute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Pan Flute F#5",
+    "bank": 0,
+    "program": 75,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "panflute_205",
+   "file": "panflute_205.wav",
+   "multisound": "panflute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Pan Flute C6",
+    "bank": 0,
+    "program": 75,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "panflute_206",
+   "file": "panflute_206.wav",
+   "multisound": "panflute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Pan Flute F#6",
+    "bank": 0,
+    "program": 75,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "panflute_207",
+   "file": "panflute_207.wav",
+   "multisound": "panflute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Pan Flute C7",
+    "bank": 0,
+    "program": 75,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "panflute_208",
+   "file": "panflute_208.wav",
+   "multisound": "panflute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Pan Flute F#7",
+    "bank": 0,
+    "program": 75,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "panflute_209",
+   "file": "panflute_209.wav",
+   "multisound": "panflute",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Pan Flute C8",
+    "bank": 0,
+    "program": 75,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "marimba_210",
+   "file": "marimba_210.wav",
+   "multisound": "marimba",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Marimba C4",
+    "bank": 0,
+    "program": 12,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "marimba_211",
+   "file": "marimba_211.wav",
+   "multisound": "marimba",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Marimba C5",
+    "bank": 0,
+    "program": 12,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "marimba_212",
+   "file": "marimba_212.wav",
+   "multisound": "marimba",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Marimba F#5",
+    "bank": 0,
+    "program": 12,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "marimba_213",
+   "file": "marimba_213.wav",
+   "multisound": "marimba",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Marimba C6",
+    "bank": 0,
+    "program": 12,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "marimba_214",
+   "file": "marimba_214.wav",
+   "multisound": "marimba",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Marimba F#6",
+    "bank": 0,
+    "program": 12,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "marimba_215",
+   "file": "marimba_215.wav",
+   "multisound": "marimba",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Marimba C7",
+    "bank": 0,
+    "program": 12,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "vibes_216",
+   "file": "vibes_216.wav",
+   "multisound": "vibes",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibraphone A4",
+    "bank": 0,
+    "program": 11,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "vibes_217",
+   "file": "vibes_217.wav",
+   "multisound": "vibes",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibraphone D#5",
+    "bank": 0,
+    "program": 11,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "vibes_218",
+   "file": "vibes_218.wav",
+   "multisound": "vibes",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibraphone F#5",
+    "bank": 0,
+    "program": 11,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "vibes_219",
+   "file": "vibes_219.wav",
+   "multisound": "vibes",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibraphone B5",
+    "bank": 0,
+    "program": 11,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "vibes_220",
+   "file": "vibes_220.wav",
+   "multisound": "vibes",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibraphone F#6",
+    "bank": 0,
+    "program": 11,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "vibes_221",
+   "file": "vibes_221.wav",
+   "multisound": "vibes",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibraphone A6",
+    "bank": 0,
+    "program": 11,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "vibes_222",
+   "file": "vibes_222.wav",
+   "multisound": "vibes",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibraphone C#7",
+    "bank": 0,
+    "program": 11,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "vibes_223",
+   "file": "vibes_223.wav",
+   "multisound": "vibes",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibraphone E7",
+    "bank": 0,
+    "program": 11,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "vibes_224",
+   "file": "vibes_224.wav",
+   "multisound": "vibes",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibraphone A#7",
+    "bank": 0,
+    "program": 11,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "vibes_225",
+   "file": "vibes_225.wav",
+   "multisound": "vibes",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibraphone C8",
+    "bank": 0,
+    "program": 11,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "vibes_226",
+   "file": "vibes_226.wav",
+   "multisound": "vibes",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibraphone D#8",
+    "bank": 0,
+    "program": 11,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "vibes_227",
+   "file": "vibes_227.wav",
+   "multisound": "vibes",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibraphone G8",
+    "bank": 0,
+    "program": 11,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "vibes_228",
+   "file": "vibes_228.wav",
+   "multisound": "vibes",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Vibraphone B8",
+    "bank": 0,
+    "program": 11,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "bells_229",
+   "file": "bells_229.wav",
+   "multisound": "bells",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Tubular Bells C7",
+    "bank": 0,
+    "program": 14,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kalimba_230",
+   "file": "kalimba_230.wav",
+   "multisound": "kalimba",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Kalimba G4",
+    "bank": 0,
+    "program": 108,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kalimba_231",
+   "file": "kalimba_231.wav",
+   "multisound": "kalimba",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Kalimba F5",
+    "bank": 0,
+    "program": 108,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kalimba_232",
+   "file": "kalimba_232.wav",
+   "multisound": "kalimba",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Kalimba A5",
+    "bank": 0,
+    "program": 108,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kalimba_233",
+   "file": "kalimba_233.wav",
+   "multisound": "kalimba",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Kalimba F6",
+    "bank": 0,
+    "program": 108,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kalimba_234",
+   "file": "kalimba_234.wav",
+   "multisound": "kalimba",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Kalimba C7",
+    "bank": 0,
+    "program": 108,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "kalimba_235",
+   "file": "kalimba_235.wav",
+   "multisound": "kalimba",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Kalimba C8",
+    "bank": 0,
+    "program": 108,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "nylon_236",
+   "file": "nylon_236.wav",
+   "multisound": "nylon",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Nylon E3",
+    "bank": 0,
+    "program": 24,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "nylon_237",
+   "file": "nylon_237.wav",
+   "multisound": "nylon",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Nylon A3",
+    "bank": 0,
+    "program": 24,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "nylon_238",
+   "file": "nylon_238.wav",
+   "multisound": "nylon",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Nylon D4",
+    "bank": 0,
+    "program": 24,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "nylon_239",
+   "file": "nylon_239.wav",
+   "multisound": "nylon",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Nylon G4",
+    "bank": 0,
+    "program": 24,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "nylon_240",
+   "file": "nylon_240.wav",
+   "multisound": "nylon",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Nylon B4",
+    "bank": 0,
+    "program": 24,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "nylon_241",
+   "file": "nylon_241.wav",
+   "multisound": "nylon",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Nylon E5",
+    "bank": 0,
+    "program": 24,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "nylon_242",
+   "file": "nylon_242.wav",
+   "multisound": "nylon",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Nylon A5",
+    "bank": 0,
+    "program": 24,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "nylon_243",
+   "file": "nylon_243.wav",
+   "multisound": "nylon",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Nylon B6",
+    "bank": 0,
+    "program": 24,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "nylon_244",
+   "file": "nylon_244.wav",
+   "multisound": "nylon",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Nylon E6",
+    "bank": 0,
+    "program": 24,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "nylon_245",
+   "file": "nylon_245.wav",
+   "multisound": "nylon",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Extension",
+    "bank": 0,
+    "program": 24,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "orchhit_246",
+   "file": "orchhit_246.wav",
+   "multisound": "orchhit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Orch Hit G#6",
+    "bank": 0,
+    "program": 55,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "orchhit_247",
+   "file": "orchhit_247.wav",
+   "multisound": "orchhit",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Orch Hit G#7",
+    "bank": 0,
+    "program": 55,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "sitar_248",
+   "file": "sitar_248.wav",
+   "multisound": "sitar",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Sitar E2",
+    "bank": 0,
+    "program": 104,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "sitar_249",
+   "file": "sitar_249.wav",
+   "multisound": "sitar",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Sitar G2",
+    "bank": 0,
+    "program": 104,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "sitar_250",
+   "file": "sitar_250.wav",
+   "multisound": "sitar",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Sitar C3",
+    "bank": 0,
+    "program": 104,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "sitar_251",
+   "file": "sitar_251.wav",
+   "multisound": "sitar",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Sitar E3",
+    "bank": 0,
+    "program": 104,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "sitar_252",
+   "file": "sitar_252.wav",
+   "multisound": "sitar",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Sitar C4",
+    "bank": 0,
+    "program": 104,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "sitar_253",
+   "file": "sitar_253.wav",
+   "multisound": "sitar",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Sitar E4",
+    "bank": 0,
+    "program": 104,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "sitar_254",
+   "file": "sitar_254.wav",
+   "multisound": "sitar",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Sitar C5",
+    "bank": 0,
+    "program": 104,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  },
+  {
+   "id": "sitar_255",
+   "file": "sitar_255.wav",
+   "multisound": "sitar",
+   "source": {
+    "font": "MuseScore_General.sf2",
+    "font_version": "0.2.0",
+    "sample_name": "Sitar G5",
+    "bank": 0,
+    "program": 104,
+    "license": "MIT",
+    "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/"
+   }
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+// Grand Piano -- exported from MuseScore_General.sf2 (bank 0, program 0, velocity 100) by tools/extract/sf2_multisound.py
+// License: MIT. MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016
+
+<region> sample=piano_000.wav lokey=12 hikey=24 pitch_keycenter=23 tune=-5 volume=-6.9 loop_mode=no_loop
+<region> sample=piano_001.wav lokey=25 hikey=27 pitch_keycenter=27 tune=-5 volume=-9.2 loop_mode=no_loop
+<region> sample=piano_002.wav lokey=28 hikey=30 pitch_keycenter=29 tune=-5 volume=-9.4 loop_mode=no_loop
+<region> sample=piano_003.wav lokey=31 hikey=32 pitch_keycenter=31 tune=-5 volume=-8.6 loop_mode=no_loop
+<region> sample=piano_004.wav lokey=33 hikey=34 pitch_keycenter=33 tune=-5 volume=-7.2 loop_mode=no_loop
+<region> sample=piano_005.wav lokey=35 hikey=36 pitch_keycenter=35 tune=-5 volume=-6.6 loop_mode=no_loop
+<region> sample=piano_006.wav lokey=37 hikey=38 pitch_keycenter=38 tune=-5 volume=-9.2 loop_mode=no_loop
+<region> sample=piano_007.wav lokey=39 hikey=41 pitch_keycenter=40 tune=-5 volume=-8.6 loop_mode=no_loop
+<region> sample=piano_008.wav lokey=42 hikey=43 pitch_keycenter=43 tune=-5 volume=-9.8 loop_mode=no_loop
+<region> sample=piano_009.wav lokey=44 hikey=45 pitch_keycenter=45 tune=-5 volume=-9.6 loop_mode=no_loop
+<region> sample=piano_010.wav lokey=46 hikey=47 pitch_keycenter=47 tune=-5 volume=-10.4 loop_mode=no_loop
+<region> sample=piano_011.wav lokey=48 hikey=49 pitch_keycenter=48 tune=-5 volume=-9.6 loop_mode=no_loop
+<region> sample=piano_012.wav lokey=50 hikey=51 pitch_keycenter=50 tune=-5 volume=-10.8 loop_mode=no_loop
+<region> sample=piano_013.wav lokey=52 hikey=53 pitch_keycenter=52 tune=-5 volume=-9.2 loop_mode=no_loop
+<region> sample=piano_014.wav lokey=54 hikey=55 pitch_keycenter=55 tune=-5 volume=-11.0 loop_mode=no_loop
+<region> sample=piano_015.wav lokey=56 hikey=58 pitch_keycenter=57 tune=-5 volume=-9.2 loop_mode=no_loop
+<region> sample=piano_016.wav lokey=59 hikey=59 pitch_keycenter=59 tune=-5 volume=-11.0 loop_mode=no_loop
+<region> sample=piano_017.wav lokey=60 hikey=61 pitch_keycenter=60 tune=-5 volume=-8.8 loop_mode=no_loop
+<region> sample=piano_018.wav lokey=62 hikey=63 pitch_keycenter=62 tune=-5 volume=-7.7 loop_mode=no_loop
+<region> sample=piano_019.wav lokey=64 hikey=65 pitch_keycenter=64 tune=-5 volume=-10.0 loop_mode=no_loop
+<region> sample=piano_020.wav lokey=66 hikey=67 pitch_keycenter=67 tune=-5 volume=-9.6 loop_mode=no_loop
+<region> sample=piano_021.wav lokey=68 hikey=69 pitch_keycenter=69 tune=-5 volume=-10.4 loop_mode=no_loop
+<region> sample=piano_022.wav lokey=70 hikey=71 pitch_keycenter=71 tune=-5 volume=-8.6 loop_mode=no_loop
+<region> sample=piano_023.wav lokey=72 hikey=74 pitch_keycenter=72 tune=-5 volume=-8.0 loop_mode=no_loop
+<region> sample=piano_024.wav lokey=75 hikey=77 pitch_keycenter=76 tune=-5 volume=-8.8 loop_mode=no_loop
+<region> sample=piano_025.wav lokey=78 hikey=79 pitch_keycenter=79 tune=-5 volume=-9.8 loop_mode=no_loop
+<region> sample=piano_026.wav lokey=80 hikey=81 pitch_keycenter=80 tune=-5 volume=-11.5 loop_mode=loop_continuous
+<region> sample=piano_027.wav lokey=82 hikey=83 pitch_keycenter=83 tune=-5 volume=-10.4 loop_mode=no_loop
+<region> sample=piano_028.wav lokey=84 hikey=86 pitch_keycenter=85 tune=-5 volume=-10.0 loop_mode=no_loop
+<region> sample=piano_029.wav lokey=87 hikey=88 pitch_keycenter=87 tune=-5 volume=-10.0 loop_mode=no_loop
+<region> sample=piano_030.wav lokey=89 hikey=90 pitch_keycenter=89 tune=-5 volume=-9.0 loop_mode=no_loop
+<region> sample=piano_031.wav lokey=91 hikey=92 pitch_keycenter=91 tune=-5 volume=-10.4 loop_mode=loop_continuous
+<region> sample=piano_032.wav lokey=93 hikey=94 pitch_keycenter=93 tune=-5 volume=-8.3 loop_mode=loop_continuous
+<region> sample=piano_033.wav lokey=95 hikey=96 pitch_keycenter=95 tune=-5 volume=-10.6 loop_mode=loop_continuous
+<region> sample=piano_034.wav lokey=97 hikey=98 pitch_keycenter=97 tune=-5 volume=-11.0 loop_mode=loop_continuous
+<region> sample=piano_035.wav lokey=99 hikey=100 pitch_keycenter=99 tune=-5 volume=-10.0 loop_mode=loop_continuous
+<region> sample=piano_036.wav lokey=101 hikey=102 pitch_keycenter=101 tune=-5 volume=-10.2 loop_mode=loop_continuous
+<region> sample=piano_037.wav lokey=103 hikey=104 pitch_keycenter=103 tune=-5 volume=-9.6 loop_mode=loop_continuous
+<region> sample=piano_038.wav lokey=105 hikey=106 pitch_keycenter=105 tune=-5 volume=-10.2 loop_mode=loop_continuous
+<region> sample=piano_039.wav lokey=107 hikey=108 pitch_keycenter=107 tune=-5 volume=-10.4 loop_mode=loop_continuous

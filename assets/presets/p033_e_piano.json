@@ -1,0 +1,27 @@
+{
+ "category": "Keys",
+ "format": 1,
+ "name": "E.Piano",
+ "params": {
+  "fx1_a": 30,
+  "fx1_b": 40,
+  "fx1_bal": 35,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Chorus",
+  "fx2_a": 35,
+  "fx2_b": 5,
+  "fx2_bal": 18,
+  "fx2_c": 40,
+  "fx2_type": "Room",
+  "osc1_ms": "E.Piano",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 35,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vda_vel": 80
+ },
+ "type": "program"
+}

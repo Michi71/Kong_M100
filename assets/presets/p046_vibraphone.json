@@ -1,0 +1,27 @@
+{
+ "category": "Mallet",
+ "format": 1,
+ "name": "Vibraphone",
+ "params": {
+  "fx1_a": 45,
+  "fx1_b": 35,
+  "fx1_bal": 100,
+  "fx1_c": 0,
+  "fx1_type": "Tremolo",
+  "fx2_a": 50,
+  "fx2_b": 10,
+  "fx2_bal": 22,
+  "fx2_c": 40,
+  "fx2_type": "Hall",
+  "osc1_ms": "Vibraphone",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 45,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vda_vel": 70
+ },
+ "type": "program"
+}

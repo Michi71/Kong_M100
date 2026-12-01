@@ -13,11 +13,13 @@ namespace {
 
 constexpr double kMaxSeconds = 60.0;
 
-std::optional<m100::SampleData> readSample(juce::AudioFormatManager& fm, const juce::File& f, juce::String& err) {
-    std::unique_ptr<juce::AudioFormatReader> reader(fm.createReaderFor(f));
-    if (!reader) { err = "cannot read " + f.getFullPathName(); return std::nullopt; }
+std::optional<m100::SampleData> readSample(juce::AudioFormatManager& fm, std::unique_ptr<juce::InputStream> in,
+                                           const juce::String& name, juce::String& err) {
+    if (!in) { err = "cannot open " + name; return std::nullopt; }
+    std::unique_ptr<juce::AudioFormatReader> reader(fm.createReaderFor(std::move(in)));
+    if (!reader) { err = "cannot read " + name; return std::nullopt; }
     if (reader->lengthInSamples <= 0 || static_cast<double>(reader->lengthInSamples) > reader->sampleRate * kMaxSeconds) {
-        err = "empty or too long: " + f.getFileName();
+        err = "empty or too long: " + name;
         return std::nullopt;
     }
     const int n = static_cast<int>(reader->lengthInSamples);
@@ -26,7 +28,7 @@ std::optional<m100::SampleData> readSample(juce::AudioFormatManager& fm, const j
     reader->read(&buf, 0, n, 0, true, ch > 1);
 
     m100::SampleData s;
-    s.id = f.getFileName().toStdString();
+    s.id = name.toStdString();
     s.rate = reader->sampleRate;
     s.data.resize(static_cast<std::size_t>(n));
     for (int i = 0; i < n; ++i) {
@@ -45,34 +47,43 @@ std::optional<m100::SampleData> readSample(juce::AudioFormatManager& fm, const j
 }  // namespace
 
 LoadResult loadSfz(const juce::File& sfzFile) {
-    LoadResult res;
     if (!sfzFile.existsAsFile()) {
+        LoadResult res;
         res.messages.add("file not found: " + sfzFile.getFullPathName());
         return res;
     }
-    const auto parsed = m100::sfz::parse(sfzFile.loadFileAsString().toStdString());
+    const auto dir = sfzFile.getParentDirectory();
+    return loadSfzText(sfzFile.getFileNameWithoutExtension(), sfzFile.loadFileAsString(),
+                       [dir](const juce::String& path) -> std::unique_ptr<juce::InputStream> {
+                           const auto f = dir.getChildFile(path);
+                           if (!f.existsAsFile()) return nullptr;
+                           return f.createInputStream();
+                       });
+}
+
+LoadResult loadSfzText(const juce::String& name, const juce::String& text, const SampleOpener& open) {
+    LoadResult res;
+    const auto parsed = m100::sfz::parse(text.toStdString());
     for (const auto& w : parsed.warnings) res.messages.add(w);
 
     juce::AudioFormatManager fm;
     fm.registerBasicFormats();
 
     auto inst = std::make_shared<m100::Instrument>();
-    inst->name = sfzFile.getFileNameWithoutExtension().toStdString();
+    inst->name = name.toStdString();
     // a sample used by several regions with different loop settings is
     // prepared once per setting
     std::map<std::string, int> cache;
 
     for (const auto& r : parsed.regions) {
-        const juce::File wav = sfzFile.getParentDirectory().getChildFile(juce::String(r.sample));
-        const std::string cacheKey = wav.getFullPathName().toStdString() + "|" +
-                                     std::to_string(r.loopStart.value_or(-1)) + "|" +
+        const std::string cacheKey = r.sample + "|" + std::to_string(r.loopStart.value_or(-1)) + "|" +
                                      std::to_string(r.loopEnd.value_or(-1));
         int index;
         if (auto it = cache.find(cacheKey); it != cache.end()) {
             index = it->second;
         } else {
             juce::String err;
-            auto s = readSample(fm, wav, err);
+            auto s = readSample(fm, open(juce::String(r.sample)), juce::String(r.sample), err);
             if (!s) { res.messages.add(err); continue; }
             if (r.loopStart && r.loopEnd) {
                 s->loopStart = *r.loopStart;
@@ -98,7 +109,7 @@ LoadResult loadSfz(const juce::File& sfzFile) {
         inst->zones.push_back(z);
     }
     if (inst->zones.empty()) {
-        res.messages.add("no playable regions in " + sfzFile.getFileName());
+        res.messages.add("no playable regions in " + name);
         return res;
     }
     res.instrument = std::move(inst);

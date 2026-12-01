@@ -11,4 +11,25 @@
 | Pamplejuce cmake helpers (sudara/cmake-includes) | MIT | no |
 | Catch2 (tests only) | BSL-1.0 | no |
 
-No samples are shipped yet.
+## Factory samples: MuseScore_General.sf2 v0.2 (MIT)
+
+`assets/samples/musescore_general/` holds 20 multisounds (256 samples, about
+34 MB, 16-bit mono) exported from MuseScore_General.sf2 v0.2 with
+`tools/extract/sf2_multisound.py` (job: `tools/extract/jobs/musescore_general.json`,
+which also pins the SHA-256 of the source file). They are compiled into the
+plugin.
+
+Source: https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/
+
+The full license, including the notices that must accompany every
+derivative work, is in
+[assets/samples/musescore_general/LICENSE.md](assets/samples/musescore_general/LICENSE.md);
+per-preset sample credits are in `SAMPLE_SOURCES.csv` next to it.
+
+- FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02
+- Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17
+- Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19
+- Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002
+- Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016
+
+Released under the MIT license.

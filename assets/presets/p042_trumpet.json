@@ -1,0 +1,26 @@
+{
+ "category": "Brass",
+ "format": 1,
+ "name": "Trumpet",
+ "params": {
+  "fx1_a": 35,
+  "fx1_b": 8,
+  "fx1_bal": 18,
+  "fx1_c": 40,
+  "fx1_type": "Room",
+  "fx2_type": "Off",
+  "mg_delay": 55,
+  "mg_freq": 55,
+  "mg_pitch": 8,
+  "osc1_ms": "Trumpet",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 20,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vda_vel": 60
+ },
+ "type": "program"
+}

@@ -1,0 +1,30 @@
+{
+ "category": "Piano",
+ "format": 1,
+ "name": "Piano Pad",
+ "params": {
+  "fx1_a": 25,
+  "fx1_b": 30,
+  "fx1_bal": 25,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Chorus",
+  "fx2_a": 60,
+  "fx2_b": 10,
+  "fx2_bal": 28,
+  "fx2_c": 50,
+  "fx2_type": "Hall",
+  "osc1_ms": "Grand Piano",
+  "osc2_level": 60,
+  "osc2_ms": "Strings",
+  "osc_mode": "Double",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 55,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vda_vel": 60
+ },
+ "type": "program"
+}

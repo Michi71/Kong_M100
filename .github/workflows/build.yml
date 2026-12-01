@@ -124,10 +124,12 @@ jobs:
 
       - name: Zip
         working-directory: ${{ env.ARTIFACTS_PATH }}
-        # The licence and the third-party notices go with every binary.
+        # The licence, the third-party notices and the sample licence go with every
+        # binary (MIT requires the MuseScore_General notices with every copy).
         run: |
           cp "${{ github.workspace }}/LICENSE" LICENSE.txt
           cp "${{ github.workspace }}/THIRD_PARTY.md" THIRD_PARTY.md
+          cp "${{ github.workspace }}/assets/samples/musescore_general/LICENSE.md" SAMPLES_LICENSE.md
           7z a -tzip "${{ env.ARTIFACT_NAME }}.zip" "-xr!*.a" "-xr!*.lib" "-xr!*.pdb" .
 
       - name: Upload

@@ -4,6 +4,8 @@
 
 #include <m100/waves.h>
 
+#include "FactorySamples.h"
+
 namespace m100plug {
 
 namespace {
@@ -16,6 +18,7 @@ const juce::StringArray kModes3{"Single", "Double", "Drum"};
 juce::StringArray multisoundNames() {
     juce::StringArray a;
     for (const auto& n : m100::waves::builtInNames()) a.add(n);
+    for (const auto& n : factorySampleNames()) a.add(n);
     a.add("User SFZ");
     return a;
 }

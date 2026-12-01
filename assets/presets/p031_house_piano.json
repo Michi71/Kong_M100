@@ -1,0 +1,28 @@
+{
+ "category": "Piano",
+ "format": 1,
+ "name": "House Piano",
+ "params": {
+  "fx1_a": 60,
+  "fx1_b": 55,
+  "fx1_bal": 100,
+  "fx1_c": 80,
+  "fx1_type": "Parametric EQ",
+  "fx2_a": 45,
+  "fx2_b": 10,
+  "fx2_bal": 20,
+  "fx2_c": 40,
+  "fx2_type": "Hall",
+  "osc1_ms": "Grand Piano",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 70,
+  "vda_eg_dt": 70,
+  "vda_eg_rt": 30,
+  "vda_eg_st": 75,
+  "vda_eg_sus": 40,
+  "vda_vel": 50,
+  "vdf_cutoff": 99
+ },
+ "type": "program"
+}

@@ -1,0 +1,64 @@
+// Acoustic Kit -- exported from MuseScore_General.sf2 (bank 128, program 0, velocity 100) by tools/extract/sf2_multisound.py
+// License: MIT. MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016
+
+<region> sample=kit_100.wav lokey=27 hikey=27 pitch_keycenter=27 volume=-6.0 loop_mode=one_shot
+<region> sample=kit_101.wav lokey=28 hikey=28 pitch_keycenter=28 volume=-4.0 loop_mode=one_shot
+<region> sample=kit_102.wav lokey=29 hikey=29 pitch_keycenter=29 volume=-6.0 loop_mode=one_shot
+<region> sample=kit_103.wav lokey=30 hikey=30 pitch_keycenter=30 volume=-6.0 loop_mode=one_shot
+<region> sample=kit_104.wav lokey=31 hikey=31 pitch_keycenter=31 loop_mode=one_shot
+<region> sample=kit_105.wav lokey=32 hikey=32 pitch_keycenter=32 volume=-8.0 loop_mode=one_shot
+<region> sample=kit_106.wav lokey=33 hikey=33 pitch_keycenter=33 volume=-3.2 loop_mode=one_shot
+<region> sample=kit_107.wav lokey=34 hikey=34 pitch_keycenter=34 volume=-4.8 loop_mode=one_shot
+<region> sample=kit_108.wav lokey=35 hikey=35 pitch_keycenter=60 tune=-3 loop_mode=one_shot
+<region> sample=kit_108.wav lokey=36 hikey=36 pitch_keycenter=60 tune=-3 loop_mode=one_shot
+<region> sample=kit_109.wav lokey=37 hikey=37 pitch_keycenter=37 volume=-4.0 loop_mode=one_shot
+<region> sample=kit_110.wav lokey=38 hikey=38 pitch_keycenter=38 loop_mode=one_shot
+<region> sample=kit_111.wav lokey=39 hikey=39 pitch_keycenter=39 loop_mode=one_shot
+<region> sample=kit_112.wav lokey=40 hikey=40 pitch_keycenter=40 loop_mode=one_shot
+<region> sample=kit_113.wav lokey=41 hikey=41 pitch_keycenter=41 tune=-5 volume=-2.8 loop_mode=one_shot
+<region> sample=kit_114.wav lokey=42 hikey=42 pitch_keycenter=42 volume=-2.8 loop_mode=one_shot
+<region> sample=kit_115.wav lokey=43 hikey=43 pitch_keycenter=43 tune=-5 volume=-2.8 loop_mode=one_shot
+<region> sample=kit_116.wav lokey=44 hikey=44 pitch_keycenter=44 volume=-2.8 loop_mode=one_shot
+<region> sample=kit_117.wav lokey=45 hikey=45 pitch_keycenter=45 tune=-5 loop_mode=one_shot
+<region> sample=kit_118.wav lokey=46 hikey=46 pitch_keycenter=46 loop_mode=one_shot
+<region> sample=kit_119.wav lokey=47 hikey=47 pitch_keycenter=47 tune=-5 loop_mode=one_shot
+<region> sample=kit_120.wav lokey=48 hikey=48 pitch_keycenter=48 tune=-5 loop_mode=one_shot
+<region> sample=kit_121.wav lokey=49 hikey=49 pitch_keycenter=49 volume=-7.2 loop_mode=one_shot
+<region> sample=kit_122.wav lokey=50 hikey=50 pitch_keycenter=50 tune=-5 loop_mode=one_shot
+<region> sample=kit_123.wav lokey=51 hikey=51 pitch_keycenter=51 volume=-8.0 loop_mode=one_shot
+<region> sample=kit_124.wav lokey=52 hikey=52 pitch_keycenter=52 volume=-7.2 loop_mode=one_shot
+<region> sample=kit_125.wav lokey=53 hikey=53 pitch_keycenter=53 volume=-8.0 loop_mode=one_shot
+<region> sample=kit_126.wav lokey=54 hikey=54 pitch_keycenter=54 loop_mode=one_shot
+<region> sample=kit_127.wav lokey=55 hikey=55 pitch_keycenter=55 volume=-6.0 loop_mode=one_shot
+<region> sample=kit_128.wav lokey=56 hikey=56 pitch_keycenter=56 volume=-2.0 loop_mode=one_shot
+<region> sample=kit_129.wav lokey=57 hikey=57 pitch_keycenter=57 volume=-8.8 loop_mode=one_shot
+<region> sample=kit_130.wav lokey=58 hikey=58 pitch_keycenter=58 loop_mode=one_shot
+<region> sample=kit_131.wav lokey=59 hikey=59 pitch_keycenter=59 volume=-8.0 loop_mode=one_shot
+<region> sample=kit_132.wav lokey=60 hikey=60 pitch_keycenter=60 volume=-4.0 loop_mode=one_shot
+<region> sample=kit_133.wav lokey=61 hikey=61 pitch_keycenter=61 volume=-4.0 loop_mode=one_shot
+<region> sample=kit_134.wav lokey=62 hikey=62 pitch_keycenter=62 volume=-4.0 loop_mode=one_shot
+<region> sample=kit_135.wav lokey=63 hikey=63 pitch_keycenter=63 volume=-4.0 loop_mode=one_shot
+<region> sample=kit_136.wav lokey=64 hikey=64 pitch_keycenter=64 volume=-4.0 loop_mode=one_shot
+<region> sample=kit_137.wav lokey=65 hikey=65 pitch_keycenter=65 volume=-2.0 loop_mode=one_shot
+<region> sample=kit_138.wav lokey=66 hikey=66 pitch_keycenter=66 volume=-3.2 loop_mode=one_shot
+<region> sample=kit_139.wav lokey=67 hikey=67 pitch_keycenter=67 volume=-4.8 loop_mode=one_shot
+<region> sample=kit_140.wav lokey=68 hikey=68 pitch_keycenter=68 volume=-6.0 loop_mode=one_shot
+<region> sample=kit_141.wav lokey=69 hikey=69 pitch_keycenter=69 loop_mode=one_shot
+<region> sample=kit_142.wav lokey=70 hikey=70 pitch_keycenter=70 loop_mode=one_shot
+<region> sample=kit_143.wav lokey=71 hikey=71 pitch_keycenter=71 volume=-4.0 loop_mode=one_shot
+<region> sample=kit_144.wav lokey=72 hikey=72 pitch_keycenter=72 volume=-4.0 loop_mode=one_shot
+<region> sample=kit_145.wav lokey=73 hikey=73 pitch_keycenter=73 volume=-4.0 loop_mode=one_shot
+<region> sample=kit_146.wav lokey=74 hikey=74 pitch_keycenter=74 volume=-0.8 loop_mode=one_shot
+<region> sample=kit_147.wav lokey=75 hikey=75 pitch_keycenter=75 loop_mode=one_shot
+<region> sample=kit_148.wav lokey=76 hikey=76 pitch_keycenter=76 loop_mode=one_shot
+<region> sample=kit_149.wav lokey=77 hikey=77 pitch_keycenter=77 loop_mode=one_shot
+<region> sample=kit_150.wav lokey=78 hikey=78 pitch_keycenter=78 volume=-2.0 loop_mode=one_shot
+<region> sample=kit_151.wav lokey=79 hikey=79 pitch_keycenter=79 volume=-2.0 loop_mode=one_shot
+<region> sample=kit_152.wav lokey=80 hikey=80 pitch_keycenter=80 loop_mode=one_shot
+<region> sample=kit_153.wav lokey=81 hikey=81 pitch_keycenter=81 loop_mode=one_shot
+<region> sample=kit_154.wav lokey=82 hikey=82 pitch_keycenter=82 volume=-0.6 loop_mode=one_shot
+<region> sample=kit_155.wav lokey=83 hikey=83 pitch_keycenter=83 loop_mode=one_shot
+<region> sample=kit_156.wav lokey=84 hikey=84 pitch_keycenter=84 loop_mode=one_shot
+<region> sample=kit_157.wav lokey=85 hikey=85 pitch_keycenter=85 loop_mode=one_shot
+<region> sample=kit_158.wav lokey=86 hikey=86 pitch_keycenter=86 volume=-2.0 loop_mode=one_shot
+<region> sample=kit_159.wav lokey=87 hikey=87 pitch_keycenter=87 volume=-2.0 loop_mode=one_shot

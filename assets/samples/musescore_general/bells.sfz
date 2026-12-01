@@ -1,0 +1,4 @@
+// Tubular Bell -- exported from MuseScore_General.sf2 (bank 0, program 14, velocity 100) by tools/extract/sf2_multisound.py
+// License: MIT. MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016
+
+<region> sample=bells_229.wav lokey=0 hikey=108 pitch_keycenter=84 tune=18 volume=-1.6 loop_mode=loop_continuous

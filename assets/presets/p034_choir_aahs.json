@@ -1,0 +1,26 @@
+{
+ "category": "Choir",
+ "format": 1,
+ "name": "Choir Aahs",
+ "params": {
+  "fx1_a": 20,
+  "fx1_b": 35,
+  "fx1_bal": 25,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble",
+  "fx2_a": 70,
+  "fx2_b": 12,
+  "fx2_bal": 30,
+  "fx2_c": 40,
+  "fx2_type": "Concert Hall",
+  "osc1_ms": "Choir Aah",
+  "vda_eg_al": 99,
+  "vda_eg_at": 35,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 55,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

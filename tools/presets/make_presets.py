@@ -138,6 +138,54 @@ PROGRAMS = [
 ]
 
 
+# Programs on the sampled multisounds (assets/samples/musescore_general).
+PROGRAMS += [
+    prog("Grand Piano", "Piano", osc1_ms="Grand Piano", vdf_cutoff=99, vdf_vel=30, vda_vel=75,
+         a=eg("vda_eg", rt=35), f=fx(1, "Large Room", 40, 8, 40, 18), g=NO_FX2),
+    prog("House Piano", "Piano", osc1_ms="Grand Piano", vdf_cutoff=99, vda_vel=50,
+         a=eg("vda_eg", dt=70, bl=70, st=75, sus=40, rt=30),
+         f=fx(1, "Parametric EQ", 60, 55, 80, 100), g=fx(2, "Hall", 45, 10, 40, 20)),
+    prog("Piano Pad", "Piano", osc_mode="Double", osc1_ms="Grand Piano", osc2_ms="Strings", osc2_level=60,
+         vda_vel=60, a=eg("vda_eg", rt=55), f=fx(1, "Stereo Chorus", 25, 30, 40, 25), g=fx(2, "Hall", 60, 10, 50, 28)),
+    prog("E.Piano", "Keys", osc1_ms="E.Piano", vda_vel=80, a=eg("vda_eg", rt=35),
+         f=fx(1, "Stereo Chorus", 30, 40, 40, 35), g=fx(2, "Room", 35, 5, 40, 18)),
+    prog("Choir Aahs", "Choir", osc1_ms="Choir Aah", a=eg("vda_eg", at=35, rt=55),
+         f=fx(1, "Ensemble", 20, 35, 40, 25), g=fx(2, "Concert Hall", 70, 12, 40, 30)),
+    prog("Choir & Voices", "Choir", osc_mode="Double", osc1_ms="Choir Aah", osc2_ms="Voice Ooh", osc2_level=75,
+         osc2_detune=5, a=eg("vda_eg", at=40, rt=60), f=fx(1, "Ensemble", 20, 40, 40, 30),
+         g=fx(2, "Ensemble Hall", 75, 15, 40, 32)),
+    prog("Fretless", "Bass", osc1_ms="Fretless Bass", vda_vel=60, a=eg("vda_eg", rt=18),
+         f=fx(1, "Chorus", 20, 30, 30, 20), g=NO_FX2),
+    prog("Slap Bass", "Bass", osc1_ms="Slap Bass", vda_vel=70, a=eg("vda_eg", rt=12), fx1_type="Off", g=NO_FX2),
+    prog("Finger Bass", "Bass", osc1_ms="Finger Bass", vda_vel=65, a=eg("vda_eg", rt=14), fx1_type="Off", g=NO_FX2),
+    prog("Acoustic Kit", "Drums", osc_mode="Drum", osc1_ms="Acoustic Kit", a=eg("vda_eg", rt=99),
+         f=fx(1, "Room", 30, 5, 40, 14), g=NO_FX2),
+    prog("String Section", "Strings", osc1_ms="Strings", a=eg("vda_eg", at=38, rt=55),
+         f=fx(1, "Concert Hall", 60, 10, 40, 25), g=NO_FX2),
+    prog("Brass Section", "Brass", osc1_ms="Brass", vdf_cutoff=80, vdf_vel=50, a=eg("vda_eg", at=10, rt=25),
+         f=fx(1, "Hall", 45, 10, 50, 20), g=NO_FX2),
+    prog("Trumpet", "Brass", osc1_ms="Trumpet", vda_vel=60, mg_freq=55, mg_delay=55, mg_pitch=8,
+         a=eg("vda_eg", rt=20), f=fx(1, "Room", 35, 8, 40, 18), g=NO_FX2),
+    prog("Flute", "Wind", osc1_ms="Flute", mg_freq=52, mg_delay=50, mg_pitch=7, a=eg("vda_eg", at=12, rt=22),
+         f=fx(1, "Hall", 50, 10, 50, 22), g=NO_FX2),
+    prog("Pan Flute", "Wind", osc1_ms="Pan Flute", a=eg("vda_eg", at=15, rt=28),
+         f=fx(1, "Ensemble Hall", 60, 15, 50, 30), g=NO_FX2),
+    prog("Marimba", "Mallet", osc1_ms="Marimba", vda_vel=75, a=eg("vda_eg", rt=30),
+         f=fx(1, "Room", 35, 5, 40, 18), g=NO_FX2),
+    prog("Vibraphone", "Mallet", osc1_ms="Vibraphone", vda_vel=70, a=eg("vda_eg", rt=45),
+         f=fx(1, "Tremolo", 45, 35, 0, 100), g=fx(2, "Hall", 50, 10, 40, 22)),
+    prog("Kalimba", "Mallet", osc1_ms="Kalimba", vda_vel=70, a=eg("vda_eg", rt=35),
+         f=fx(1, "Large Room", 40, 8, 40, 22), g=NO_FX2),
+    prog("Tubular Bells", "Mallet", osc1_ms="Tubular Bell", a=eg("vda_eg", rt=60),
+         f=fx(1, "Concert Hall", 70, 15, 40, 30), g=NO_FX2),
+    prog("Nylon Guitar", "Guitar", osc1_ms="Nylon Guitar", vda_vel=70, a=eg("vda_eg", rt=30),
+         f=fx(1, "Room", 35, 5, 40, 18), g=NO_FX2),
+    prog("Sitar", "Guitar", osc1_ms="Sitar", a=eg("vda_eg", rt=35), f=fx(1, "Hall", 45, 10, 40, 22), g=NO_FX2),
+    prog("Orchestra Hit", "FX", osc1_ms="Orchestra Hit", a=eg("vda_eg", rt=30),
+         f=fx(1, "Hall", 55, 10, 40, 30), g=NO_FX2),
+]
+
+
 def combi(name, category, timbres, **fxparams):
     merged = {}
     for v in fxparams.values():
@@ -165,6 +213,14 @@ COMBIS = [
     combi("Strings & Choir", "Layer", [t("Dark Strings"), t("Choir Oo", transpose=12, level=65, pan=-20),
                                        t("Vox Pad", level=60, pan=20)],
           f=fx(1, "Ensemble", 25, 50, 40, 35), g=fx(2, "Concert Hall", 75, 15, 40, 35)),
+    combi("Piano & Strings", "Layer", [t("Grand Piano"), t("String Section", level=70)],
+          f=fx(1, "Stereo Chorus", 20, 25, 40, 15), g=fx(2, "Concert Hall", 60, 10, 40, 25)),
+    combi("Fretless | E.Piano", "Split", [t("Fretless", hikey=54), t("E.Piano", lokey=55)],
+          f=fx(1, "Stereo Chorus", 30, 35, 40, 25), g=fx(2, "Hall", 50, 10, 40, 20)),
+    combi("Kit | Slap", "Split", [t("Acoustic Kit", hikey=59), t("Slap Bass", lokey=60, transpose=-24)],
+          f=fx(1, "Room", 30, 5, 40, 12), g=NO_FX2),
+    combi("Choir & Bells", "Layer", [t("Choir Aahs"), t("Glass Bells", level=60, transpose=12)],
+          f=fx(1, "Ensemble", 20, 35, 40, 25), g=fx(2, "Concert Hall", 75, 15, 40, 32)),
 ]
 
 

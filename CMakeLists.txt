@@ -77,6 +77,14 @@ file(GLOB M100_FACTORY_PRESETS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/as
 juce_add_binary_data(KongM100Presets HEADER_NAME PresetData.h NAMESPACE PresetData SOURCES ${M100_FACTORY_PRESETS})
 set_target_properties(KongM100Presets PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
 
+# Factory multisounds (tools/extract/sf2_multisound.py): WAV, SFZ, manifest.
+file(GLOB M100_FACTORY_SAMPLES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/assets/samples/musescore_general/*.wav"
+    "${CMAKE_CURRENT_SOURCE_DIR}/assets/samples/musescore_general/*.sfz"
+    "${CMAKE_CURRENT_SOURCE_DIR}/assets/samples/musescore_general/manifest.json")
+juce_add_binary_data(KongM100Samples HEADER_NAME SampleData.h NAMESPACE SampleData SOURCES ${M100_FACTORY_SAMPLES})
+set_target_properties(KongM100Samples PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
+
 add_library(SharedCode INTERFACE)
 target_compile_features(SharedCode INTERFACE cxx_std_20)
 if(MSVC)
@@ -99,6 +107,7 @@ target_link_libraries(SharedCode
     INTERFACE
     m100::engine
     KongM100Presets
+    KongM100Samples
     juce_audio_utils
     juce_audio_processors
     juce_dsp

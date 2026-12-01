@@ -1,0 +1,32 @@
+{
+ "font": {
+  "path": "../kong_sources/musescore_general/MuseScore_General.sf2",
+  "version": "0.2.0",
+  "sha256": "ee51d2c4b1525e70f19a45909c4fd7a2e26d91d115fa89dbf5a6bc413d8b9bf3",
+  "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+  "license": "MIT",
+  "attribution": "MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016"
+ },
+ "multisounds": [
+  {"id": "piano", "name": "Grand Piano", "bank": 0, "program": 0, "velocity": 100, "max_seconds": 3.5},
+  {"id": "epiano", "name": "E.Piano", "bank": 0, "program": 4, "velocity": 100, "max_seconds": 4.0},
+  {"id": "choir", "name": "Choir Aah", "bank": 0, "program": 52},
+  {"id": "voice", "name": "Voice Ooh", "bank": 0, "program": 53},
+  {"id": "fretless", "name": "Fretless Bass", "bank": 0, "program": 35, "max_seconds": 3.0},
+  {"id": "slap", "name": "Slap Bass", "bank": 0, "program": 36, "max_seconds": 3.0},
+  {"id": "finger", "name": "Finger Bass", "bank": 0, "program": 33, "max_seconds": 3.0},
+  {"id": "kit", "name": "Acoustic Kit", "bank": 128, "program": 0, "drum": true, "max_seconds": 2.0},
+  {"id": "strings", "name": "Strings", "bank": 0, "program": 48},
+  {"id": "brass", "name": "Brass", "bank": 0, "program": 61},
+  {"id": "trumpet", "name": "Trumpet", "bank": 0, "program": 56},
+  {"id": "flute", "name": "Flute", "bank": 0, "program": 73},
+  {"id": "panflute", "name": "Pan Flute", "bank": 0, "program": 75},
+  {"id": "marimba", "name": "Marimba", "bank": 0, "program": 12, "max_seconds": 2.0},
+  {"id": "vibes", "name": "Vibraphone", "bank": 0, "program": 11, "max_seconds": 3.0},
+  {"id": "bells", "name": "Tubular Bell", "bank": 0, "program": 14, "max_seconds": 4.0},
+  {"id": "kalimba", "name": "Kalimba", "bank": 0, "program": 108, "max_seconds": 2.0},
+  {"id": "nylon", "name": "Nylon Guitar", "bank": 0, "program": 24, "max_seconds": 3.0},
+  {"id": "orchhit", "name": "Orchestra Hit", "bank": 0, "program": 55, "max_seconds": 1.5},
+  {"id": "sitar", "name": "Sitar", "bank": 0, "program": 104, "max_seconds": 3.0}
+ ]
+}

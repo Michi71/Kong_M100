@@ -1,0 +1,13 @@
+// Brass -- exported from MuseScore_General.sf2 (bank 0, program 61, velocity 100) by tools/extract/sf2_multisound.py
+// License: MIT. MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016
+
+<region> sample=brass_177.wav lokey=0 hikey=41 pitch_keycenter=41 loop_mode=no_loop
+<region> sample=brass_178.wav lokey=42 hikey=48 pitch_keycenter=48 loop_mode=no_loop
+<region> sample=brass_179.wav lokey=49 hikey=54 pitch_keycenter=54 loop_mode=no_loop
+<region> sample=brass_180.wav lokey=55 hikey=58 pitch_keycenter=58 loop_mode=no_loop
+<region> sample=brass_181.wav lokey=59 hikey=60 pitch_keycenter=60 loop_mode=loop_continuous
+<region> sample=brass_182.wav lokey=61 hikey=65 pitch_keycenter=65 loop_mode=no_loop
+<region> sample=brass_183.wav lokey=66 hikey=69 pitch_keycenter=69 volume=-0.8 loop_mode=loop_continuous
+<region> sample=brass_184.wav lokey=70 hikey=72 pitch_keycenter=72 volume=-0.8 loop_mode=loop_continuous
+<region> sample=brass_185.wav lokey=73 hikey=77 pitch_keycenter=77 volume=-0.8 loop_mode=loop_continuous
+<region> sample=brass_186.wav lokey=78 hikey=96 pitch_keycenter=84 volume=-0.8 loop_mode=loop_continuous

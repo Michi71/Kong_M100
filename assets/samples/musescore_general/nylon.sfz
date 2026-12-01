@@ -1,0 +1,13 @@
+// Nylon Guitar -- exported from MuseScore_General.sf2 (bank 0, program 24, velocity 100) by tools/extract/sf2_multisound.py
+// License: MIT. MuseScore_General.sf2 v0.2: FluidR3 (original version) by Frank Wen, Copyright (c) 2000-02; Mono conversion (FluidR3Mono) by Michael Cowgill, Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins, Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer, Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch, Copyright (c) 2016
+
+<region> sample=nylon_236.wav lokey=0 hikey=43 pitch_keycenter=40 tune=5 volume=-4.0 loop_mode=no_loop
+<region> sample=nylon_237.wav lokey=44 hikey=48 pitch_keycenter=45 tune=-6 volume=-4.0 loop_mode=no_loop
+<region> sample=nylon_238.wav lokey=49 hikey=53 pitch_keycenter=50 volume=-4.0 loop_mode=no_loop
+<region> sample=nylon_239.wav lokey=54 hikey=58 pitch_keycenter=55 tune=-12 volume=-4.0 loop_mode=loop_continuous
+<region> sample=nylon_240.wav lokey=59 hikey=62 pitch_keycenter=59 tune=3 volume=-4.0 loop_mode=loop_continuous
+<region> sample=nylon_241.wav lokey=63 hikey=67 pitch_keycenter=64 tune=-2 volume=-4.0 loop_mode=loop_continuous
+<region> sample=nylon_242.wav lokey=68 hikey=70 pitch_keycenter=69 tune=8 volume=-4.0 loop_mode=loop_continuous
+<region> sample=nylon_243.wav lokey=71 hikey=75 pitch_keycenter=71 tune=10 volume=-4.0 loop_mode=loop_continuous
+<region> sample=nylon_244.wav lokey=76 hikey=83 pitch_keycenter=76 tune=13 volume=-4.0 loop_mode=loop_continuous
+<region> sample=nylon_245.wav lokey=84 hikey=127 pitch_keycenter=84 tune=13 volume=-4.0 loop_mode=loop_continuous

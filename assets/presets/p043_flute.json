@@ -1,0 +1,25 @@
+{
+ "category": "Wind",
+ "format": 1,
+ "name": "Flute",
+ "params": {
+  "fx1_a": 50,
+  "fx1_b": 10,
+  "fx1_bal": 22,
+  "fx1_c": 50,
+  "fx1_type": "Hall",
+  "fx2_type": "Off",
+  "mg_delay": 50,
+  "mg_freq": 52,
+  "mg_pitch": 7,
+  "osc1_ms": "Flute",
+  "vda_eg_al": 99,
+  "vda_eg_at": 12,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 22,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

@@ -1,0 +1,19 @@
+{
+ "category": "Bass",
+ "format": 1,
+ "name": "Slap Bass",
+ "params": {
+  "fx1_type": "Off",
+  "fx2_type": "Off",
+  "osc1_ms": "Slap Bass",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 12,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vda_vel": 70
+ },
+ "type": "program"
+}
