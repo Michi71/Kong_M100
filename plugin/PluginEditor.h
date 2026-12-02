@@ -21,6 +21,12 @@ public:
     // buttons with the "led" property: a hardware key with an LED
     void drawButtonBackground(juce::Graphics&, juce::Button&, const juce::Colour&, bool over, bool down) override;
     void drawButtonText(juce::Graphics&, juce::TextButton&, bool over, bool down) override;
+    juce::Font getLabelFont(juce::Label&) override;
+    juce::Font getComboBoxFont(juce::ComboBox&) override;
+    juce::Font getPopupMenuFont() override;
+    juce::Font getTextButtonFont(juce::TextButton&, int buttonHeight) override;
+    // the about box: an opaque panel with a thin edge
+    void drawCallOutBoxBackground(juce::CallOutBox&, juce::Graphics&, const juce::Path&, juce::Image&) override;
     static const juce::Colour kBack, kPanel, kAccent, kText, kDim;
 };
 
@@ -34,6 +40,12 @@ public:
 
     enum class Page { Program, Effects, Combi, Mod };
     void showPage(Page p);  // public for the snapshot test
+
+    // The about box (a click on the wordmark): version, licence, credits.
+    void showAbout();
+    bool aboutShowing() const noexcept { return aboutBox_ != nullptr; }
+    // The MIDI learn menu of a parameter (a right click on its control).
+    void showMidiMenu(const juce::String& id, juce::Component& target);
 
 private:
     struct Control {
@@ -54,6 +66,8 @@ private:
     };
 
     void timerCallback() override;
+    void paintPlate(juce::Graphics&);  // the panel, on the design grid
+    void layout();                     // places the controls of the current page on the plate
     void updateLcd();
     void updateGraphs();
     void showPresetMenu();
@@ -68,6 +82,7 @@ private:
 
     KongM100Processor& proc_;
     KongLook look_;
+    m100plug::Faceplate plate_;  // holds every control; scaled to the window
     Page page_ = Page::Program;
 
     juce::TextButton modeProgram_{"PROGRAM"}, modeCombi_{"COMBI"};
@@ -78,11 +93,13 @@ private:
     juce::TextButton save_{"Save"};
     juce::Label name_;
     std::unique_ptr<juce::FileChooser> chooser_;
-    juce::Slider volume_;
+    m100plug::ClickArea about_;  // over the wordmark
+    juce::Component::SafePointer<juce::CallOutBox> aboutBox_;
+    m100plug::Knob volume_;
     juce::AudioProcessorValueTreeState::SliderAttachment volumeAttachment_;
     std::array<juce::TextButton, 4> pageButtons_;
     juce::ComboBox mpe_;
-    juce::Slider mpeBend_, bendRange_;
+    m100plug::Knob mpeBend_, bendRange_;
     juce::Label mpeLabel_, mpeBendLabel_, bendRangeLabel_;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> mpeAtt_;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> mpeBendAtt_, bendRangeAtt_;
@@ -105,6 +122,11 @@ private:
     static constexpr int kHeader = 126, kRow = 82, kCell = 72, kGroupLabel = 92, kKeys = 72, kTimbreRow = 34,
                          kGraph = 224, kWheels = 76;
     int graphX() const { return kGroupLabel + 10 * kCell + 8; }
+    // the grid everything is laid out on, and the widths the window may take
+    static constexpr int kDesignWidth = kGroupLabel + 10 * kCell + 8 + kGraph + 16,
+                         kDesignHeight = kHeader + 8 * kRow + kKeys + 20, kMinWidth = 800, kMaxWidth = 2120;
+    bool sized_ = false;
+    juce::TooltipWindow tooltips_{this, 700};
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(KongM100Editor)
 };

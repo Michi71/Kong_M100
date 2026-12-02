@@ -7,6 +7,7 @@
 
 #include <m100/engine.h>
 
+#include "MidiLearn.h"
 #include "Parameters.h"
 #include "PresetBank.h"
 #include "SfzLoader.h"
@@ -16,7 +17,7 @@
 //  - Combi: up to eight timbres, each a factory program with its own key and
 //    velocity range, transpose, level and pan. The FX parameters are the
 //    combination's effects; the other program parameters are not heard.
-class KongM100Processor final : public juce::AudioProcessor {
+class KongM100Processor final : public juce::AudioProcessor, private juce::Timer {
 public:
     using Timbres = std::array<m100plug::TimbreSetting, m100::Combination::kTimbres>;
 
@@ -50,6 +51,12 @@ public:
 
     juce::AudioProcessorValueTreeState& parameters() noexcept { return apvts_; }
     const m100::Engine& engine() const noexcept { return engine_; }
+    // Controllers assigned to parameters (right click on a control); kept
+    // with the session, not with a preset.
+    m100plug::MidiLearn& midiLearn() noexcept { return midiLearn_; }
+    // The editor's width, kept with the session (0: the default size).
+    int editorWidth() const noexcept { return editorWidth_; }
+    void setEditorWidth(int width) noexcept { editorWidth_ = width; }
 
     // ---- presets and modes (message thread)
     bool combiMode() const;
@@ -103,8 +110,11 @@ private:
     void handleMidi(const juce::MidiMessage& msg);
     void setValue(int specIndex, int value);
     void rebuildCombination();
+    void timerCallback() override;  // moves learned controllers' parameters
 
     juce::AudioProcessorValueTreeState apvts_;
+    m100plug::MidiLearn midiLearn_{apvts_};
+    int editorWidth_ = 0;  // message thread
     std::atomic<float>* volume_ = nullptr;
     std::atomic<float>* playMode_ = nullptr;
     std::atomic<float>* mpe_ = nullptr;

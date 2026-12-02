@@ -4,6 +4,8 @@
 
 #include "Theme.h"
 
+#include <FontData.h>
+
 #include <complex>
 
 #include <m100/curves.h>
@@ -16,9 +18,21 @@ const juce::Colour kGraphBack{0xff101215}, kGrid{0xff2a2f37};
 const juce::Colour kTrace{theme::accent};
 const juce::Colour kText{0xffe9e6df}, kDim{0xff8b9099};
 
-juce::Font mono(float h, bool bold = false) {
-    return juce::Font(juce::FontOptions(juce::Font::getDefaultMonospacedFontName(), h,
-                                        bold ? juce::Font::bold : juce::Font::plain));
+// Function-local statics: built at first use, not in static-initialisation order.
+juce::Typeface::Ptr embedded(const char* data, int size) {
+    return juce::Typeface::createSystemTypefaceFor(data, static_cast<size_t>(size));
+}
+juce::Typeface::Ptr narrowFace(bool bold) {
+    static const juce::Typeface::Ptr regular =
+        embedded(FontData::RobotoCondensedRegular_ttf, FontData::RobotoCondensedRegular_ttfSize);
+    static const juce::Typeface::Ptr heavy =
+        embedded(FontData::RobotoCondensedBold_ttf, FontData::RobotoCondensedBold_ttfSize);
+    return bold ? heavy : regular;
+}
+juce::Typeface::Ptr monoFace() {
+    static const juce::Typeface::Ptr face =
+        embedded(FontData::RobotoMonoRegular_ttf, FontData::RobotoMonoRegular_ttfSize);
+    return face;
 }
 
 void graphFrame(juce::Graphics& g, juce::Rectangle<float> r) {
@@ -33,6 +47,13 @@ void graphFrame(juce::Graphics& g, juce::Rectangle<float> r) {
     g.drawRoundedRectangle(r, 4.0f, 1.0f);
 }
 }  // namespace
+
+juce::Font uiFont(float height, bool bold) {
+    // Roboto Condensed is narrow: a little larger than the system sans it replaces
+    return juce::Font(juce::FontOptions(narrowFace(bold)).withHeight(height * 1.12f));
+}
+
+juce::Font monoFont(float height) { return juce::Font(juce::FontOptions(monoFace()).withHeight(height)); }
 
 void drawPanel(juce::Graphics& g, juce::Rectangle<float> r, juce::Colour base) {
     g.setGradientFill(juce::ColourGradient(base.brighter(0.08f), r.getX(), r.getY(), base.darker(0.15f), r.getX(),
@@ -69,11 +90,11 @@ void Lcd::paint(juce::Graphics& g) {
         g.drawHorizontalLine(static_cast<int>(y), glass.getX() + 2, glass.getRight() - 2);
     auto t = glass.reduced(10.0f, 4.0f);
     g.setColour(kLcdDark);
-    g.setFont(mono(12.0f, true));
+    g.setFont(monoFont(12.0f));
     g.drawText(top_, t.removeFromTop(16), juce::Justification::centredLeft);
-    g.setFont(mono(24.0f, true));
+    g.setFont(monoFont(24.0f));
     g.drawFittedText(main_, t.removeFromTop(28).toNearestInt(), juce::Justification::centredLeft, 1);
-    g.setFont(mono(12.0f));
+    g.setFont(monoFont(12.0f));
     g.drawText(bottom_, t, juce::Justification::centredLeft);
 }
 
@@ -136,7 +157,7 @@ void EgGraph::paint(juce::Graphics& g) {
     const float off = points[4].x;
     g.setColour(kDim);
     g.drawVerticalLine(static_cast<int>(off), a.getY(), a.getBottom());
-    g.setFont(juce::FontOptions(9.0f));
+    g.setFont(uiFont(9.0f));
     g.drawText("OFF", juce::Rectangle<float>(off + 2, a.getY(), 24, 10), juce::Justification::left);
 }
 
@@ -196,7 +217,7 @@ void FilterGraph::paint(juce::Graphics& g) {
     g.setColour(kTrace);
     g.strokePath(path, juce::PathStrokeType(2.0f));
     g.setColour(kDim);
-    g.setFont(juce::FontOptions(9.0f));
+    g.setFont(uiFont(9.0f));
     const double hz = m100::curves::cutoffHz(cutoff_);
     g.drawText(hz >= 1000 ? juce::String(hz / 1000.0, 1) + " kHz" : juce::String(juce::roundToInt(hz)) + " Hz",
                a.removeFromTop(10), juce::Justification::right);
@@ -245,7 +266,7 @@ void MgGraph::paint(juce::Graphics& g) {
     g.setColour(kTrace);
     g.strokePath(path, juce::PathStrokeType(2.0f));
     g.setColour(kDim);
-    g.setFont(juce::FontOptions(9.0f));
+    g.setFont(uiFont(9.0f));
     g.drawText(juce::String(m100::curves::mgHz(freq_), 2) + " Hz", r.reduced(6, 2).removeFromTop(10),
                juce::Justification::right);
 }

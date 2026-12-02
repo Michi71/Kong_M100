@@ -56,6 +56,103 @@ TEST_CASE("editor opens", "[plugin][editor]") {
     CHECK(ed->getWidth() > 0);
 }
 
+TEST_CASE("the about box opens inside the editor and goes with it", "[plugin][editor]") {
+    KongM100Processor p;
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+    auto* k = dynamic_cast<KongM100Editor*>(ed.get());
+    REQUIRE(k != nullptr);
+    CHECK_FALSE(k->aboutShowing());
+    k->showAbout();
+    CHECK(k->aboutShowing());
+    ed.reset();  // must not leave the box behind or crash
+}
+
+TEST_CASE("the editor scales: any width at the design's proportions, kept with the session", "[plugin][editor]") {
+    KongM100Processor p;
+    int w = 0, h = 0;
+    {
+        std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+        REQUIRE(ed != nullptr);
+        w = ed->getWidth();
+        h = ed->getHeight();
+        CHECK(ed->isResizable());
+        ed->setSize(w * 3 / 2, h * 3 / 2);
+        // the plate keeps its design size and is scaled
+        auto* plate = ed->getChildComponent(0);
+        REQUIRE(plate != nullptr);
+        CHECK(plate->getWidth() == w);
+        CHECK(std::abs(plate->getTransform().mat00 - 1.5f) < 0.01f);
+    }
+    CHECK(p.editorWidth() == w * 3 / 2);
+
+    juce::MemoryBlock state;
+    p.getStateInformation(state);
+    KongM100Processor q;
+    q.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
+    std::unique_ptr<juce::AudioProcessorEditor> ed(q.createEditor());
+    CHECK(ed->getWidth() == w * 3 / 2);
+    CHECK(ed->getHeight() == h * 3 / 2);
+}
+
+TEST_CASE("MIDI learn: the next controller moves the armed parameter; kept with the session", "[plugin][midilearn]") {
+    KongM100Processor p;
+    p.prepareToPlay(44100.0, 256);
+    auto& learn = p.midiLearn();
+    const auto send = [&](int channel, int cc, int value) {
+        juce::AudioBuffer<float> buf(2, 256);
+        juce::MidiBuffer midi;
+        midi.addEvent(juce::MidiMessage::controllerEvent(channel, cc, value), 0);
+        p.processBlock(buf, midi);
+        learn.apply();  // what the processor's timer does
+    };
+    auto* cutoff = p.parameters().getParameter("vdf_cutoff");
+    REQUIRE(cutoff != nullptr);
+    CHECK_FALSE(learn.any());
+
+    // the sustain pedal cannot be learned; the next real controller is
+    learn.learn("vdf_cutoff");
+    CHECK(learn.learning() == "vdf_cutoff");
+    send(1, 64, 127);
+    CHECK(learn.learning() == "vdf_cutoff");
+    send(1, 74, 127);
+    CHECK(learn.learning().isEmpty());
+    CHECK(learn.controllerOf("vdf_cutoff") == 74);
+    CHECK(cutoff->getValue() == 1.0f);
+    send(1, 74, 0);
+    CHECK(cutoff->getValue() == 0.0f);
+
+    // a parameter has one controller: learning again moves it
+    learn.learn("vdf_cutoff");
+    send(1, 21, 127);
+    CHECK(learn.controllerOf("vdf_cutoff") == 21);
+    send(1, 74, 0);
+    CHECK(cutoff->getValue() == 1.0f);  // CC 74 is free again
+
+    // with MPE the controllers of a member channel belong to a note
+    auto* mpe = p.parameters().getParameter("mpe");
+    REQUIRE(mpe != nullptr);
+    mpe->setValueNotifyingHost(1.0f);
+    send(2, 21, 0);
+    CHECK(cutoff->getValue() == 1.0f);
+    send(1, 21, 0);
+    CHECK(cutoff->getValue() == 0.0f);
+
+    // kept with the session
+    juce::MemoryBlock state;
+    p.getStateInformation(state);
+    KongM100Processor q;
+    q.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
+    CHECK(q.midiLearn().controllerOf("vdf_cutoff") == 21);
+
+    // a state without controllers (as from 1.0.1) clears them
+    learn.clear("vdf_cutoff");
+    CHECK_FALSE(learn.any());
+    juce::MemoryBlock plain;
+    p.getStateInformation(plain);
+    q.setStateInformation(plain.getData(), static_cast<int>(plain.getSize()));
+    CHECK_FALSE(q.midiLearn().any());
+}
+
 namespace {
 // Writes a looped sine WAV (smpl chunk) and an .sfz using it into dir.
 juce::File writeTestSfz(const juce::File& dir) {
@@ -219,10 +316,14 @@ TEST_CASE("editor snapshot", "[.snapshot]") {
     const auto program = juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT_PROGRAM", "");
     if (program.isNotEmpty()) p.loadProgram(p.bank().programIndex(program));
     else p.setCombiMode(true);
+    p.midiLearn().learn(juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT_LEARN", {}));
     std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
     auto* k = dynamic_cast<KongM100Editor*>(ed.get());
     REQUIRE(k != nullptr);
     const juce::File base(juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT", "/tmp/m100_editor.png"));
+    // M100_SNAPSHOT_ABOUT set: the about box is open; M100_SNAPSHOT_LEARN=<id>
+    // (above): that parameter is armed for MIDI learn
+    if (juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT_ABOUT", {}).isNotEmpty()) k->showAbout();
     const char* names[4] = {"program", "effects", "combi", "mod"};
     for (int i = 0; i < 4; ++i) {
         k->showPage(static_cast<KongM100Editor::Page>(i));

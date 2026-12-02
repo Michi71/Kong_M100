@@ -42,7 +42,10 @@ KongM100Processor::KongM100Processor()
         combiIndex_ = 0;
     }
     rebuildCombination();
+    startTimerHz(100);  // a learned controller reaches its parameter within 10 ms
 }
+
+void KongM100Processor::timerCallback() { midiLearn_.apply(); }
 
 // ---- library
 
@@ -248,6 +251,9 @@ void KongM100Processor::handleMidi(const juce::MidiMessage& msg) {
     const int ch = msg.getChannel();  // 1..16
     const bool member = mpe && ch >= 2;
     const int noteCh = member ? ch - 1 : 0;
+    // A learned controller moves its parameter and keeps its own meaning (the
+    // mod wheel). Not from an MPE member channel: those controllers belong to a note.
+    if (msg.isController() && !member) midiLearn_.controller(msg.getControllerNumber(), msg.getControllerValue());
     if (msg.isNoteOn())
         engine_.noteOn(msg.getNoteNumber(), msg.getVelocity(), noteCh);
     else if (msg.isNoteOff())
@@ -316,6 +322,8 @@ void KongM100Processor::getStateInformation(juce::MemoryBlock& destData) {
     auto state = apvts_.copyState();
     state.setProperty("multisound", sfzFile_.getFullPathName(), nullptr);
     state.setProperty("program", programIndex_ >= 0 ? getProgramName(programIndex_) : juce::String(), nullptr);
+    if (midiLearn_.any()) state.setProperty("midiLearn", juce::JSON::toString(midiLearn_.toVar(), true), nullptr);
+    if (editorWidth_ > 0) state.setProperty("editorWidth", editorWidth_, nullptr);
     juce::ValueTree combi("Combi");
     combi.setProperty("name", combiIndex_ >= 0 ? bank().combis()[static_cast<std::size_t>(combiIndex_)].name : juce::String(), nullptr);
     for (const auto& t : timbres_) {
@@ -343,6 +351,11 @@ void KongM100Processor::setStateInformation(const void* data, int sizeInBytes) {
     const juce::String programName = state.getProperty("program").toString();
     const auto combi = state.getChildWithName("Combi");
     state.removeProperty("multisound", nullptr);
+    // a state from before MIDI learn has no such property: no controllers
+    midiLearn_.fromVar(juce::JSON::parse(state.getProperty("midiLearn").toString()));
+    state.removeProperty("midiLearn", nullptr);
+    if (const int width = state.getProperty("editorWidth", 0); width > 0) editorWidth_ = width;
+    state.removeProperty("editorWidth", nullptr);
     state.removeProperty("program", nullptr);
     state.removeChild(combi, nullptr);
     apvts_.replaceState(state);

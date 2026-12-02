@@ -91,6 +91,11 @@ file(GLOB M100_FACTORY_SAMPLES CONFIGURE_DEPENDS
 juce_add_binary_data(KongM100Samples HEADER_NAME SampleData.h NAMESPACE SampleData SOURCES ${M100_FACTORY_SAMPLES})
 set_target_properties(KongM100Samples PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
 
+# The panel's fonts, so that it looks the same on every system (as Donald D500).
+file(GLOB M100_FONTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/*.ttf")
+juce_add_binary_data(KongM100Fonts HEADER_NAME FontData.h NAMESPACE FontData SOURCES ${M100_FONTS})
+set_target_properties(KongM100Fonts PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
+
 add_library(SharedCode INTERFACE)
 target_compile_features(SharedCode INTERFACE cxx_std_20)
 if(MSVC)
@@ -114,6 +119,7 @@ target_link_libraries(SharedCode
     m100::engine
     KongM100Presets
     KongM100Samples
+    KongM100Fonts
     juce_audio_utils
     juce_audio_processors
     juce_dsp

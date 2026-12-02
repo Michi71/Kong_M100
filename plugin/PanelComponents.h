@@ -16,7 +16,23 @@
 
 namespace m100plug {
 
-class Lcd final : public juce::Component {
+// The panel's fonts, compiled in (assets/fonts): Roboto Condensed for
+// captions and values, Roboto Mono for the LCD. `height` is the font height
+// in pixels of the design grid.
+juce::Font uiFont(float height, bool bold = false);
+juce::Font monoFont(float height);
+
+// Everything of the editor sits on this plate, which the editor scales to
+// its window; the editor paints it through onPaint.
+class Faceplate final : public juce::Component {
+public:
+    std::function<void(juce::Graphics&)> onPaint;
+    void paint(juce::Graphics& g) override {
+        if (onPaint) onPaint(g);
+    }
+};
+
+class Lcd final : public juce::Component, public juce::SettableTooltipClient {
 public:
     void setLines(const juce::String& top, const juce::String& main, const juce::String& bottom);
     std::function<void()> onClick;
@@ -79,6 +95,57 @@ private:
     void setValue(double v);
     bool spring_;
     double value_, dragStart_ = 0;
+};
+
+// A knob whose right click asks for the context menu (MIDI learn) instead of
+// moving it.
+class Knob final : public juce::Slider {
+public:
+    using juce::Slider::Slider;
+    std::function<void()> onContext;
+
+    void mouseDown(const juce::MouseEvent& e) override {
+        context_ = e.mods.isPopupMenu();
+        if (!context_) Slider::mouseDown(e);
+        else if (onContext) onContext();
+    }
+    void mouseDrag(const juce::MouseEvent& e) override {
+        if (!context_) Slider::mouseDrag(e);
+    }
+    void mouseUp(const juce::MouseEvent& e) override {
+        if (!context_) Slider::mouseUp(e);
+    }
+
+private:
+    bool context_ = false;
+};
+
+// The same for a choice box: a right click does not open its list.
+class Choice final : public juce::ComboBox {
+public:
+    std::function<void()> onContext;
+
+    void mouseDown(const juce::MouseEvent& e) override {
+        context_ = e.mods.isPopupMenu();
+        if (!context_) ComboBox::mouseDown(e);
+        else if (onContext) onContext();
+    }
+    void mouseDrag(const juce::MouseEvent& e) override {
+        if (!context_) ComboBox::mouseDrag(e);
+    }
+    void mouseUp(const juce::MouseEvent& e) override {
+        if (!context_) ComboBox::mouseUp(e);
+    }
+
+private:
+    bool context_ = false;
+};
+
+// An invisible button over something drawn by its parent (the wordmark).
+class ClickArea final : public juce::Button {
+public:
+    ClickArea() : Button({}) {}
+    void paintButton(juce::Graphics&, bool, bool) override {}
 };
 
 // Draws a bevelled hardware panel (used by the editor for its sections).

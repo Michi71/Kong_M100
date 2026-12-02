@@ -12,6 +12,18 @@
 | CPM.cmake 0.42.0 (`tools/cmake/`, kept in the repository) | MIT | no |
 | Catch2 (tests only) | BSL-1.0 | no |
 
+## Fonts
+
+`assets/fonts/` holds the fonts of the editor (the same as in Donald D500);
+they are compiled into the plugin.
+
+- Roboto Condensed (Regular, Bold), Copyright 2011 Google Inc., Apache
+  License 2.0: [assets/fonts/LICENSE-RobotoCondensed.txt](assets/fonts/LICENSE-RobotoCondensed.txt).
+  Source: https://github.com/openmaptiles/fonts (roboto)
+- Roboto Mono (Regular), Copyright 2015 The Roboto Mono Project Authors,
+  SIL Open Font License 1.1: [assets/fonts/OFL-RobotoMono.txt](assets/fonts/OFL-RobotoMono.txt).
+  Source: https://github.com/googlefonts/RobotoMono
+
 ## Factory samples: MuseScore_General.sf2 v0.2 (MIT)
 
 `assets/samples/musescore_general/` holds 20 multisounds (256 samples, about

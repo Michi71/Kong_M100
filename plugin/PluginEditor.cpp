@@ -9,6 +9,11 @@
 namespace {
 const char* kPageNames[4] = {"Program", "Effects", "Combi", "Mod"};
 const char* kTimbreCols[7] = {"Lo Key", "Hi Key", "Lo Vel", "Hi Vel", "Transp", "Level", "Pan"};
+
+// Where "M100" starts after "KONG" in the wordmark (30 px bold).
+int wordGap() {
+    return juce::roundToInt(juce::GlyphArrangement::getStringWidth(m100plug::uiFont(30.0f, true), "KONG")) + 8;
+}
 }  // namespace
 
 // ---- look
@@ -38,6 +43,25 @@ KongLook::KongLook() {
     setColour(juce::Label::textColourId, kText);
     setColour(juce::ToggleButton::tickColourId, kAccent);
     setColour(juce::ToggleButton::textColourId, kText);
+    setColour(juce::PopupMenu::textColourId, kText);
+    setColour(juce::PopupMenu::headerTextColourId, kAccent);
+    setColour(juce::TooltipWindow::backgroundColourId, kPanel);
+    setColour(juce::TooltipWindow::textColourId, kText);
+    setColour(juce::TooltipWindow::outlineColourId, kDim.withAlpha(0.6f));
+}
+
+// The embedded fonts for the stock components (labels, value boxes, choice
+// boxes, buttons, menus).
+juce::Font KongLook::getLabelFont(juce::Label& l) {
+    const auto f = l.getFont();
+    return m100plug::uiFont(f.getHeight(), f.isBold());
+}
+juce::Font KongLook::getComboBoxFont(juce::ComboBox& box) {
+    return m100plug::uiFont(juce::jmin(15.0f, static_cast<float>(box.getHeight()) * 0.85f));
+}
+juce::Font KongLook::getPopupMenuFont() { return m100plug::uiFont(15.0f); }
+juce::Font KongLook::getTextButtonFont(juce::TextButton&, int buttonHeight) {
+    return m100plug::uiFont(juce::jmin(15.0f, static_cast<float>(buttonHeight) * 0.6f));
 }
 
 void KongLook::drawRotarySlider(juce::Graphics& g, int x, int y, int w, int h, float pos, float start, float end,
@@ -96,7 +120,7 @@ void KongLook::drawButtonText(juce::Graphics& g, juce::TextButton& b, bool over,
         return;
     }
     g.setColour(b.getToggleState() ? kText : kText.withAlpha(0.75f));
-    g.setFont(juce::FontOptions(11.0f, juce::Font::bold));
+    g.setFont(m100plug::uiFont(11.0f, true));
     g.drawText(b.getButtonText().toUpperCase(), b.getLocalBounds().withTrimmedLeft(20), juce::Justification::centred);
 }
 
@@ -109,22 +133,38 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
       keyboard_(p.keyboardState(), juce::MidiKeyboardComponent::horizontalKeyboard),
       reader_(p.parameters()) {
     setLookAndFeel(&look_);
+    plate_.onPaint = [this](juce::Graphics& g) { paintPlate(g); };
+    addAndMakeVisible(plate_);
     for (auto* b : {&modeProgram_, &modeCombi_, &load_, &init_, &save_}) b->getProperties().set("led", true);
+    lcd_.setTooltip("Choose a preset from the list");
+    prev_.setTooltip("Previous preset");
+    next_.setTooltip("Next preset");
+    save_.setTooltip("Save the current sound as a user preset");
+    load_.setTooltip("Load an SFZ multisound (WAV / AIFF / FLAC) into the user slot");
+    init_.setTooltip("All program parameters back to their defaults");
+    modeProgram_.setTooltip("Play and edit one program");
+    modeCombi_.setTooltip("Play a combination of up to eight timbres");
+    volume_.setTooltip("Volume: double click to reset, right click for MIDI learn");
     lcd_.onClick = [this] { showPresetMenu(); };
-    addAndMakeVisible(lcd_);
-    for (auto* gph : std::initializer_list<juce::Component*>{&pitchEg_, &vdfEg_, &vdaEg_, &filter_, &mg_}) addChildComponent(gph);
+    plate_.addAndMakeVisible(lcd_);
+    about_.setTooltip("About Kong M100");
+    about_.setTitle("About Kong M100");
+    about_.setMouseCursor(juce::MouseCursor::PointingHandCursor);
+    about_.onClick = [this] { showAbout(); };
+    plate_.addAndMakeVisible(about_);
+    for (auto* gph : std::initializer_list<juce::Component*>{&pitchEg_, &vdfEg_, &vdaEg_, &filter_, &mg_}) plate_.addChildComponent(gph);
     pitchWheel_.onChange = [this](double v) {
         proc_.addUiMidi(juce::MidiMessage::pitchWheel(1, juce::jlimit(0, 16383, juce::roundToInt(v * 16383.0))));
     };
     modWheel_.onChange = [this](double v) {
         proc_.addUiMidi(juce::MidiMessage::controllerEvent(1, 1, juce::roundToInt(v * 127.0)));
     };
-    addAndMakeVisible(pitchWheel_);
-    addAndMakeVisible(modWheel_);
+    plate_.addAndMakeVisible(pitchWheel_);
+    plate_.addAndMakeVisible(modWheel_);
 
     for (auto* b : {&modeProgram_, &modeCombi_}) {
         b->setClickingTogglesState(false);
-        addAndMakeVisible(*b);
+        plate_.addAndMakeVisible(*b);
     }
     modeProgram_.onClick = [this] { proc_.setCombiMode(false); };
     modeCombi_.onClick = [this] { proc_.setCombiMode(true); };
@@ -144,7 +184,7 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     volume_.setSliderStyle(juce::Slider::LinearHorizontal);
     volume_.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
     for (auto* c : std::initializer_list<juce::Component*>{&preset_, &prev_, &next_, &load_, &init_, &save_, &name_, &volume_, &keyboard_})
-        addAndMakeVisible(c);
+        plate_.addAndMakeVisible(c);
     keyboard_.setAvailableRange(24, 108);
     keyboard_.setColour(juce::MidiKeyboardComponent::keyDownOverlayColourId, KongLook::kAccent);
 
@@ -155,7 +195,7 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         b.setClickingTogglesState(true);
         b.getProperties().set("led", true);
         b.onClick = [this, i] { showPage(static_cast<Page>(i)); };
-        addAndMakeVisible(b);
+        plate_.addAndMakeVisible(b);
     }
 
     for (const auto& s : m100plug::paramSpecs()) {
@@ -165,22 +205,28 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         groups_.addIfNotAlreadyThere(s.group);
         c.label = std::make_unique<juce::Label>(juce::String(), s.name);
         c.label->setJustificationType(juce::Justification::centred);
-        c.label->setFont(juce::FontOptions(11.0f));
+        c.label->setFont(m100plug::uiFont(11.0f));
         c.label->setColour(juce::Label::textColourId, KongLook::kDim);
-        addChildComponent(*c.label);
+        plate_.addChildComponent(*c.label);
         if (!s.choices.isEmpty()) {
-            c.combo = std::make_unique<juce::ComboBox>();
+            auto choice = std::make_unique<m100plug::Choice>();
+            choice->onContext = [this, id = s.id, target = choice.get()] { showMidiMenu(id, *target); };
+            choice->setTooltip(s.group + " " + s.name + ": right click for MIDI learn");
+            c.combo = std::move(choice);
             // two cells when the list is long or a label would not fit one
             int longest = 0;
             for (const auto& ch : s.choices) longest = std::max(longest, ch.length());
             c.wide = s.choices.size() > 6 || longest > 4;
             c.combo->addItemList(s.choices, 1);
-            addChildComponent(*c.combo);
+            plate_.addChildComponent(*c.combo);
             c.cAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(p.parameters(), s.id, *c.combo);
         } else {
-            c.slider = std::make_unique<juce::Slider>(juce::Slider::RotaryHorizontalVerticalDrag, juce::Slider::TextBoxBelow);
+            auto knob = std::make_unique<m100plug::Knob>(juce::Slider::RotaryHorizontalVerticalDrag, juce::Slider::TextBoxBelow);
+            knob->onContext = [this, id = s.id, target = knob.get()] { showMidiMenu(id, *target); };
+            knob->setTooltip(s.group + ": double click to reset, right click for MIDI learn");
+            c.slider = std::move(knob);
             c.slider->setTextBoxStyle(juce::Slider::TextBoxBelow, false, 40, 15);
-            addChildComponent(*c.slider);
+            plate_.addChildComponent(*c.slider);
             c.sAtt = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(p.parameters(), s.id, *c.slider);
         }
         controls_.push_back(std::move(c));
@@ -195,25 +241,28 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     }
     mpeBendAtt_ = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(p.parameters(), "mpe_bend", mpeBend_);
     bendRangeAtt_ = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(p.parameters(), "bend_range", bendRange_);
+    volume_.onContext = [this] { showMidiMenu("volume", volume_); };
+    mpeBend_.onContext = [this] { showMidiMenu("mpe_bend", mpeBend_); };
+    bendRange_.onContext = [this] { showMidiMenu("bend_range", bendRange_); };
     mpeLabel_.setText("MPE", juce::dontSendNotification);
     mpeBendLabel_.setText("MPE Bend", juce::dontSendNotification);
     bendRangeLabel_.setText("Bend Range", juce::dontSendNotification);
     for (auto* l : {&mpeLabel_, &mpeBendLabel_, &bendRangeLabel_}) {
         l->setJustificationType(juce::Justification::centred);
-        l->setFont(juce::FontOptions(11.0f));
+        l->setFont(m100plug::uiFont(11.0f));
         l->setColour(juce::Label::textColourId, KongLook::kDim);
     }
     for (auto* c : std::initializer_list<juce::Component*>{&mpe_, &mpeBend_, &bendRange_, &mpeLabel_, &mpeBendLabel_, &bendRangeLabel_})
-        addChildComponent(c);
+        plate_.addChildComponent(c);
 
     // combi rows
     for (int r = 0; r < m100::Combination::kTimbres; ++r) {
         auto& row = rows_[static_cast<std::size_t>(r)];
         row.on.setButtonText(juce::String(r + 1));
         row.on.onClick = [this, r] { pushTimbre(r); };
-        addChildComponent(row.on);
+        plate_.addChildComponent(row.on);
         row.program.onChange = [this, r] { pushTimbre(r); };
-        addChildComponent(row.program);
+        plate_.addChildComponent(row.program);
         const int lo[7] = {0, 0, 1, 1, -24, 0, -50}, hi[7] = {127, 127, 127, 127, 24, 99, 50};
         for (std::size_t c = 0; c < 7; ++c) {
             auto& s = row.values[c];
@@ -226,7 +275,7 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
                 };
             s.updateText();
             s.onValueChange = [this, r] { pushTimbre(r); };
-            addChildComponent(s);
+            plate_.addChildComponent(s);
         }
     }
     pullTimbres();
@@ -237,12 +286,146 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     preset_.setVisible(false);  // the LCD opens the preset menu
     volume_.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
     startTimerHz(20);
-    setSize(graphX() + kGraph + 16, kHeader + 8 * kRow + kKeys + 20);
+    const float knobFrom = juce::MathConstants<float>::pi * 1.25f, knobTo = juce::MathConstants<float>::pi * 2.75f;
+    for (auto* s : {static_cast<juce::Slider*>(&volume_), static_cast<juce::Slider*>(&mpeBend_), static_cast<juce::Slider*>(&bendRange_)})
+        s->setRotaryParameters(knobFrom, knobTo, true);
+    for (auto& c : controls_)
+        if (c.slider) c.slider->setRotaryParameters(knobFrom, knobTo, true);
     pageButtons_[0].setToggleState(true, juce::dontSendNotification);
     showPage(Page::Program);
+
+    // Any size at the design's proportions, as Donald D500: the plate is scaled.
+    setResizable(true, true);
+    if (auto* constrainer = getConstrainer())
+        constrainer->setFixedAspectRatio(static_cast<double>(kDesignWidth) / static_cast<double>(kDesignHeight));
+    setResizeLimits(kMinWidth, kMinWidth * kDesignHeight / kDesignWidth, kMaxWidth, kMaxWidth * kDesignHeight / kDesignWidth);
+    const int width = proc_.editorWidth() > 0 ? juce::jlimit(kMinWidth, kMaxWidth, proc_.editorWidth()) : kDesignWidth;
+    setSize(width, juce::roundToInt(static_cast<double>(width) * kDesignHeight / kDesignWidth));
+    sized_ = true;
 }
 
-KongM100Editor::~KongM100Editor() { setLookAndFeel(nullptr); }
+KongM100Editor::~KongM100Editor() {
+    // An open about box goes with the editor. It belongs to its modal
+    // callback, so it is dismissed here, not deleted.
+    if (aboutBox_ != nullptr) aboutBox_->dismiss();
+    setLookAndFeel(nullptr);
+}
+
+// ---- about and MIDI learn
+
+namespace {
+// Name, version, licence and credits (packaging/CREDITS.md in short), the links as buttons.
+class AboutPanel final : public juce::Component {
+public:
+    AboutPanel() {
+        auto link = [this](const char* text, const char* url) {
+            auto& b = links_.emplace_back(std::make_unique<juce::HyperlinkButton>(text, juce::URL(url)));
+            b->setFont(m100plug::uiFont(12.0f, true), false, juce::Justification::centredLeft);
+            b->setColour(juce::HyperlinkButton::textColourId, KongLook::kAccent);
+            addAndMakeVisible(*b);
+        };
+        link("Project page", "https://github.com/Michi71/Kong_M100");
+        link("JUCE", "https://juce.com");
+        link("MuseScore_General", "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/");
+        setSize(440, 418);
+    }
+
+    void paint(juce::Graphics& g) override {
+        g.setFont(m100plug::uiFont(30.0f, true));
+        g.setColour(KongLook::kText);
+        g.drawText("KONG", 24, 16, 100, 36, juce::Justification::centredLeft);
+        g.setColour(KongLook::kAccent);
+        g.drawText("M100", 24 + wordGap(), 16, 100, 36, juce::Justification::centredLeft);
+        g.setFont(m100plug::uiFont(9.5f, true));
+        g.setColour(KongLook::kDim);
+        g.drawText(juce::String(juce::CharPointer_UTF8("SAMPLE & SYNTHESIS WORKSTATION  \xc2\xb7  v")) + VERSION, 25, 54, 390, 14,
+                   juce::Justification::centredLeft);
+        paragraph(g, "A ROM-free sample-and-synthesis synthesizer: Single, Double and Drum programs, combinations "
+                     "of up to eight timbres, two effect processors and a modulation matrix.",
+                  80, 34);
+        heading(g, "LICENCE", 126);
+        paragraph(g, juce::String(juce::CharPointer_UTF8(
+                         "AGPL-3.0-or-later. \xc2\xa9 2026 Michi71. An independent project, not affiliated with or "
+                         "endorsed by Korg Inc.")),
+                  144, 34);
+        heading(g, "CREDITS", 190);
+        paragraph(g, "Factory samples: cut from MuseScore_General.sf2 (MIT). FluidR3 by Frank Wen, mono conversion by "
+                     "Michael Cowgill, adaptation by S. Christian Collins, temple blocks by Ethan Winer, drumline "
+                     "cymbals by Michael Schorsch.",
+                  208, 50);
+        paragraph(g, "Built with JUCE (AGPLv3), clap-juce-extensions and the CLAP SDK (MIT), the VST3 SDK (MIT) and "
+                     "the Pamplejuce CMake helpers (MIT).",
+                  264, 34);
+        paragraph(g, "Fonts: Roboto Condensed by Google (Apache License 2.0), Roboto Mono by The Roboto Mono Project "
+                     "Authors (SIL Open Font License 1.1).",
+                  302, 34);
+        heading(g, "MIDI LEARN", 346);
+        paragraph(g, "Right click a knob or a choice box, choose MIDI learn and move a controller.", 364, 18);
+    }
+
+    void resized() override {
+        int x = 24;
+        for (auto& b : links_) {
+            b->setSize(10, 22);
+            b->changeWidthToFitText();
+            b->setTopLeftPosition(x, getHeight() - 32);
+            x += b->getWidth() + 16;
+        }
+    }
+
+private:
+    void heading(juce::Graphics& g, const juce::String& t, int y) {
+        g.setColour(KongLook::kAccent);
+        g.setFont(m100plug::uiFont(10.0f, true));
+        g.drawText(t, 24, y, 200, 12, juce::Justification::centredLeft);
+    }
+    void paragraph(juce::Graphics& g, const juce::String& t, int y, int h) {
+        g.setColour(KongLook::kText);
+        g.setFont(m100plug::uiFont(12.0f));
+        g.drawFittedText(t, juce::Rectangle<int>(24, y, getWidth() - 48, h), juce::Justification::topLeft, 4, 1.0f);
+    }
+
+    std::vector<std::unique_ptr<juce::HyperlinkButton>> links_;
+};
+}  // namespace
+
+void KongLook::drawCallOutBoxBackground(juce::CallOutBox&, juce::Graphics& g, const juce::Path& path, juce::Image&) {
+    g.setColour(kPanel);
+    g.fillPath(path);
+    g.setColour(kDim.withAlpha(0.6f));
+    g.strokePath(path, juce::PathStrokeType(1.0f));
+}
+
+void KongM100Editor::showAbout() {
+    // Inside the editor: its look, and closed with it.
+    if (aboutBox_ != nullptr) return;
+    aboutBox_ = &juce::CallOutBox::launchAsynchronously(std::make_unique<AboutPanel>(),
+                                                        getLocalArea(&about_, about_.getLocalBounds()), this);
+}
+
+void KongM100Editor::showMidiMenu(const juce::String& id, juce::Component& target) {
+    auto* param = proc_.parameters().getParameter(id);
+    if (param == nullptr) return;
+    auto& learn = proc_.midiLearn();
+    const int cc = learn.controllerOf(id);
+    const bool armed = learn.learning() == id;
+    juce::PopupMenu menu;
+    menu.setLookAndFeel(&look_);
+    menu.addSectionHeader(param->getName(64) + (cc >= 0 ? "  (CC " + juce::String(cc) + ")" : juce::String()));
+    menu.addItem(1, armed ? "Cancel MIDI learn" : "MIDI learn");
+    menu.addItem(2, cc >= 0 ? "Remove CC " + juce::String(cc) : juce::String("Remove controller"), cc >= 0);
+    menu.addSeparator();
+    menu.addItem(3, "Remove all controllers", learn.any());
+    menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&target),
+                       [safe = juce::Component::SafePointer<KongM100Editor>(this), id, armed](int result) {
+                           if (safe == nullptr) return;
+                           auto& l = safe->proc_.midiLearn();
+                           if (result == 1) l.learn(armed ? juce::String() : id);
+                           else if (result == 2) l.clear(id);
+                           else if (result == 3) l.clearAll();
+                           safe->updateLcd();
+                       });
+}
 
 bool KongM100Editor::isGroupOnPage(const juce::String& group, Page p) const {
     const bool fx = group.startsWith("FX") || group == "Master";
@@ -274,14 +457,28 @@ void KongM100Editor::showPage(Page p) {
         row.program.setVisible(p == Page::Combi);
         for (auto& s : row.values) s.setVisible(p == Page::Combi);
     }
-    resized();
+    layout();
     repaint();
 }
 
-void KongM100Editor::paint(juce::Graphics& g) {
+void KongM100Editor::paint(juce::Graphics& g) { g.fillAll(KongLook::kBack); }
+
+// The plate keeps its design size and is scaled to the window, centred.
+void KongM100Editor::resized() {
+    if (sized_) proc_.setEditorWidth(getWidth());
+    const float scale = juce::jmin(static_cast<float>(getWidth()) / static_cast<float>(kDesignWidth),
+                                   static_cast<float>(getHeight()) / static_cast<float>(kDesignHeight));
+    plate_.setTransform(juce::AffineTransform::scale(scale).translated(
+        (static_cast<float>(getWidth()) - static_cast<float>(kDesignWidth) * scale) * 0.5f,
+        (static_cast<float>(getHeight()) - static_cast<float>(kDesignHeight) * scale) * 0.5f));
+    plate_.setBounds(0, 0, kDesignWidth, kDesignHeight);
+    layout();
+}
+
+void KongM100Editor::paintPlate(juce::Graphics& g) {
     g.fillAll(KongLook::kBack);
     // top plate: brushed graphite with a fine grain
-    const auto plate = juce::Rectangle<float>(0, 0, static_cast<float>(getWidth()), kHeader - 6.0f);
+    const auto plate = juce::Rectangle<float>(0, 0, static_cast<float>(kDesignWidth), kHeader - 6.0f);
     g.setGradientFill(juce::ColourGradient(juce::Colour(0xff3a3f47), 0, 0, juce::Colour(0xff22262c), 0, plate.getBottom(), false));
     g.fillRect(plate);
     juce::Random grain(42);
@@ -293,73 +490,74 @@ void KongM100Editor::paint(juce::Graphics& g) {
     g.fillRect(0.0f, plate.getBottom() - 3.0f, plate.getWidth(), 3.0f);
     // wordmark
     g.setColour(KongLook::kText);
-    g.setFont(juce::FontOptions(30.0f, juce::Font::bold));
+    g.setFont(m100plug::uiFont(30.0f, true));
     g.drawText("KONG", 16, 14, 100, 34, juce::Justification::centredLeft);
     g.setColour(KongLook::kAccent);
-    g.drawText("M100", 106, 14, 90, 34, juce::Justification::centredLeft);
-    g.setFont(juce::FontOptions(9.5f, juce::Font::bold));
+    g.drawText("M100", 16 + wordGap(), 14, 90, 34, juce::Justification::centredLeft);
+    g.setFont(m100plug::uiFont(9.5f, true));
     g.setColour(KongLook::kDim);
     g.drawText("SAMPLE & SYNTHESIS WORKSTATION", 17, 46, 190, 14, juce::Justification::centredLeft);
     g.drawText("v" VERSION, 17, 60, 100, 12, juce::Justification::centredLeft);
-    g.drawText("VOLUME", getWidth() - 86, 74, 70, 12, juce::Justification::centred);
+    g.drawText("VOLUME", kDesignWidth - 86, 74, 70, 12, juce::Justification::centred);
     // wheel well next to the keyboard
-    m100plug::drawPanel(g, juce::Rectangle<float>(8, static_cast<float>(getHeight() - kKeys - 8),
+    m100plug::drawPanel(g, juce::Rectangle<float>(8, static_cast<float>(kDesignHeight - kKeys - 8),
                                                   kWheels - 4.0f, static_cast<float>(kKeys)), KongLook::kPanel);
 
     if (page_ == Page::Combi) {
         const int top = kHeader + 6;
         g.setColour(KongLook::kPanel);
-        g.fillRoundedRectangle(8.0f, static_cast<float>(top), static_cast<float>(getWidth() - 16),
+        g.fillRoundedRectangle(8.0f, static_cast<float>(top), static_cast<float>(kDesignWidth - 16),
                                static_cast<float>(26 + m100::Combination::kTimbres * kTimbreRow + 8), 6.0f);
         g.setColour(KongLook::kAccent);
-        g.setFont(juce::FontOptions(12.0f, juce::Font::bold));
+        g.setFont(m100plug::uiFont(12.0f, true));
         g.drawText("Timbre", 18, top + 4, 70, 18, juce::Justification::centredLeft);
         g.drawText("Program", 80, top + 4, 200, 18, juce::Justification::centredLeft);
         for (int c = 0; c < 7; ++c)
             g.drawText(kTimbreCols[c], 270 + c * 78, top + 4, 74, 18, juce::Justification::centred);
         g.setColour(KongLook::kDim);
-        g.setFont(juce::FontOptions(12.0f));
+        g.setFont(m100plug::uiFont(12.0f));
         g.drawFittedText(proc_.combiMode() ? "Playing this combination. Its effects are on the Effects page."
                                            : "Switch to COMBI to play this combination.",
-                         18, top + 26 + m100::Combination::kTimbres * kTimbreRow + 20, getWidth() - 36, 20,
+                         18, top + 26 + m100::Combination::kTimbres * kTimbreRow + 20, kDesignWidth - 36, 20,
                          juce::Justification::centredLeft, 1);
         return;
     }
     if (page_ == Page::Mod) {
         const int y = kHeader + 4 * kRow;
         g.setColour(KongLook::kPanel);
-        g.fillRoundedRectangle(8.0f, static_cast<float>(y + 3), static_cast<float>(getWidth() - 16), kRow - 6.0f, 6.0f);
+        g.fillRoundedRectangle(8.0f, static_cast<float>(y + 3), static_cast<float>(kDesignWidth - 16), kRow - 6.0f, 6.0f);
         g.setColour(KongLook::kAccent);
-        g.setFont(juce::FontOptions(12.0f, juce::Font::bold));
+        g.setFont(m100plug::uiFont(12.0f, true));
         g.drawText("PLAY", 16, y, kGroupLabel - 12, kRow, juce::Justification::centredLeft);
     }
     int row = 0;
     for (const auto& gname : groups_) {
         if (!isGroupOnPage(gname, page_)) continue;
         const int y = kHeader + row * kRow;
-        m100plug::drawPanel(g, juce::Rectangle<float>(8.0f, static_cast<float>(y + 3), static_cast<float>(getWidth() - 16), kRow - 6.0f),
+        m100plug::drawPanel(g, juce::Rectangle<float>(8.0f, static_cast<float>(y + 3), static_cast<float>(kDesignWidth - 16), kRow - 6.0f),
                             KongLook::kPanel);
         g.setColour(KongLook::kAccent);
-        g.setFont(juce::FontOptions(12.0f, juce::Font::bold));
+        g.setFont(m100plug::uiFont(12.0f, true));
         g.drawText(gname.toUpperCase(), 16, y, kGroupLabel - 12, kRow, juce::Justification::centredLeft);
         ++row;
     }
 }
 
-void KongM100Editor::resized() {
+void KongM100Editor::layout() {
     lcd_.setBounds(214, 10, 400, 76);
+    about_.setBounds(12, 10, 196, 66);
     modeProgram_.setBounds(626, 12, 104, 26);
     modeCombi_.setBounds(626, 46, 104, 26);
     prev_.setBounds(736, 12, 44, 26);
     next_.setBounds(784, 12, 44, 26);
     save_.setBounds(736, 46, 92, 26);
     preset_.setBounds(0, 0, 1, 1);
-    volume_.setBounds(getWidth() - 80, 8, 60, 64);
+    volume_.setBounds(kDesignWidth - 80, 8, 60, 64);
     load_.setBounds(16, 92, 110, 24);
     init_.setBounds(130, 92, 70, 24);
     name_.setBounds(214, 92, 300, 24);
     for (int i = 0; i < 4; ++i)
-        pageButtons_[static_cast<std::size_t>(i)].setBounds(getWidth() - 4 * 96 - 12 + i * 96, 92, 92, 24);
+        pageButtons_[static_cast<std::size_t>(i)].setBounds(kDesignWidth - 4 * 96 - 12 + i * 96, 92, 92, 24);
 
     std::vector<int> used(static_cast<std::size_t>(groups_.size()), 0);
     std::vector<int> rowOf(static_cast<std::size_t>(groups_.size()), -1);
@@ -396,9 +594,9 @@ void KongM100Editor::resized() {
         bendRangeLabel_.setBounds(kGroupLabel + 2 * kCell, y, kCell, 14);
         bendRange_.setBounds(kGroupLabel + 2 * kCell + 6, y + 14, kCell - 12, kRow - 24);
     }
-    pitchWheel_.setBounds(14, getHeight() - kKeys - 4, 30, kKeys - 8);
-    modWheel_.setBounds(46, getHeight() - kKeys - 4, 30, kKeys - 8);
-    keyboard_.setBounds(8 + kWheels, getHeight() - kKeys - 8, getWidth() - 16 - kWheels, kKeys);
+    pitchWheel_.setBounds(14, kDesignHeight - kKeys - 4, 30, kKeys - 8);
+    modWheel_.setBounds(46, kDesignHeight - kKeys - 4, 30, kKeys - 8);
+    keyboard_.setBounds(8 + kWheels, kDesignHeight - kKeys - 8, kDesignWidth - 16 - kWheels, kKeys);
     keyboard_.setKeyWidth(static_cast<float>(keyboard_.getWidth()) / 50.0f);  // C1..C8: 50 white keys
 
     // graphs in the right column of the program page, next to their rows
@@ -558,7 +756,11 @@ void KongM100Editor::updateLcd() {
         main = i >= 0 ? bank.programs()[static_cast<std::size_t>(i)].name : juce::String("Init Program");
         if (i >= 0 && lastValues_ != bank.programs()[static_cast<std::size_t>(i)].values) main += " *";  // edited
     }
-    lcd_.setLines(top, main, lastTouched_.isEmpty() ? juce::String("Click here for the preset list") : lastTouched_);
+    juce::String bottom = lastTouched_.isEmpty() ? juce::String("Click here for the preset list") : lastTouched_;
+    // an armed parameter waits for its controller
+    if (const auto id = proc_.midiLearn().learning(); id.isNotEmpty())
+        if (auto* p = proc_.parameters().getParameter(id)) bottom = "MIDI LEARN: move a controller for " + p->getName(32);
+    lcd_.setLines(top, main, bottom);
 }
 
 void KongM100Editor::showPresetMenu() {
