@@ -1,16 +1,34 @@
-# Kong M100 1.0.1
+# Kong M100 1.1.0
 
-## Fixed in 1.0.1
-- The panel's accent colour came out transparent in the release builds of
-  1.0.0: the knob value rings, LEDs, section names and the "M100" wordmark were
-  invisible. (A static colour was read before it was initialised; only the
-  link-time-optimised release builds were affected.)
+A ROM-free sample-and-synthesis workstation synthesizer in the spirit of the
+late-80s classics, as VST3, AU (macOS), CLAP and a standalone app (macOS,
+Linux; Windows standalone opt-in).
 
-## About 1.0.0
+## New in 1.1.0
+- The panel is resizable: drag the corner, from 800 to 2120 px wide; the size
+  is kept with the session.
+- The Program page is split into three sections (Osc, Filter, Amp), each with
+  larger, labelled graphs. The window is a good deal lower than before.
+- MIDI learn: right click a knob or a choice box, choose "MIDI learn" and move
+  a controller. The assignments are kept with the session. (Bank select, the
+  sustain pedal and the channel mode messages cannot be assigned.)
+- An about box: click the wordmark for version, licence, credits and links.
+- Tooltips, and the same fonts as Donald D500 (Roboto Condensed, Roboto Mono).
 
-The first release: a ROM-free sample-and-synthesis workstation synthesizer
-in the spirit of the late-80s classics, as VST3, AU (macOS), CLAP and a
-standalone app (macOS, Linux; Windows standalone opt-in).
+## Fixed in 1.1.0
+- An extreme tuning could stall the audio thread.
+- SFZ: numbers that are not finite are ignored with a warning, extreme ones
+  limited; regions with `loop_mode=one_shot` / `no_loop` play the whole file
+  instead of stopping at the loop end.
+- Sustain pedal with MPE: the same key on two channels no longer leaves a note
+  hanging.
+- A session whose SFZ file is missing keeps the path instead of dropping it on
+  the next save; the panel shows "User SFZ: missing".
+- Saving a user preset no longer overwrites the file of another preset whose
+  name maps to the same file name.
+- Closing the editor while the Save dialog is open is safe.
+
+Sessions and presets of 1.0.x load unchanged.
 
 ## Sound
 - 64 voices; Single, Double and Drum programs; combinations of up to eight
@@ -38,9 +56,9 @@ Kong M100 is not affiliated with or endorsed by Korg Inc.
 ## Download and install
 | Platform | File | Formats |
 |---|---|---|
-| macOS (Apple silicon + Intel) | KongM100-1.0.1-macOS.zip | VST3, AU, CLAP, Standalone |
-| Windows | KongM100-1.0.1-Windows.zip | VST3, CLAP |
-| Linux | KongM100-1.0.1-Linux.zip | VST3, CLAP, Standalone |
+| macOS (Apple silicon + Intel) | KongM100-1.1.0-macOS.zip | VST3, AU, CLAP, Standalone |
+| Windows | KongM100-1.1.0-Windows.zip | VST3, CLAP |
+| Linux | KongM100-1.1.0-Linux.zip | VST3, CLAP, Standalone |
 
 Unzip and copy the plugins into your plug-in folders:
 - macOS: `~/Library/Audio/Plug-Ins/VST3`, `.../Components` (AU), `.../CLAP`;
