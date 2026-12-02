@@ -80,6 +80,10 @@ public:
     void clearUserMultisound();
     juce::String multisoundName() const;
     const juce::File& multisoundFile() const noexcept { return sfzFile_; }
+    // A saved state named an SFZ that could not be loaded here (another
+    // machine, a moved folder): the slot is empty, the path is kept and
+    // saved again, so the sound returns where the file exists.
+    bool multisoundMissing() const noexcept { return sfzFile_ != juce::File() && !user_; }
     static int userSlot();
 
     // All program parameters back to their defaults (the init program).

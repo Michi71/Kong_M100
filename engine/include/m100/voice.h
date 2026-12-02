@@ -54,6 +54,8 @@ class Voice {
 public:
     static constexpr int kControlBlock = 16;
     static constexpr double kStealFadeSeconds = 0.005;
+    static constexpr double kMaxSemitones = 192.0;  // transposition of a zone, 16 octaves
+    static constexpr double kMaxStep = 65536.0;     // source frames per output sample
 
     void start(const PreparedSample& s, const Zone& z, const Program& prog, const OscStart& osc, int note,
                int velocity, double outRate, std::uint64_t order) noexcept {
@@ -68,8 +70,11 @@ public:
         rate_ = outRate;
         drum_ = osc.drum;
         loop_ = z.loop && s.looped() && !drum_;
-        const double semis = static_cast<double>(note) - static_cast<double>(z.rootKey) + z.tuneCents / 100.0 +
-                             osc.semitones;
+        double semis = static_cast<double>(note) - static_cast<double>(z.rootKey) + z.tuneCents / 100.0 +
+                       osc.semitones;
+        // a zone from a broken file must not make the read position run away
+        semis = std::isfinite(semis) ? std::clamp(semis, -kMaxSemitones, kMaxSemitones) : 0.0;
+        sustained_ = false;
         baseStep_ = s.rate() / outRate * std::pow(2.0, semis / 12.0);
         level_ = levelFor(baseStep_);
         pos_ = 0.0;
@@ -98,6 +103,7 @@ public:
     }
 
     void release() noexcept {
+        sustained_ = false;
         if (drum_) return;
         if (delay_ > 0) { active_ = false; return; }  // released before it sounded
         pitchEg_.release();
@@ -112,6 +118,16 @@ public:
     }
 
     void kill() noexcept { active_ = false; }
+
+    // Key released while the sustain pedal is down: the voice is released
+    // when the pedal comes up.
+    void holdForPedal() noexcept { sustained_ = true; }
+    bool heldByPedal() const noexcept { return sustained_; }
+    void pedalUp() noexcept {
+        if (!sustained_) return;
+        sustained_ = false;
+        release();
+    }
 
     bool active() const noexcept { return active_; }
     bool fading() const noexcept { return fading_; }
@@ -157,11 +173,18 @@ public:
             right[i] += x * panR_;
 
             pos_ += step_;
-            if (loop_) while (pos_ >= lv->frames) pos_ -= lv->loopLength;
+            if (loop_) pos_ = wrapped(pos_, *lv);
         }
     }
 
 private:
+    // A position past the loop end, folded back into the loop. One fmod, not
+    // a subtraction per loop pass: a large step must not stall the audio thread.
+    static double wrapped(double pos, const MipLevel& lv) noexcept {
+        if (pos < lv.frames) return pos;
+        return lv.loopStart + std::fmod(pos - lv.loopStart, static_cast<double>(lv.loopLength));
+    }
+
     // The mip level at which a step lands in [1, 2) (or as close as there is).
     int levelFor(double absoluteStep) const noexcept {
         int l = 0;
@@ -175,7 +198,7 @@ private:
         pos_ = std::ldexp(pos_, level_ - l);
         level_ = l;
         const MipLevel& lv = sample_->level(level_);
-        if (loop_) while (pos_ >= lv.frames) pos_ -= lv.loopLength;
+        if (loop_) pos_ = wrapped(pos_, lv);
     }
 
     // Advances the EGs and the MG one control block; false when the voice ended.
@@ -220,7 +243,8 @@ private:
         const double mgPitch = curves::depth(p.mgPitch) + c.modWheel * curves::depth(p.modWheelPitch);
         const double semis = 12.0 * curves::depth(p.pitchEgIntensity) * pe + 12.0 * std::min(1.0, mgPitch) * m +
                              12.0 * md(ModDest::Pitch);
-        const double absolute = baseStep_ * c.bend * chn.bend * std::pow(2.0, semis / 12.0);
+        const double wanted = baseStep_ * c.bend * chn.bend * std::pow(2.0, semis / 12.0);
+        const double absolute = std::isfinite(wanted) ? std::clamp(wanted, 0.0, kMaxStep) : baseStep_;
         switchLevel(levelFor(absolute));
         step_ = absolute / std::ldexp(1.0, level_);
         cutoffIndex_ = Sinc::indexFor(Sinc::cutoffForStep(step_));
@@ -269,6 +293,7 @@ private:
     bool loop_ = false;
     bool drum_ = false;
     bool fading_ = false;
+    bool sustained_ = false;
     float fadeGain_ = 1.0f, fadeDec_ = 1.0f;
     int delay_ = 0;
     int level_ = 0;

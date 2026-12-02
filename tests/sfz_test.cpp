@@ -56,6 +56,21 @@ TEST_CASE("sfz headers inherit, regions override", "[sfz]") {
     CHECK(r.warnings.size() == 1);
 }
 
+TEST_CASE("sfz: numbers that are not finite are ignored, extreme ones limited", "[sfz][robust]") {
+    const auto r = parse("<region> sample=a.wav tune=nan volume=inf pan=1e9 transpose=-1e9 "
+                         "loop_start=-99999999999999999999 loop_end=99999999999999999999 lovel=99999999999999999999\n");
+    REQUIRE(r.regions.size() == 1);
+    const auto& a = r.regions[0];
+    CHECK(a.tuneCents == -12700.0f);  // tune ignored, transpose limited to -127
+    CHECK(a.volumeDb == 0.0f);
+    CHECK(a.pan == 1.0f);
+    CHECK(a.loopStart == -(1 << 30));
+    CHECK(a.loopEnd == (1 << 30));  // + 1 for the exclusive end must not overflow
+    CHECK(a.loVel == (1 << 30));
+    CHECK(r.warnings.size() == 2);  // tune and volume
+    CHECK(parseKey("99999999999999999999") == -1);
+}
+
 TEST_CASE("sfz: region without sample is skipped with a warning", "[sfz]") {
     const auto r = parse("<region> key=60\n<region> sample=a.wav\n");
     CHECK(r.regions.size() == 1);

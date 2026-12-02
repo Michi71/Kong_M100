@@ -501,13 +501,16 @@ void KongM100Editor::askSave() {
     w->addTextEditor("name", preset_.getText().fromLastOccurrenceOf(" / ", false, false), "Name:");
     w->addButton("Save", 1, juce::KeyPress(juce::KeyPress::returnKey));
     w->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
-    w->enterModalState(true, juce::ModalCallbackFunction::create([this, w, combi](int result) {
-        if (result != 1) return;
+    // the dialog is its own window and can outlive the editor (the host
+    // closes the plugin window while it is open): then there is nothing to save to
+    juce::Component::SafePointer<KongM100Editor> self(this);
+    w->enterModalState(true, juce::ModalCallbackFunction::create([self, w, combi](int result) {
+        if (self == nullptr || result != 1) return;
         const auto name = w->getTextEditorContents("name");
-        const auto err = combi ? proc_.saveCombi(name) : proc_.saveProgram(name);
+        const auto err = combi ? self->proc_.saveCombi(name) : self->proc_.saveProgram(name);
         if (err.isNotEmpty())
             juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon, "Save", err);
-        refreshPresetList();
+        self->refreshPresetList();
     }), true);
 }
 
@@ -583,7 +586,10 @@ void KongM100Editor::showPresetMenu() {
 
 void KongM100Editor::updateLabel() {
     const auto n = proc_.multisoundName();
-    name_.setText(n.isEmpty() ? "User SFZ: (none loaded)" : "User SFZ: " + n, juce::dontSendNotification);
+    if (proc_.multisoundMissing())
+        name_.setText("User SFZ: missing - " + proc_.multisoundFile().getFileName(), juce::dontSendNotification);
+    else
+        name_.setText(n.isEmpty() ? "User SFZ: (none loaded)" : "User SFZ: " + n, juce::dontSendNotification);
 }
 
 void KongM100Editor::chooseMultisound() {

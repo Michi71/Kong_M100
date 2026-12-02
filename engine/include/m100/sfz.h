@@ -6,7 +6,9 @@
 // opcodes below. Text only; reading the audio files is the caller's job.
 #pragma once
 
+#include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdlib>
 #include <map>
 #include <optional>
@@ -37,8 +39,8 @@ struct Result {
 inline int parseKey(std::string_view v) {
     if (v.empty()) return -1;
     if (std::isdigit(static_cast<unsigned char>(v[0])) || v[0] == '-') {
-        const int n = std::atoi(std::string(v).c_str());
-        return n >= 0 && n <= 127 ? n : -1;
+        const long n = std::strtol(std::string(v).c_str(), nullptr, 10);
+        return n >= 0 && n <= 127 ? static_cast<int>(n) : -1;
     }
     static const int base[7] = {9, 11, 0, 2, 4, 5, 7};  // a b c d e f g
     const char c = static_cast<char>(std::tolower(static_cast<unsigned char>(v[0])));
@@ -59,6 +61,22 @@ inline int parseKey(std::string_view v) {
 namespace detail {
 
 using Opcodes = std::map<std::string, std::string>;
+
+// A number from a file: limited to [lo, hi]; false when it is not a finite
+// number ("nan", "inf", text), which the caller reports and ignores.
+inline bool number(const char* c, double lo, double hi, float& out) {
+    char* end = nullptr;
+    const double d = std::strtod(c, &end);
+    if (end == c || !std::isfinite(d)) return false;
+    out = static_cast<float>(std::clamp(d, lo, hi));
+    return true;
+}
+
+// An integer from a file, limited so that later arithmetic cannot overflow.
+inline int integer(const char* c) {
+    constexpr long kLimit = 1L << 30;
+    return static_cast<int>(std::clamp(std::strtol(c, nullptr, 10), -kLimit, kLimit));
+}
 
 inline std::string stripComments(std::string_view text) {
     std::string out;
@@ -143,6 +161,11 @@ inline Result parse(std::string_view text) {
                 if (n < 0) r.warnings.push_back("bad key: " + k + "=" + v);
                 else out = n;
             };
+            auto num = [&](float& out, double lo, double hi) {
+                const bool ok = detail::number(c, lo, hi, out);
+                if (!ok) r.warnings.push_back("bad number: " + k + "=" + v);
+                return ok;
+            };
             if (k == "sample") {
                 std::string p = v;
                 for (auto& ch : p) if (ch == '\\') ch = '/';
@@ -151,20 +174,20 @@ inline Result parse(std::string_view text) {
             else if (k == "hikey") key(reg.hiKey);
             else if (k == "key") { key(reg.loKey); key(reg.hiKey); key(reg.keyCenter); }
             else if (k == "pitch_keycenter") key(reg.keyCenter);
-            else if (k == "lovel") reg.loVel = std::atoi(c);
-            else if (k == "hivel") reg.hiVel = std::atoi(c);
-            else if (k == "tune") reg.tuneCents = static_cast<float>(std::atof(c));
-            else if (k == "transpose") transpose = static_cast<float>(std::atof(c));
-            else if (k == "volume") reg.volumeDb = static_cast<float>(std::atof(c));
-            else if (k == "pan") reg.pan = static_cast<float>(std::atof(c)) / 100.0f;
+            else if (k == "lovel") reg.loVel = detail::integer(c);
+            else if (k == "hivel") reg.hiVel = detail::integer(c);
+            else if (k == "tune") num(reg.tuneCents, -9600.0, 9600.0);
+            else if (k == "transpose") num(transpose, -127.0, 127.0);
+            else if (k == "volume") num(reg.volumeDb, -144.0, 24.0);
+            else if (k == "pan") { if (num(reg.pan, -100.0, 100.0)) reg.pan /= 100.0f; }
             else if (k == "loop_mode" || k == "loopmode") {
                 if (v == "no_loop") reg.loopMode = Region::LoopMode::NoLoop;
                 else if (v == "one_shot") reg.loopMode = Region::LoopMode::OneShot;
                 else if (v == "loop_continuous") reg.loopMode = Region::LoopMode::Continuous;
                 else if (v == "loop_sustain") reg.loopMode = Region::LoopMode::Sustain;
                 else r.warnings.push_back("bad loop_mode: " + v);
-            } else if (k == "loop_start" || k == "loopstart") reg.loopStart = std::atoi(c);
-            else if (k == "loop_end" || k == "loopend") reg.loopEnd = std::atoi(c);
+            } else if (k == "loop_start" || k == "loopstart") reg.loopStart = detail::integer(c);
+            else if (k == "loop_end" || k == "loopend") reg.loopEnd = detail::integer(c);
             else r.warnings.push_back("ignored opcode: " + k);
         }
         reg.tuneCents += 100.0f * transpose;

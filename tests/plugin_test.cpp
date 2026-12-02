@@ -14,6 +14,7 @@
 #include "PluginEditor.h"
 #include "Theme.h"
 #include "PluginProcessor.h"
+#include "SfzLoader.h"
 
 #include <m100/curves.h>
 
@@ -109,6 +110,70 @@ TEST_CASE("an SFZ multisound loads, plays, loops and survives a state round-trip
     CHECK(q.multisoundName() == juce::String("Test Tone"));
     CHECK(q.multisoundFile() == sfz);
 
+    dir.deleteRecursively();
+}
+
+TEST_CASE("a one-shot region plays the whole file, not up to the loop end", "[plugin][sfz]") {
+    const auto dir = juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("kongm100_oneshot_test");
+    const auto sfz = writeTestSfz(dir);
+    sfz.replaceWithText("<group> sample=tone A4.wav loop_start=0 loop_end=21999\n"
+                        "<region> lokey=0 hikey=59 loop_mode=one_shot\n"
+                        "<region> lokey=60 hikey=127\n");
+    const auto res = m100plug::loadSfz(sfz);
+    REQUIRE(res.instrument != nullptr);
+    REQUIRE(res.instrument->samples.size() == 2);  // one file, prepared per loop setting
+    CHECK_FALSE(res.instrument->samples[0].looped());
+    CHECK(res.instrument->samples[0].frames() == 44000);
+    CHECK(res.instrument->samples[1].looped());
+    CHECK(res.instrument->samples[1].frames() == 22000);
+    CHECK_FALSE(res.instrument->zones[0].loop);
+    CHECK(res.instrument->zones[1].loop);
+    dir.deleteRecursively();
+}
+
+TEST_CASE("a state whose SFZ is missing keeps the path for the next save", "[plugin][sfz]") {
+    const auto dir = juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("kongm100_missing_test");
+    const auto sfz = writeTestSfz(dir);
+    juce::MemoryBlock state;
+    {
+        KongM100Processor p;
+        REQUIRE(p.loadMultisound(sfz).instrument != nullptr);
+        CHECK_FALSE(p.multisoundMissing());
+        p.getStateInformation(state);
+    }
+    dir.deleteRecursively();  // "another machine"
+
+    juce::MemoryBlock saved;
+    {
+        KongM100Processor q;
+        q.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
+        CHECK(q.multisoundMissing());
+        CHECK(q.multisoundName().isEmpty());  // an empty slot, no stale sound
+        CHECK(q.multisoundFile() == sfz);
+        q.getStateInformation(saved);
+    }
+
+    writeTestSfz(dir);  // back on the original machine
+    KongM100Processor r;
+    r.setStateInformation(saved.getData(), static_cast<int>(saved.getSize()));
+    CHECK_FALSE(r.multisoundMissing());
+    CHECK(r.multisoundName() == juce::String("Test Tone"));
+    dir.deleteRecursively();
+}
+
+TEST_CASE("user presets whose names share a file name do not replace each other", "[plugin][presets]") {
+    const auto dir = juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("kongm100_clash_test");
+    dir.deleteRecursively();
+    KongM100Processor p;
+    p.setUserPresetFolder(dir);
+    CHECK(p.saveProgram("Pad!").isEmpty());
+    CHECK(p.saveProgram("pad?").isNotEmpty());  // same file name: refused
+    CHECK(p.bank().programIndex("Pad!") >= 0);
+    CHECK(p.bank().programIndex("pad?") < 0);
+    CHECK(p.saveProgram("Pad!").isEmpty());  // the same name still overwrites
+    CHECK(p.saveCombi("Mix!").isEmpty());
+    CHECK(p.saveCombi("mix?").isNotEmpty());
+    CHECK(p.bank().combiIndex("Mix!") >= 0);
     dir.deleteRecursively();
 }
 

@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <limits>
 
 #include <m100/engine.h>
 #include <m100/waves.h>
@@ -170,6 +171,68 @@ TEST_CASE("release fades out, sustain pedal holds", "[engine]") {
     e.sustain(false);
     render(e, static_cast<int>(kRate * 0.1));
     CHECK(e.activeVoices() == 0);
+}
+
+TEST_CASE("sustain pedal with one key on two channels: nothing hangs", "[engine][mpe]") {
+    m100::Engine e;
+    e.prepare(kRate, 256);
+    e.setInstrument(single(sineSample(441.0, 10000, true)));
+    const int tail = static_cast<int>(kRate * 0.1);
+
+    // released under the pedal on one channel, then struck on another
+    e.sustain(true);
+    e.noteOn(60, 100, 1);
+    e.noteOff(60, 1);
+    e.noteOn(60, 100, 2);
+    render(e, 1000);
+    CHECK(e.activeVoices() == 2);
+    e.sustain(false);  // only the note whose key is up ends
+    render(e, tail);
+    CHECK(e.activeVoices() == 1);
+    e.noteOff(60, 2);
+    render(e, tail);
+    CHECK(e.activeVoices() == 0);
+
+    // the pedal must not release a key that is still down on another channel
+    e.sustain(true);
+    e.noteOn(60, 100, 1);
+    e.noteOn(60, 100, 2);
+    e.noteOff(60, 1);
+    e.sustain(false);
+    render(e, tail);
+    CHECK(e.activeVoices() == 1);
+    e.noteOff(60, 2);
+    render(e, tail);
+    CHECK(e.activeVoices() == 0);
+}
+
+TEST_CASE("broken tuning and bend values: no stall, no read outside the sample", "[engine][robust]") {
+    const auto finite = [](const std::vector<float>& v) {
+        return std::all_of(v.begin(), v.end(), [](float x) { return std::isfinite(x); });
+    };
+    // a loop of 48 frames (one cycle): one mip level only, so a large step
+    // wraps many times per output sample
+    for (const float tune : {1.0e9f, -1.0e9f, std::numeric_limits<float>::quiet_NaN(),
+                             std::numeric_limits<float>::infinity()}) {
+        auto inst = single(sineSample(kRate / 48.0, 48, true));
+        inst->zones[0].tuneCents = tune;
+        m100::Engine e;
+        e.prepare(kRate, 256);
+        e.setInstrument(inst);
+        e.noteOn(60, 100);
+        const auto t0 = std::chrono::steady_clock::now();
+        const auto out = render(e, 4096);
+        const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        CHECK(finite(out));
+        CHECK(seconds < 1.0);
+    }
+    m100::Engine e;
+    e.prepare(kRate, 256);
+    e.setInstrument(single(sineSample(441.0, 10000, true)));
+    e.noteOn(60, 100);
+    e.pitchBend(1.0e6);  // 2^(1e6/12) overflows to infinity
+    CHECK(finite(render(e, 4096)));
+    CHECK(e.activeVoices() == 1);
 }
 
 TEST_CASE("voice allocation: 64 voices, the oldest is stolen", "[engine]") {

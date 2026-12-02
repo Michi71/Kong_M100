@@ -177,6 +177,17 @@ juce::File KongM100Processor::presetFile(const juce::String& prefix, const juce:
     return userFolder_.getChildFile(prefix + "_user_" + slug + ".json");
 }
 
+// Different names can share a file name ("Pad!" and "pad?"). Saving must not
+// replace another preset that way: the error text, empty when f is free or
+// already holds the preset called name.
+static juce::String fileTakenBy(const juce::File& f, const juce::String& name) {
+    if (!f.existsAsFile()) return {};
+    const auto other = juce::JSON::parse(f.loadFileAsString())["name"].toString();
+    if (other.isEmpty() || other == name) return {};
+    return "\"" + name + "\" would replace the file of \"" + other + "\" (" + f.getFileName() +
+           "); choose another name.";
+}
+
 juce::String KongM100Processor::saveProgram(const juce::String& rawName) {
     const auto name = rawName.trim();
     if (name.isEmpty()) return "The program needs a name.";
@@ -191,6 +202,7 @@ juce::String KongM100Processor::saveProgram(const juce::String& rawName) {
     }
     if (!userFolder_.createDirectory()) return "Cannot create " + userFolder_.getFullPathName();
     const auto f = presetFile("p", name);
+    if (const auto taken = fileTakenBy(f, name); taken.isNotEmpty()) return taken;
     if (!f.replaceWithText(m100plug::PresetBank::programJson(name, "User", values))) return "Cannot write " + f.getFullPathName();
     reloadUserPresets();
     programIndex_ = bank_.programIndex(name);
@@ -211,6 +223,7 @@ juce::String KongM100Processor::saveCombi(const juce::String& rawName) {
         }
     if (!userFolder_.createDirectory()) return "Cannot create " + userFolder_.getFullPathName();
     const auto f = presetFile("c", name);
+    if (const auto taken = fileTakenBy(f, name); taken.isNotEmpty()) return taken;
     if (!f.replaceWithText(bank_.combiJson(name, "User", timbres_, fx))) return "Cannot write " + f.getFullPathName();
     reloadUserPresets();
     combiIndex_ = bank_.combiIndex(name);
@@ -363,7 +376,10 @@ void KongM100Processor::setStateInformation(const void* data, int sizeInBytes) {
             sfzFile_ = juce::File(path);
             setUser(res.instrument);  // keeps the saved oscillator choices
         } else {
-            clearUserMultisound();  // the file is gone: an empty slot, not a stale sound
+            // the file is not here: an empty slot, not a stale sound, but the
+            // path stays in the state (see multisoundMissing())
+            setUser(nullptr);
+            sfzFile_ = juce::File(path);
         }
     }
 }

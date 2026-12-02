@@ -76,8 +76,10 @@ LoadResult loadSfzText(const juce::String& name, const juce::String& text, const
     std::map<std::string, int> cache;
 
     for (const auto& r : parsed.regions) {
+        using LM = m100::sfz::Region::LoopMode;
+        const bool loops = !(r.loopMode == LM::NoLoop || r.loopMode == LM::OneShot);
         const std::string cacheKey = r.sample + "|" + std::to_string(r.loopStart.value_or(-1)) + "|" +
-                                     std::to_string(r.loopEnd.value_or(-1));
+                                     std::to_string(r.loopEnd.value_or(-1)) + (loops ? "|loop" : "|shot");
         int index;
         if (auto it = cache.find(cacheKey); it != cache.end()) {
             index = it->second;
@@ -89,7 +91,9 @@ LoadResult loadSfzText(const juce::String& name, const juce::String& text, const
                 s->loopStart = *r.loopStart;
                 s->loopEnd = *r.loopEnd + 1;
             }
-            if (!s->looped()) { s->loopStart = s->loopEnd = -1; }
+            // A region that does not loop plays the whole file: preparing it
+            // as a loop would cut it at the loop end.
+            if (!loops || !s->looped()) { s->loopStart = s->loopEnd = -1; }
             index = static_cast<int>(inst->samples.size());
             inst->samples.emplace_back(std::move(*s));
             cache[cacheKey] = index;
@@ -104,8 +108,7 @@ LoadResult loadSfzText(const juce::String& name, const juce::String& text, const
         z.tuneCents = r.tuneCents;
         z.gainDb = r.volumeDb;
         z.pan = r.pan;
-        using LM = m100::sfz::Region::LoopMode;
-        z.loop = !(r.loopMode == LM::NoLoop || r.loopMode == LM::OneShot);
+        z.loop = loops;
         inst->zones.push_back(z);
     }
     if (inst->zones.empty()) {

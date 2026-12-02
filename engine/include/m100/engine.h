@@ -39,7 +39,6 @@ public:
     void reset() noexcept {
         for (auto& v : voices_) v.kill();
         sustain_ = false;
-        sustained_.fill(false);
         controls_ = Controls{};
         effects_.clear();
     }
@@ -74,7 +73,6 @@ public:
     void noteOn(int note, int velocity, int channel = 0) noexcept {
         if (note < 0 || note > 127) return;
         if (velocity <= 0) { noteOff(note, channel); return; }
-        sustained_[static_cast<std::size_t>(note)] = false;
         for (const Timbre& t : combi_.timbres) {
             if (!t.plays(note, velocity)) continue;
             const int n = note + t.transpose;
@@ -107,12 +105,16 @@ public:
         }
     }
 
-    // channel -1 releases the key on every channel
+    // channel -1 releases the key on every channel. With the pedal down the
+    // voices are only marked: each voice remembers that its own key is up, so
+    // the same key on another channel (MPE) or struck again stays held.
     void noteOff(int note, int channel = -1) noexcept {
         if (note < 0 || note > 127) return;
-        if (sustain_) { sustained_[static_cast<std::size_t>(note)] = true; return; }
-        for (auto& v : voices_)
-            if (v.active() && v.key() == note && (channel < 0 || v.channel() == channel)) v.release();
+        for (auto& v : voices_) {
+            if (!v.active() || v.key() != note || (channel >= 0 && v.channel() != channel)) continue;
+            if (sustain_) v.holdForPedal();
+            else v.release();
+        }
     }
 
     // 0..1, channel pressure for all notes
@@ -132,11 +134,8 @@ public:
     void sustain(bool on) noexcept {
         sustain_ = on;
         if (on) return;
-        for (int n = 0; n < 128; ++n)
-            if (sustained_[static_cast<std::size_t>(n)]) {
-                sustained_[static_cast<std::size_t>(n)] = false;
-                noteOff(n);
-            }
+        for (auto& v : voices_)
+            if (v.active()) v.pedalUp();
     }
 
     // semitones, e.g. +-2 for a full bend
@@ -147,7 +146,6 @@ public:
 
     void allNotesOff() noexcept {
         sustain_ = false;
-        sustained_.fill(false);
         for (auto& v : voices_) v.release();
     }
 
@@ -217,7 +215,6 @@ private:
     fx::Effects effects_;
     Controls controls_;
     bool sustain_ = false;
-    std::array<bool, 128> sustained_{};
 };
 
 }  // namespace m100
