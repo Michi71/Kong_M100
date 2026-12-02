@@ -8,6 +8,7 @@
 
 namespace {
 const char* kPageNames[4] = {"Program", "Effects", "Combi", "Mod"};
+const char* kSectionNames[3] = {"Osc", "Filter", "Amp"};
 const char* kTimbreCols[7] = {"Lo Key", "Hi Key", "Lo Vel", "Hi Vel", "Transp", "Level", "Pan"};
 
 // Where "M100" starts after "KONG" in the wordmark (30 px bold).
@@ -197,6 +198,18 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         b.onClick = [this, i] { showPage(static_cast<Page>(i)); };
         plate_.addAndMakeVisible(b);
     }
+    const char* sectionTips[3] = {"Oscillators and pitch EG", "VDF and its EG", "VDA, its EG and the MG"};
+    for (int i = 0; i < 3; ++i) {
+        auto& b = sectionButtons_[static_cast<std::size_t>(i)];
+        b.setButtonText(kSectionNames[i]);
+        b.setRadioGroupId(43);
+        b.setClickingTogglesState(true);
+        b.getProperties().set("led", true);
+        b.setTooltip(sectionTips[i]);
+        b.onClick = [this, i] { showSection(static_cast<Section>(i)); };
+        plate_.addAndMakeVisible(b);
+    }
+    sectionButtons_[0].setToggleState(true, juce::dontSendNotification);
 
     for (const auto& s : m100plug::paramSpecs()) {
         Control c;
@@ -433,9 +446,27 @@ bool KongM100Editor::isGroupOnPage(const juce::String& group, Page p) const {
     switch (p) {
         case Page::Effects: return fx;
         case Page::Mod: return mod;
-        case Page::Program: return !fx && !mod;
+        case Page::Program: return !fx && !mod && sectionOf(group) == section_;
         case Page::Combi: return false;
     }
+    return false;
+}
+
+KongM100Editor::Section KongM100Editor::sectionOf(const juce::String& group) {
+    if (group.startsWith("VDF")) return Section::Filter;
+    if (group.startsWith("VDA") || group == "MG") return Section::Amp;
+    return Section::Osc;
+}
+
+void KongM100Editor::showSection(Section s) {
+    section_ = s;
+    sectionButtons_[static_cast<std::size_t>(s)].setToggleState(true, juce::dontSendNotification);
+    showPage(page_);
+}
+
+bool KongM100Editor::showsParameter(const juce::String& id) const {
+    for (const auto& c : controls_)
+        if (c.id == id) return isGroupOnPage(c.group, page_);
     return false;
 }
 
@@ -450,8 +481,13 @@ void KongM100Editor::showPage(Page p) {
     }
     for (auto* c : std::initializer_list<juce::Component*>{&mpe_, &mpeBend_, &bendRange_, &mpeLabel_, &mpeBendLabel_, &bendRangeLabel_})
         c->setVisible(p == Page::Mod);
-    for (auto* gph : std::initializer_list<juce::Component*>{&pitchEg_, &vdfEg_, &vdaEg_, &filter_, &mg_})
-        gph->setVisible(p == Page::Program);
+    const bool prog = p == Page::Program;
+    for (auto& b : sectionButtons_) b.setVisible(prog);
+    pitchEg_.setVisible(prog && section_ == Section::Osc);
+    filter_.setVisible(prog && section_ == Section::Filter);
+    vdfEg_.setVisible(prog && section_ == Section::Filter);
+    vdaEg_.setVisible(prog && section_ == Section::Amp);
+    mg_.setVisible(prog && section_ == Section::Amp);
     for (auto& row : rows_) {
         row.on.setVisible(p == Page::Combi);
         row.program.setVisible(p == Page::Combi);
@@ -533,7 +569,7 @@ void KongM100Editor::paintPlate(juce::Graphics& g) {
     int row = 0;
     for (const auto& gname : groups_) {
         if (!isGroupOnPage(gname, page_)) continue;
-        const int y = kHeader + row * kRow;
+        const int y = rowsTop() + row * kRow;
         m100plug::drawPanel(g, juce::Rectangle<float>(8.0f, static_cast<float>(y + 3), static_cast<float>(kDesignWidth - 16), kRow - 6.0f),
                             KongLook::kPanel);
         g.setColour(KongLook::kAccent);
@@ -569,7 +605,7 @@ void KongM100Editor::layout() {
         if (rowOf[static_cast<std::size_t>(gi)] < 0) continue;
         const int col = used[static_cast<std::size_t>(gi)]++;
         const int x = kGroupLabel + col * kCell;
-        const int y = kHeader + rowOf[static_cast<std::size_t>(gi)] * kRow + 6;
+        const int y = rowsTop() + rowOf[static_cast<std::size_t>(gi)] * kRow + 6;
         c.label->setBounds(x, y, c.wide ? 2 * kCell : kCell, 14);
         if (c.slider) c.slider->setBounds(x + 6, y + 14, kCell - 12, kRow - 24);
         if (c.combo) c.combo->setBounds(x + 4, y + 30, (c.wide ? 2 * kCell : kCell) - 8, 24);
@@ -599,16 +635,21 @@ void KongM100Editor::layout() {
     keyboard_.setBounds(8 + kWheels, kDesignHeight - kKeys - 8, kDesignWidth - 16 - kWheels, kKeys);
     keyboard_.setKeyWidth(static_cast<float>(keyboard_.getWidth()) / 50.0f);  // C1..C8: 50 white keys
 
-    // graphs in the right column of the program page, next to their rows
-    auto rowRect = [this](const juce::String& group) {
-        const int row = groups_.indexOf(group);
-        return juce::Rectangle<int>(graphX(), kHeader + row * kRow + 10, kGraph - 8, kRow - 20);
-    };
-    pitchEg_.setBounds(rowRect("Pitch EG"));
-    filter_.setBounds(rowRect("VDF"));
-    vdfEg_.setBounds(rowRect("VDF EG"));
-    vdaEg_.setBounds(rowRect("VDA EG"));
-    mg_.setBounds(rowRect("MG"));
+    for (int i = 0; i < 3; ++i)
+        sectionButtons_[static_cast<std::size_t>(i)].setBounds(8 + i * 96, kHeader + 2, 92, 24);
+
+    // the graphs of the section fill the room under its rows
+    if (page_ == Page::Program) {
+        const int graphTop = rowsTop() + rows * kRow + 5;
+        const juce::Rectangle<int> strip(8, graphTop, kDesignWidth - 16, kHeader + kRows * kRow - 5 - graphTop);
+        const auto left = strip.withWidth((strip.getWidth() - 8) / 2);
+        const auto right = strip.withTrimmedLeft(left.getWidth() + 8);
+        pitchEg_.setBounds(strip);
+        filter_.setBounds(left);
+        vdfEg_.setBounds(right);
+        vdaEg_.setBounds(left);
+        mg_.setBounds(right);
+    }
 }
 
 // ---- presets and combi

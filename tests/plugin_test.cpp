@@ -67,6 +67,33 @@ TEST_CASE("the about box opens inside the editor and goes with it", "[plugin][ed
     ed.reset();  // must not leave the box behind or crash
 }
 
+TEST_CASE("the Program page shows one section at a time", "[plugin][editor]") {
+    KongM100Processor p;
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+    auto* k = dynamic_cast<KongM100Editor*>(ed.get());
+    REQUIRE(k != nullptr);
+    using Section = KongM100Editor::Section;
+    // every program parameter is on exactly one section
+    for (const auto& s : m100plug::paramSpecs()) {
+        if (s.group.startsWith("FX") || s.group == "Master" || s.group.startsWith("Mod")) continue;
+        int shown = 0;
+        for (auto sec : {Section::Osc, Section::Filter, Section::Amp}) {
+            k->showSection(sec);
+            if (k->showsParameter(s.id)) ++shown;
+        }
+        INFO(s.id);
+        CHECK(shown == 1);
+    }
+    k->showSection(Section::Filter);
+    CHECK(k->section() == Section::Filter);
+    // the other pages do not care about the section, and it is still there on the way back
+    k->showPage(KongM100Editor::Page::Effects);
+    for (const auto& s : m100plug::paramSpecs())
+        if (s.group.startsWith("VDF")) CHECK_FALSE(k->showsParameter(s.id));
+    k->showPage(KongM100Editor::Page::Program);
+    CHECK(k->section() == Section::Filter);
+}
+
 TEST_CASE("the editor scales: any width at the design's proportions, kept with the session", "[plugin][editor]") {
     KongM100Processor p;
     int w = 0, h = 0;
@@ -324,9 +351,11 @@ TEST_CASE("editor snapshot", "[.snapshot]") {
     // M100_SNAPSHOT_ABOUT set: the about box is open; M100_SNAPSHOT_LEARN=<id>
     // (above): that parameter is armed for MIDI learn
     if (juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT_ABOUT", {}).isNotEmpty()) k->showAbout();
-    const char* names[4] = {"program", "effects", "combi", "mod"};
-    for (int i = 0; i < 4; ++i) {
-        k->showPage(static_cast<KongM100Editor::Page>(i));
+    // the Program page three times, once per section, then the other pages
+    const char* names[6] = {"program", "filter", "amp", "effects", "combi", "mod"};
+    for (int i = 0; i < 6; ++i) {
+        k->showPage(static_cast<KongM100Editor::Page>(std::max(0, i - 2)));
+        if (i < 3) k->showSection(static_cast<KongM100Editor::Section>(i));
         const auto img = ed->createComponentSnapshot(ed->getLocalBounds());
         const auto out = base.getSiblingFile(base.getFileNameWithoutExtension() + "_" + names[i] + ".png");
         out.deleteFile();

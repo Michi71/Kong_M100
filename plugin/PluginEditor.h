@@ -40,6 +40,12 @@ public:
 
     enum class Page { Program, Effects, Combi, Mod };
     void showPage(Page p);  // public for the snapshot test
+    // The Program page shows one section at a time, each with its graphs.
+    enum class Section { Osc, Filter, Amp };
+    void showSection(Section s);
+    Section section() const noexcept { return section_; }
+    // Whether the control of this parameter is on the page shown now.
+    bool showsParameter(const juce::String& id) const;
 
     // The about box (a click on the wordmark): version, licence, credits.
     void showAbout();
@@ -84,6 +90,11 @@ private:
     KongLook look_;
     m100plug::Faceplate plate_;  // holds every control; scaled to the window
     Page page_ = Page::Program;
+    Section section_ = Section::Osc;
+    std::array<juce::TextButton, 3> sectionButtons_;
+    static Section sectionOf(const juce::String& group);
+    // where the rows of the current page start: under the section buttons on the Program page
+    int rowsTop() const { return kHeader + (page_ == Page::Program ? kSub : 0); }
 
     juce::TextButton modeProgram_{"PROGRAM"}, modeCombi_{"COMBI"};
     juce::ComboBox preset_;
@@ -120,11 +131,12 @@ private:
     int lastPresetShown_ = -2;
 
     static constexpr int kHeader = 126, kRow = 82, kCell = 72, kGroupLabel = 92, kKeys = 72, kTimbreRow = 34,
-                         kGraph = 224, kWheels = 76;
-    int graphX() const { return kGroupLabel + 10 * kCell + 8; }
+                         kGraph = 224, kWheels = 76,
+                         kSub = 30,  // the strip of the section buttons
+                         kRows = 5;  // rows of controls a page has room for
     // the grid everything is laid out on, and the widths the window may take
     static constexpr int kDesignWidth = kGroupLabel + 10 * kCell + 8 + kGraph + 16,
-                         kDesignHeight = kHeader + 8 * kRow + kKeys + 20, kMinWidth = 800, kMaxWidth = 2120;
+                         kDesignHeight = kHeader + kRows * kRow + kKeys + 20, kMinWidth = 800, kMaxWidth = 2120;
     bool sized_ = false;
     juce::TooltipWindow tooltips_{this, 700};
 
