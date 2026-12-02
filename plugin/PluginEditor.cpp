@@ -154,6 +154,12 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     about_.onClick = [this] { showAbout(); };
     plate_.addAndMakeVisible(about_);
     for (auto* gph : std::initializer_list<juce::Component*>{&pitchEg_, &vdfEg_, &vdaEg_, &filter_, &mg_}) plate_.addChildComponent(gph);
+    // the names are the headings the graphs show
+    pitchEg_.setName("Pitch EG");
+    filter_.setName("VDF response");
+    vdfEg_.setName("VDF EG");
+    vdaEg_.setName("VDA EG");
+    mg_.setName("MG");
     pitchWheel_.onChange = [this](double v) {
         proc_.addUiMidi(juce::MidiMessage::pitchWheel(1, juce::jlimit(0, 16383, juce::roundToInt(v * 16383.0))));
     };

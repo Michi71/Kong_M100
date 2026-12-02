@@ -46,6 +46,14 @@ void graphFrame(juce::Graphics& g, juce::Rectangle<float> r) {
     g.setColour(juce::Colours::black.withAlpha(0.6f));
     g.drawRoundedRectangle(r, 4.0f, 1.0f);
 }
+
+// The heading of a graph (its component name), top left, under the trace.
+void graphTitle(juce::Graphics& g, juce::Rectangle<float> r, const juce::String& title) {
+    if (title.isEmpty()) return;
+    g.setColour(kDim);
+    g.setFont(m100plug::uiFont(10.0f, true));
+    g.drawText(title.toUpperCase(), r.reduced(8.0f, 4.0f).removeFromTop(12.0f), juce::Justification::left);
+}
 }  // namespace
 
 juce::Font uiFont(float height, bool bold) {
@@ -115,7 +123,8 @@ void EgGraph::set(const m100::EgParams& p, bool bipolar) {
 void EgGraph::paint(juce::Graphics& g) {
     auto r = getLocalBounds().toFloat().reduced(1.0f);
     graphFrame(g, r);
-    auto a = r.reduced(6.0f, 6.0f);
+    graphTitle(g, r, getName());
+    auto a = r.reduced(6.0f, 6.0f).withTrimmedTop(12.0f);  // the heading keeps its line
     // segment widths follow sqrt(seconds) so short and long times stay visible
     auto w = [](int t) { return std::sqrt(m100::curves::egSeconds(t)) + 0.02; };
     const double ws[5] = {w(p_.attackTime), w(p_.decayTime), w(p_.slopeTime), 0.6, w(p_.releaseTime)};
@@ -194,7 +203,8 @@ void FilterGraph::set(m100::FilterMode mode, int cutoff, int resonance) {
 void FilterGraph::paint(juce::Graphics& g) {
     auto r = getLocalBounds().toFloat().reduced(1.0f);
     graphFrame(g, r);
-    auto a = r.reduced(6.0f, 6.0f);
+    graphTitle(g, r, getName());
+    auto a = r.reduced(6.0f, 6.0f).withTrimmedTop(12.0f);  // the heading keeps its line
     const double top = 18.0, bottom = -48.0;  // dB range
     juce::Path path, fill;
     const int n = static_cast<int>(a.getWidth());
@@ -220,7 +230,7 @@ void FilterGraph::paint(juce::Graphics& g) {
     g.setFont(uiFont(9.0f));
     const double hz = m100::curves::cutoffHz(cutoff_);
     g.drawText(hz >= 1000 ? juce::String(hz / 1000.0, 1) + " kHz" : juce::String(juce::roundToInt(hz)) + " Hz",
-               a.removeFromTop(10), juce::Justification::right);
+               r.reduced(8.0f, 4.0f).removeFromTop(12.0f), juce::Justification::right);
 }
 
 // ---- MG
@@ -235,7 +245,8 @@ void MgGraph::set(m100::MgWave w, int frequency) {
 void MgGraph::paint(juce::Graphics& g) {
     auto r = getLocalBounds().toFloat().reduced(1.0f);
     graphFrame(g, r);
-    auto a = r.reduced(6.0f, 8.0f);
+    graphTitle(g, r, getName());
+    auto a = r.reduced(6.0f, 8.0f).withTrimmedTop(10.0f);  // the heading keeps its line
     juce::Path path;
     const int n = static_cast<int>(a.getWidth());
     std::uint32_t seed = 7;
@@ -267,7 +278,7 @@ void MgGraph::paint(juce::Graphics& g) {
     g.strokePath(path, juce::PathStrokeType(2.0f));
     g.setColour(kDim);
     g.setFont(uiFont(9.0f));
-    g.drawText(juce::String(m100::curves::mgHz(freq_), 2) + " Hz", r.reduced(6, 2).removeFromTop(10),
+    g.drawText(juce::String(m100::curves::mgHz(freq_), 2) + " Hz", r.reduced(8.0f, 4.0f).removeFromTop(12.0f),
                juce::Justification::right);
 }
 
