@@ -28,7 +28,9 @@ enum class OscMode : std::uint8_t { Single, Double, Drum };
 // How the two oscillators of a Double program meet. Mix: side by side, each
 // with its own filter and amplifier. Ring and PM: OSC 2 modulates OSC 1
 // inside one voice (amplitude or read phase) and is not heard itself.
-enum class XmodMode : std::uint8_t { Mix, Ring, PM };
+// Sync: OSC 2 only sets the period; OSC 1 starts over with each of its
+// cycles, and the depth raises OSC 1's pitch (up to three octaves).
+enum class XmodMode : std::uint8_t { Mix, Ring, PM, Sync };
 
 // Wave sequence: OSC 1 steps through up to eight multisounds, fading from
 // one into the next. A step lasts `duration` (free: the seqSeconds curve;

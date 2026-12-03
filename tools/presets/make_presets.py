@@ -406,6 +406,20 @@ PROGRAMS += [
     prog("PM Brass", "Brass", osc_mode="Double", osc1_ms="Soft Saw", osc2_ms="Sine", osc_xmod="PM", osc_xmod_depth=20,
          m1=mod(1, "VDF EG", "X-Mod Depth", 45), e=eg("vdf_eg", at=28, al=99, dt=45, bl=50, st=0, sus=50, rt=25),
          vdf_cutoff=75, vda_vel=70, a=eg("vda_eg", at=18, rt=22), f=fx(1, "Hall", 50, 8, 40, 22), g=NO_FX2),
+    # Sync: OSC 2 sets the pitch, OSC 1 restarts with it; the depth is the sweep
+    prog("Hard Sync Lead", "Lead", osc_mode="Double", osc1_ms="Saw", osc2_ms="Sine", osc_xmod="Sync",
+         osc_xmod_depth=30, m1=mod(1, "Mod Wheel", "X-Mod Depth", 60), m2=mod(2, "VDF EG", "X-Mod Depth", 25),
+         mg_wheel=0, e=eg("vdf_eg", at=0, al=99, dt=50, bl=30, st=40, sus=20, rt=30),
+         vdf_mode="LP 24", vdf_cutoff=85, vdf_res=10, a=eg("vda_eg", rt=18),
+         f=fx(1, "Stereo Delay", 40, 35, 40, 18), g=NO_FX2),
+    prog("Sync Sweep", "FX", osc_mode="Double", osc1_ms="Square", osc2_ms="Sine", osc_xmod="Sync",
+         osc_xmod_depth=10, m1=mod(1, "MG", "X-Mod Depth", 45), m2=mod(2, "Aftertouch", "X-Mod Depth", 40),
+         mg_freq=12, vdf_cutoff=80, a=eg("vda_eg", at=30, rt=45),
+         f=fx(1, "Stereo Chorus", 20, 30, 40, 25), g=fx(2, "Hall", 60, 8, 40, 28)),
+    prog("Sync Bass", "Bass", osc_mode="Double", osc1_ms="Saw", osc2_ms="Sine", osc_xmod="Sync",
+         osc_xmod_depth=22, m1=mod(1, "Velocity", "X-Mod Depth", 35), m2=mod(2, "VDF EG", "X-Mod Depth", 30),
+         e=eg("vdf_eg", at=0, al=99, dt=35, bl=0, st=0, sus=0, rt=20),
+         vdf_mode="LP 24", vdf_cutoff=70, vdf_res=15, vda_vel=60, a=eg("vda_eg", rt=15), f={"fx1_type": "Off"}, g=NO_FX2),
 ]
 
 

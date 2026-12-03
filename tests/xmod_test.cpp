@@ -233,3 +233,125 @@ TEST_CASE("destination OSC 2 Level: only OSC 2 in Mix, the modulator with X-Mod"
     const auto d = body(pmLow);
     CHECK(db(toneLevel(d, 2 * hz(69), kRate)) < db(toneLevel(c, 2 * hz(69), kRate)) - 15);
 }
+
+// ---- Sync: OSC 2 sets the period, OSC 1 starts over with each cycle
+
+TEST_CASE("sync at depth 0 and the same pitch is OSC 1 alone", "[xmod][sync]") {
+    auto e = sines(xmod(m100::XmodMode::Sync, 0));
+    const auto x = body(e);
+    const double fund = toneLevel(x, hz(69), kRate);
+    CHECK(fund > 0.05);
+    for (int k = 2; k <= 12; ++k) {
+        INFO(k);
+        CHECK(db(toneLevel(x, k * hz(69), kRate)) - db(fund) < -60);
+    }
+}
+
+TEST_CASE("sync: the pitch is OSC 2's, the depth adds harmonics of it", "[xmod][sync]") {
+    // (at depth 99 a sine is exactly three octaves up, eight whole cycles
+    // in one of OSC 2: no jump, and so no harmonics either)
+    int most = 0;
+    for (int depth : {0, 20, 45, 70, 90}) {
+        INFO(depth);
+        auto e = sines(xmod(m100::XmodMode::Sync, depth));
+        const auto x = body(e);
+        CHECK(finite(x));
+        CHECK(peak(x) < 1.0f);
+        double strongest = 0;
+        int partials = 0;
+        for (int k = 1; k <= 40; ++k) {
+            const double l = toneLevel(x, k * hz(69), kRate);
+            strongest = std::max(strongest, l);
+            partials += db(l) > -50 ? 1 : 0;
+        }
+        CHECK(partials >= (depth == 0 ? 1 : 6));
+        most = std::max(most, partials);
+        // nothing between the harmonics of OSC 2, wherever OSC 1 is tuned
+        for (double between : {1.5, 2.5, 3.5, 4.5})
+            CHECK(db(toneLevel(x, between * hz(69), kRate)) - db(strongest) < -50);
+    }
+    CHECK(most >= 10);
+}
+
+TEST_CASE("sync follows OSC 2's interval and the pitch bend", "[xmod][sync]") {
+    auto e = sines(xmod(m100::XmodMode::Sync, 60, -12));
+    const auto low = body(e);  // OSC 2 an octave down: harmonics of A3
+    CHECK(db(toneLevel(low, hz(57), kRate)) > -40);
+    CHECK(db(toneLevel(low, 3 * hz(57), kRate)) > -40);
+
+    auto bent = sines(xmod(m100::XmodMode::Sync, 60));
+    bent.pitchBend(2.0);
+    const auto x = body(bent);
+    CHECK(toneLevel(x, hz(71), kRate) > 10 * toneLevel(x, hz(69), kRate));
+}
+
+TEST_CASE("sync: the restart is rounded off, high notes stay clean enough", "[xmod][sync]") {
+    for (int note : {60, 72, 84, 96}) {
+        for (int depth : {30, 60, 99}) {
+            INFO(note << " depth " << depth);
+            auto e = sines(xmod(m100::XmodMode::Sync, depth));
+            const auto x = body(e, note);
+            INFO(aliasDb(x, hz(note)));
+            CHECK(aliasDb(x, hz(note)) < -38);
+        }
+    }
+}
+
+TEST_CASE("sync takes one voice and stays bounded on every built-in wave", "[xmod][sync]") {
+    const int waves = static_cast<int>(m100::waves::builtInNames().size());
+    for (int w = 0; w < waves; ++w) {
+        INFO(w);
+        auto p = xmod(m100::XmodMode::Sync, 80, 7);
+        p.osc1.multisound = w;
+        p.osc2.multisound = (w + 5) % waves;
+        m100::Engine e;
+        e.prepare(kRate, 256);
+        e.setLibrary(m100::waves::builtIns());
+        e.setProgram(p);
+        e.pitchBend(-5.0);
+        int notes = 0;
+        for (int note : {24, 60, 108}) {
+            const int had = e.activeVoices();
+            e.noteOn(note, 127);
+            CHECK(e.activeVoices() - had <= 1);  // the kit has no sound on every key
+            notes += e.activeVoices() - had;
+        }
+        const auto x = render(e, 24000);
+        CHECK(finite(x));
+        CHECK(peak(x) < 4.0f);
+        if (notes > 0 && w < 16) CHECK(rms(x, 0) > 1e-3);
+    }
+}
+
+TEST_CASE("sync with a wave sequence on OSC 1", "[xmod][sync]") {
+    auto p = xmod(m100::XmodMode::Sync, 70);
+    p.seq.on = true;
+    p.seq.steps = 4;
+    for (int k = 0; k < 4; ++k) p.seq.step[static_cast<std::size_t>(k)] = {k * 3, 15, 60};
+    m100::Engine e;
+    e.prepare(kRate, 256);
+    e.setLibrary(m100::waves::builtIns());
+    e.setProgram(p);
+    for (int note : {36, 60, 96}) e.noteOn(note, 110);
+    CHECK(e.activeVoices() == 3);
+    const auto x = render(e, 48000);
+    CHECK(finite(x));
+    CHECK(peak(x) < 4.0f);
+    CHECK(rms(x, 4800) > 0.01);
+}
+
+TEST_CASE("destination X-Mod Depth: the mod wheel sweeps the sync", "[xmod][sync]") {
+    auto p = xmod(m100::XmodMode::Sync, 0);
+    p.modWheelPitch = 0;
+    p.mod.slot[0] = {m100::ModSource::ModWheel, m100::ModDest::XmodDepth, 60};
+    const auto partials = [&](double wheel) {
+        auto e = sines(p);
+        e.modWheel(wheel);
+        const auto x = body(e);
+        int n = 0;
+        for (int k = 1; k <= 40; ++k) n += db(toneLevel(x, k * hz(69), kRate)) > -50 ? 1 : 0;
+        return n;
+    };
+    CHECK(partials(0.0) == 1);
+    CHECK(partials(1.0) >= 8);
+}
