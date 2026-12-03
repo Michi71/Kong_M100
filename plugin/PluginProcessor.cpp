@@ -42,10 +42,22 @@ KongM100Processor::KongM100Processor()
         combiIndex_ = 0;
     }
     rebuildCombination();
-    startTimerHz(100);  // a learned controller reaches its parameter within 10 ms
+    // A learned controller reaches its parameter within 10 ms. The timer only
+    // runs while a controller is armed or assigned: an idle one would wake the
+    // host's event loop a hundred times a second for nothing, and on Linux
+    // hosts built with JUCE before 2026-09 (pluginval 1.0.4) a busy plugin
+    // event queue can crash the host when it unloads the plugin.
+    midiLearn_.onActive = [this] {
+        const juce::ScopedLock lock(learnTimerLock_);
+        startTimerHz(100);
+    };
 }
 
-void KongM100Processor::timerCallback() { midiLearn_.apply(); }
+void KongM100Processor::timerCallback() {
+    midiLearn_.apply();
+    const juce::ScopedLock lock(learnTimerLock_);
+    if (!midiLearn_.active()) stopTimer();
+}
 
 // ---- library
 
