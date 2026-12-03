@@ -90,12 +90,23 @@ public:
                     startOsc(t, p.osc1, os(12.0 * p.osc1.octave + tune, p.osc1.level, 0, false), n, velocity);
                     break;
                 case OscMode::Double: {
-                    startOsc(t, p.osc1, os(12.0 * p.osc1.octave + tune, p.osc1.level, 0, false), n, velocity);
+                    const OscStart o1 = os(12.0 * p.osc1.octave + tune, p.osc1.level, 0, false);
                     const int delay = static_cast<int>(curves::egSeconds(p.osc2Delay) * sampleRate_);
-                    startOsc(t, p.osc2,
-                             os(12.0 * p.osc2.octave + p.osc2Interval + p.osc2Detune / 100.0 + tune, p.osc2.level,
-                                delay, false),
-                             n, velocity);
+                    OscStart o2 = os(12.0 * p.osc2.octave + p.osc2Interval + p.osc2Detune / 100.0 + tune,
+                                     p.osc2.level, delay, false);
+                    o2.osc2 = true;
+                    if (p.xmodMode == XmodMode::Mix) {
+                        startOsc(t, p.osc1, o1, n, velocity);
+                        startOsc(t, p.osc2, o2, n, velocity);
+                    } else {
+                        // OSC 2 modulates inside the voices of OSC 1: its first
+                        // matching zone, at its own level (not the timbre's)
+                        XmodStart x = modulator(p.osc2, n, velocity);
+                        x.semitones = o2.semitones;
+                        x.gain = curves::ampGain(p.osc2.level);
+                        x.delaySamples = delay;
+                        startOsc(t, p.osc1, o1, n, velocity, &x);
+                    }
                     break;
                 }
                 case OscMode::Drum:
@@ -170,7 +181,22 @@ public:
     const Voice& voice(int i) const noexcept { return voices_[static_cast<std::size_t>(i)]; }
 
 private:
-    void startOsc(const Timbre& t, const Osc& o, const OscStart& os, int note, int velocity) noexcept {
+    XmodStart modulator(const Osc& o, int note, int velocity) const noexcept {
+        XmodStart x;
+        const Instrument* inst = multisound(o.multisound);
+        if (!inst) return x;
+        for (const Zone& z : inst->zones) {
+            if (!z.matches(note, velocity)) continue;
+            if (z.sample < 0 || z.sample >= static_cast<int>(inst->samples.size())) continue;
+            x.sample = &inst->samples[static_cast<std::size_t>(z.sample)];
+            x.zone = &z;
+            break;
+        }
+        return x;
+    }
+
+    void startOsc(const Timbre& t, const Osc& o, const OscStart& os, int note, int velocity,
+                  const XmodStart* x = nullptr) noexcept {
         const Instrument* inst = multisound(o.multisound);
         if (!inst) return;
         for (const Zone& z : inst->zones) {
@@ -178,7 +204,7 @@ private:
             if (z.sample < 0 || z.sample >= static_cast<int>(inst->samples.size())) continue;
             Voice& v = allocate();
             v.start(inst->samples[static_cast<std::size_t>(z.sample)], z, t.program, os, note, velocity, sampleRate_,
-                    ++order_);
+                    ++order_, x);
         }
     }
 

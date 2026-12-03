@@ -54,6 +54,8 @@ std::vector<ParamSpec> build() {
     v.push_back({"osc2_interval", "Interval", "OSC 2", -12, 12, d.osc2Interval, {}});
     v.push_back({"osc2_detune", "Detune", "OSC 2", -50, 50, d.osc2Detune, {}});
     v.push_back({"osc2_delay", "Delay", "OSC 2", 0, 99, d.osc2Delay, {}});
+    v.push_back({"osc_xmod", "X-Mod", "OSC 2", 0, 2, static_cast<int>(d.xmodMode), juce::StringArray{"Mix", "Ring", "PM"}});
+    v.push_back({"osc_xmod_depth", "X-Mod Depth", "OSC 2", 0, 99, d.xmodDepth, {}});
     v.push_back({"pitch_eg_int", "EG Intensity", "Pitch EG", -99, 99, d.pitchEgIntensity, {}});
     addEg(v, "pitch_eg", "Pitch EG", true, d.pitchEg);
     v.push_back({"vdf_mode", "Mode", "VDF", 0, 4, static_cast<int>(d.filterMode), kModes});
@@ -75,7 +77,8 @@ std::vector<ParamSpec> build() {
     v.push_back({"mg_wheel", "Wheel > Pitch", "MG", 0, 99, d.modWheelPitch, {}});
     const juce::StringArray sources{"-", "Pitch EG", "VDF EG", "VDA EG", "MG", "Velocity", "Key",
                                     "Mod Wheel", "Aftertouch", "Pressure", "Slide", "Random"};
-    const juce::StringArray dests{"-", "Pitch", "Cutoff", "Resonance", "Level", "Pan", "MG Rate"};
+    const juce::StringArray dests{"-", "Pitch", "Cutoff", "Resonance", "Level", "Pan", "MG Rate",
+                                  "X-Mod Depth", "OSC 2 Level"};
     for (int k = 1; k <= m100::ModMatrix::kSlots; ++k) {
         const juce::String pre = "mod" + juce::String(k) + "_";
         const int first = (k - 1) / 2 * 2 + 1;  // two slots per row
@@ -190,6 +193,8 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
     p.osc2Interval = next();
     p.osc2Detune = next();
     p.osc2Delay = next();
+    p.xmodMode = static_cast<m100::XmodMode>(next());
+    p.xmodDepth = next();
     p.pitchEgIntensity = next();
     eg(p.pitchEg, true);
     p.filterMode = static_cast<m100::FilterMode>(next());

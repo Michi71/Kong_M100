@@ -23,6 +23,11 @@ namespace m100 {
 
 enum class OscMode : std::uint8_t { Single, Double, Drum };
 
+// How the two oscillators of a Double program meet. Mix: side by side, each
+// with its own filter and amplifier. Ring and PM: OSC 2 modulates OSC 1
+// inside one voice (amplitude or read phase) and is not heard itself.
+enum class XmodMode : std::uint8_t { Mix, Ring, PM };
+
 struct Osc {
     int multisound = 0;  // index into the engine's library
     int octave = 0;      // -1 (16'), 0 (8'), +1 (4')
@@ -37,6 +42,8 @@ struct Program {
     int osc2Interval = 0;     // -12..12 semitones
     int osc2Detune = 0;       // -50..50 cents
     int osc2Delay = 0;        // 0..99 (EG time curve): OSC 2 starts later
+    XmodMode xmodMode = XmodMode::Mix;
+    int xmodDepth = 0;        // 0..99: ring dry..product, PM phase swing
 
     // Pitch EG: intensity -99..99 (99 = one octave at a full EG level)
     EgParams pitchEg{0, 0, 0, 0, 0, 0, 0, 0, 0};
