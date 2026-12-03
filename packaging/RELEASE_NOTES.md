@@ -1,34 +1,24 @@
-# Kong M100 1.1.0
+# Kong M100 1.2.0
 
 A ROM-free sample-and-synthesis workstation synthesizer in the spirit of the
 late-80s classics, as VST3, AU (macOS), CLAP and a standalone app (macOS,
 Linux; Windows standalone opt-in).
 
-## New in 1.1.0
-- The panel is resizable: drag the corner, from 800 to 2120 px wide; the size
-  is kept with the session.
-- The Program page is split into three sections (Osc, Filter, Amp), each with
-  larger, labelled graphs. The window is a good deal lower than before.
-- MIDI learn: right click a knob or a choice box, choose "MIDI learn" and move
-  a controller. The assignments are kept with the session. (Bank select, the
-  sustain pedal and the channel mode messages cannot be assigned.)
-- An about box: click the wordmark for version, licence, credits and links.
-- Tooltips, and the same fonts as Donald D500 (Roboto Condensed, Roboto Mono).
+## New in 1.2.0
+- X-Mod: in a Double program OSC 2 can modulate OSC 1 instead of sounding
+  itself, as ring or phase modulation (two knobs in the OSC 2 group). Such a
+  note takes one voice instead of two. PM gets gentler toward the top of the
+  keyboard so it does not alias.
+- Wave sequence: OSC 1 steps through up to eight multisounds with
+  crossfades, forward, ping-pong or once, in free time or in sixteenth notes
+  of the host tempo. It has its own section "Seq" on the Program page. A
+  tempo-synced sequence starts with the note; it does not lock to the bar.
+- Three modulation destinations: X-Mod Depth, OSC 2 Level and Seq Rate.
+- 21 factory programs that use both (P101 to P121, filed under their
+  categories).
 
-## Fixed in 1.1.0
-- An extreme tuning could stall the audio thread.
-- SFZ: numbers that are not finite are ignored with a warning, extreme ones
-  limited; regions with `loop_mode=one_shot` / `no_loop` play the whole file
-  instead of stopping at the loop end.
-- Sustain pedal with MPE: the same key on two channels no longer leaves a note
-  hanging.
-- A session whose SFZ file is missing keeps the path instead of dropping it on
-  the next save; the panel shows "User SFZ: missing".
-- Saving a user preset no longer overwrites the file of another preset whose
-  name maps to the same file name.
-- Closing the editor while the Save dialog is open is safe.
-
-Sessions and presets of 1.0.x load unchanged.
+Sessions and presets of 1.0.x and 1.1.0 load unchanged, with X-Mod and the
+sequence off.
 
 ## Sound
 - 64 voices; Single, Double and Drum programs; combinations of up to eight
@@ -36,6 +26,8 @@ Sessions and presets of 1.0.x load unchanged.
 - Sources: 16 additive waves, a synthesized drum kit, 20 sampled
   multisounds (piano, choir, basses, acoustic kit, strings, brass, winds,
   mallets, guitars) and your own SFZ (WAV / AIFF / FLAC).
+- X-Mod (ring, phase modulation) between the two oscillators; wave
+  sequences of up to eight steps on OSC 1.
 - Band-limited playback (32-tap sinc, octave mip levels), pitch EG, VDF
   (Classic 24 dB or LP24 / LP12 / band / high-pass with resonance), VDA,
   MG, velocity and keyboard tracking.
@@ -43,7 +35,7 @@ Sessions and presets of 1.0.x load unchanged.
 - Two effect processors with 33 types each (reverbs, early reflections,
   delays, chorus, flanger, phaser, rotary, tremolo, drive, EQ, combinations),
   serial or parallel, plus a master EQ.
-- 100 factory programs, 50 combinations; save your own (JSON in
+- 121 factory programs, 50 combinations; save your own (JSON in
   ~/Music/Kong M100/Presets), usable in combinations.
 
 ## Provenance

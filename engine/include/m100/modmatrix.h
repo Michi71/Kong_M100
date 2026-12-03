@@ -7,7 +7,9 @@
 // MPE pressure and slide, a random value fixed at note-on) or shared (mod
 // wheel, aftertouch). Full scale at amount 99:
 //   Pitch +-12 semitones, Cutoff +-4 octaves, Resonance +-99 (panel units),
-//   Level +-24 dB, Pan full left/right, MG Rate x/÷ 8.
+//   Level +-24 dB, Pan full left/right, MG Rate x/÷ 8, X-Mod Depth the
+//   whole range, OSC 2 Level +-24 dB (the modulator's level with X-Mod),
+//   Seq Rate x/÷ 8.
 #pragma once
 
 #include <array>
@@ -18,10 +20,11 @@ namespace m100 {
 enum class ModSource : std::uint8_t {
     None, PitchEg, FilterEg, AmpEg, Mg, Velocity, Key, ModWheel, Aftertouch, Pressure, Slide, Random
 };
-enum class ModDest : std::uint8_t { None, Pitch, Cutoff, Resonance, Level, Pan, MgRate };
+// new destinations go at the end: presets store the index
+enum class ModDest : std::uint8_t { None, Pitch, Cutoff, Resonance, Level, Pan, MgRate, XmodDepth, Osc2Level, SeqRate };
 
 inline constexpr int kModSources = 12;
-inline constexpr int kModDests = 7;
+inline constexpr int kModDests = 10;
 
 struct ModSlot {
     ModSource source = ModSource::None;

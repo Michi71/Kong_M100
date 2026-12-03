@@ -1,0 +1,31 @@
+{
+ "category": "Choir",
+ "format": 1,
+ "name": "Tempo Voices",
+ "params": {
+  "fx1_a": 75,
+  "fx1_b": 20,
+  "fx1_bal": 35,
+  "fx1_c": 40,
+  "fx1_type": "Ensemble Hall",
+  "fx2_type": "Off",
+  "seq1_dur": 4,
+  "seq1_ms": "Choir Aah",
+  "seq1_xf": 50,
+  "seq2_dur": 4,
+  "seq2_ms": "Voice Ooh",
+  "seq2_xf": 50,
+  "seq_mode": "Forward",
+  "seq_on": "On",
+  "seq_steps": 2,
+  "seq_sync": "Tempo 1/16",
+  "vda_eg_al": 99,
+  "vda_eg_at": 30,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 55,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99
+ },
+ "type": "program"
+}

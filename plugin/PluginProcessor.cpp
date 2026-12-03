@@ -292,6 +292,10 @@ void KongM100Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
     } else {
         engine_.setProgram(edit);
     }
+    // host tempo for tempo-synced wave sequences (120 without a host)
+    if (auto* head = getPlayHead())
+        if (const auto pos = head->getPosition())
+            if (const auto bpm = pos->getBpm()) engine_.tempo(*bpm);
     const int n = buffer.getNumSamples();
     if (const juce::SpinLock::ScopedTryLockType lock(uiLock_); lock.isLocked() && !uiMidi_.isEmpty()) {
         midi.addEvents(uiMidi_, 0, -1, 0);  // at the block start

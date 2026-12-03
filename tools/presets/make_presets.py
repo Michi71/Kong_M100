@@ -317,6 +317,98 @@ PROGRAMS += [
 ]
 
 
+def seq(steps, mode="Forward", sync="Free"):
+    """A wave sequence for OSC 1: steps are (wave, time, crossfade)."""
+    d = {"seq_on": "On", "seq_steps": len(steps), "seq_mode": mode, "seq_sync": sync}
+    for k, (wave, dur, xf) in enumerate(steps, 1):
+        d.update({f"seq{k}_ms": wave, f"seq{k}_dur": dur, f"seq{k}_xf": xf})
+    return d
+
+
+# 1.2: wave sequences (OSC 1 steps through waves) and X-Mod (OSC 2 as ring
+# or phase modulator of OSC 1).
+PROGRAMS += [
+    # slow sequences: pads that change colour
+    prog("Wave Drift", "Pad", s=seq([("Soft Saw", 70, 99), ("Vox Ah", 70, 99), ("Hollow", 70, 99), ("Vox Oo", 70, 99)]),
+         vdf_cutoff=68, a=eg("vda_eg", at=60, rt=70),
+         f=fx(1, "Ensemble", 25, 45, 40, 35), g=fx(2, "Concert Hall", 75, 15, 40, 35)),
+    prog("Glass Cycle", "Pad", osc_mode="Double", osc2_ms="Soft Saw", osc2_level=45, osc2_detune=7,
+         s=seq([("Bell Harm", 62, 90), ("Digital", 62, 90), ("Sine", 62, 90), ("Hollow", 62, 90)], mode="Ping-Pong"),
+         vdf_cutoff=75, a=eg("vda_eg", at=50, rt=70), f=fx(1, "Stereo Chorus", 20, 40, 40, 30),
+         g=fx(2, "Hall", 70, 12, 40, 35)),
+    prog("Slow Tide", "Pad", s=seq([("Strings", 80, 99), ("Choir Aah", 80, 99), ("Voice Ooh", 80, 99)]),
+         vdf_cutoff=70, a=eg("vda_eg", at=62, rt=72), f=fx(1, "Concert Hall", 80, 15, 40, 40), g=NO_FX2),
+    prog("Vowel Loop", "Choir", s=seq([("Vox Ah", 55, 80), ("Vox Oo", 55, 80), ("Choir Aah", 55, 80),
+                                       ("Voice Ooh", 55, 80)], mode="Ping-Pong"),
+         a=eg("vda_eg", at=40, rt=60), mg_freq=45, mg_pitch=6, mg_delay=50,
+         f=fx(1, "Ensemble", 20, 40, 40, 30), g=fx(2, "Hall", 65, 10, 40, 30)),
+    prog("Organ Morph", "Organ", s=seq([("Organ Full", 65, 99), ("Organ Jazz", 65, 99), ("Organ Perc", 65, 99)],
+                                       mode="Ping-Pong"),
+         vdf_cutoff=85, a=eg("vda_eg", rt=12), f=fx(1, "Rotary Speaker", 0, 40, 50, 70), g=fx(2, "Room", 25, 5, 50, 15)),
+    prog("Pressure Sweep", "Pad", s=seq([("Soft Saw", 60, 99), ("Brassy", 60, 99), ("Saw", 60, 99)], mode="Ping-Pong"),
+         vdf_mode="LP 24", vdf_cutoff=55, vdf_res=25, a=eg("vda_eg", at=45, rt=60),
+         m1=mod(1, "Aftertouch", "Seq Rate", 70), m2=mod(2, "Aftertouch", "Cutoff", 40),
+         f=fx(1, "Ensemble Hall", 70, 20, 40, 35), g=NO_FX2),
+    # once: an attack wave that gives way to a sustain wave
+    prog("Strike & Bow", "Keys", s=seq([("Kalimba", 22, 70), ("Strings", 50, 0)], mode="Once"),
+         vdf_cutoff=80, vda_vel=75, a=eg("vda_eg", rt=50), f=fx(1, "Hall", 60, 10, 40, 28), g=NO_FX2),
+    prog("Bell to Choir", "Keys", s=seq([("Tubular Bell", 30, 80), ("Choir Aah", 50, 0)], mode="Once"),
+         vda_vel=70, a=eg("vda_eg", rt=60), f=fx(1, "Concert Hall", 75, 15, 40, 35), g=NO_FX2),
+    # in tempo: rhythmic sequences (times in sixteenth notes)
+    prog("Step Pulse", "Lead", s=seq([("Saw", 1, 10), ("Square", 1, 10), ("Pulse 25%", 1, 10), ("Pulse 10%", 1, 10)],
+                                     sync="Tempo 1/16"),
+         vdf_mode="LP 24", vdf_cutoff=62, vdf_res=45, vdf_vel=30, a=eg("vda_eg", rt=18),
+         f=fx(1, "Ping-Pong Delay", 50, 45, 60, 25), g=NO_FX2),
+    prog("Sixteenth Run", "Bass", osc1_octave="16'",
+         s=seq([("Saw", 2, 8), ("Digital", 1, 8), ("Square", 1, 8)], sync="Tempo 1/16"),
+         vdf_mode="LP 24", vdf_cutoff=50, vdf_res=40, vdf_eg_int=35,
+         e=eg("vdf_eg", at=0, al=99, dt=35, bl=0, st=0, sus=0, rt=20), a=eg("vda_eg", rt=14), g=NO_FX2,
+         f=fx(1, "Off")),
+    prog("Arp Glass", "Mallet", s=seq([("Vibraphone", 2, 5), ("Kalimba", 2, 5), ("Marimba", 2, 5), ("Tubular Bell", 2, 5)],
+                                      sync="Tempo 1/16"),
+         a=eg("vda_eg", rt=45), f=fx(1, "Stereo Delay", 40, 35, 40, 22), g=fx(2, "Hall", 60, 10, 40, 25)),
+    prog("Tempo Voices", "Choir", s=seq([("Choir Aah", 4, 50), ("Voice Ooh", 4, 50)], sync="Tempo 1/16"),
+         a=eg("vda_eg", at=30, rt=55), f=fx(1, "Ensemble Hall", 75, 20, 40, 35), g=NO_FX2),
+    prog("Digital Rain", "FX", osc1_octave="4'",
+         s=seq([("Digital", 20, 40), ("Bell Harm", 20, 40), ("Sine", 20, 40), ("Brassy", 20, 40), ("Hollow", 20, 40),
+                ("Pulse 10%", 20, 40), ("Triangle", 20, 40), ("Organ Perc", 20, 40)]),
+         m1=mod(1, "Mod Wheel", "Seq Rate", 80), m2=mod(2, "Random", "Pan", 70), a=eg("vda_eg", rt=55),
+         f=fx(1, "Ping-Pong Delay", 55, 60, 60, 35), g=fx(2, "Hall", 70, 12, 40, 30)),
+    # ring modulation
+    prog("Ring Bell", "Mallet", osc_mode="Double", osc1_ms="Sine", osc2_ms="Sine", osc2_octave="4'", osc2_interval=7,
+         osc_xmod="Ring", osc_xmod_depth=99, vda_vel=80,
+         a=eg("vda_eg", at=0, al=99, dt=58, bl=55, st=72, sus=0, rt=55), f=fx(1, "Hall", 65, 10, 40, 30), g=NO_FX2),
+    prog("Clang Tone", "FX", osc_mode="Double", osc1_ms="Bell Harm", osc2_ms="Triangle", osc2_interval=5,
+         osc2_detune=20, osc_xmod="Ring", osc_xmod_depth=85,
+         a=eg("vda_eg", at=0, al=99, dt=62, bl=60, st=75, sus=0, rt=60),
+         f=fx(1, "Stereo Delay", 45, 40, 40, 25), g=fx(2, "Concert Hall", 75, 15, 40, 30)),
+    prog("Robot Choir", "FX", osc_mode="Double", osc1_ms="Choir Aah", osc2_ms="Sine", osc2_octave="16'",
+         osc2_interval=7, osc_xmod="Ring", osc_xmod_depth=70, m1=mod(1, "Mod Wheel", "X-Mod Depth", -80),
+         a=eg("vda_eg", at=25, rt=50), f=fx(1, "Hall", 60, 10, 40, 28), g=NO_FX2),
+    prog("Metal Sequence", "FX", osc_mode="Double", osc2_ms="Sine", osc2_interval=7, osc_xmod="Ring",
+         osc_xmod_depth=75,
+         s=seq([("Bell Harm", 2, 20), ("Digital", 2, 20), ("Hollow", 2, 20)], sync="Tempo 1/16"),
+         a=eg("vda_eg", rt=45), f=fx(1, "Ping-Pong Delay", 50, 50, 60, 30), g=fx(2, "Hall", 65, 10, 40, 25)),
+    # phase modulation
+    prog("PM Bass", "Bass", osc_mode="Double", osc1_ms="Sine", osc2_ms="Sine", osc1_octave="16'", osc2_octave="16'",
+         osc_xmod="PM", osc_xmod_depth=55, m1=mod(1, "Velocity", "X-Mod Depth", 50),
+         m2=mod(2, "VDF EG", "X-Mod Depth", 40), e=eg("vdf_eg", at=0, al=99, dt=40, bl=0, st=0, sus=0, rt=20),
+         vda_vel=75, a=eg("vda_eg", at=0, al=99, dt=50, bl=70, st=0, sus=70, rt=14), f=fx(1, "Off"), g=NO_FX2),
+    prog("Tine PM", "Keys", osc_mode="Double", osc1_ms="Sine", osc2_ms="Sine", osc2_octave="4'",
+         osc_xmod="PM", osc_xmod_depth=30, m1=mod(1, "Velocity", "X-Mod Depth", 45),
+         m2=mod(2, "VDF EG", "X-Mod Depth", 35), e=eg("vdf_eg", at=0, al=99, dt=45, bl=0, st=0, sus=0, rt=30),
+         vda_vel=85, a=eg("vda_eg", at=0, al=99, dt=60, bl=45, st=75, sus=0, rt=35),
+         f=fx(1, "Stereo Chorus", 20, 30, 40, 22), g=fx(2, "Hall", 50, 8, 40, 20)),
+    prog("Growl Lead", "Lead", osc_mode="Double", osc1_ms="Saw", osc2_ms="Sine", osc_xmod="PM", osc_xmod_depth=25,
+         m1=mod(1, "Mod Wheel", "X-Mod Depth", 70), m2=mod(2, "Aftertouch", "X-Mod Depth", 50), mg_wheel=0,
+         vdf_mode="LP 24", vdf_cutoff=70, vdf_res=20, a=eg("vda_eg", rt=18),
+         f=fx(1, "Stereo Delay", 40, 35, 40, 20), g=NO_FX2),
+    prog("PM Brass", "Brass", osc_mode="Double", osc1_ms="Soft Saw", osc2_ms="Sine", osc_xmod="PM", osc_xmod_depth=20,
+         m1=mod(1, "VDF EG", "X-Mod Depth", 45), e=eg("vdf_eg", at=28, al=99, dt=45, bl=50, st=0, sus=50, rt=25),
+         vdf_cutoff=75, vda_vel=70, a=eg("vda_eg", at=18, rt=22), f=fx(1, "Hall", 50, 8, 40, 22), g=NO_FX2),
+]
+
+
 def combi(name, category, timbres, **fxparams):
     merged = {}
     for v in fxparams.values():

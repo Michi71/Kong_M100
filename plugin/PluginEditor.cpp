@@ -8,7 +8,7 @@
 
 namespace {
 const char* kPageNames[4] = {"Program", "Effects", "Combi", "Mod"};
-const char* kSectionNames[3] = {"Osc", "Filter", "Amp"};
+const char* kSectionNames[4] = {"Osc", "Filter", "Amp", "Seq"};
 const char* kTimbreCols[7] = {"Lo Key", "Hi Key", "Lo Vel", "Hi Vel", "Transp", "Level", "Pan"};
 
 // Where "M100" starts after "KONG" in the wordmark (30 px bold).
@@ -204,8 +204,9 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         b.onClick = [this, i] { showPage(static_cast<Page>(i)); };
         plate_.addAndMakeVisible(b);
     }
-    const char* sectionTips[3] = {"Oscillators and pitch EG", "VDF and its EG", "VDA, its EG and the MG"};
-    for (int i = 0; i < 3; ++i) {
+    const char* sectionTips[4] = {"Oscillators and pitch EG", "VDF and its EG", "VDA, its EG and the MG",
+                                  "Wave sequence: OSC 1 steps through up to eight waves"};
+    for (int i = 0; i < 4; ++i) {
         auto& b = sectionButtons_[static_cast<std::size_t>(i)];
         b.setButtonText(kSectionNames[i]);
         b.setRadioGroupId(43);
@@ -461,6 +462,7 @@ bool KongM100Editor::isGroupOnPage(const juce::String& group, Page p) const {
 KongM100Editor::Section KongM100Editor::sectionOf(const juce::String& group) {
     if (group.startsWith("VDF")) return Section::Filter;
     if (group.startsWith("VDA") || group == "MG") return Section::Amp;
+    if (group == "Wave Seq" || group.startsWith("Seq ")) return Section::Seq;
     return Section::Osc;
 }
 
@@ -641,7 +643,7 @@ void KongM100Editor::layout() {
     keyboard_.setBounds(8 + kWheels, kDesignHeight - kKeys - 8, kDesignWidth - 16 - kWheels, kKeys);
     keyboard_.setKeyWidth(static_cast<float>(keyboard_.getWidth()) / 50.0f);  // C1..C8: 50 white keys
 
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < 4; ++i)
         sectionButtons_[static_cast<std::size_t>(i)].setBounds(8 + i * 96, kHeader + 2, 92, 24);
 
     // the graphs of the section fill the room under its rows

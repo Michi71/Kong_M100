@@ -117,6 +117,10 @@ Modus „Vintage“ mit 16-Bit-Delay-RAM und Rate-Reduktion.
 5. User-Samples: eigene WAV- oder SFZ-Dateien als Multisound
 6. MPE und Microtuning (Scala)
 7. Drum-Kits mit eigenem Pan, Filter und Send pro Instrument
+8. X-Mod: OSC 2 moduliert OSC 1 in einer Stimme (Ring, Phasenmodulation)
+   statt selbst zu klingen
+9. Wave Sequencing: OSC 1 läuft mit Überblendungen durch bis zu acht
+   Multisounds (vorwärts, hin und her, einmal; frei oder im Host-Tempo)
 
 ## 7. Sample-Kanon (der eigentliche Engpass)
 

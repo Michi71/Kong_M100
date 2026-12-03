@@ -1,0 +1,29 @@
+{
+ "category": "Mallet",
+ "format": 1,
+ "name": "Ring Bell",
+ "params": {
+  "fx1_a": 65,
+  "fx1_b": 10,
+  "fx1_bal": 30,
+  "fx1_c": 40,
+  "fx1_type": "Hall",
+  "fx2_type": "Off",
+  "osc1_ms": "Sine",
+  "osc2_interval": 7,
+  "osc2_ms": "Sine",
+  "osc2_octave": "4'",
+  "osc_mode": "Double",
+  "osc_xmod": "Ring",
+  "osc_xmod_depth": 99,
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 55,
+  "vda_eg_dt": 58,
+  "vda_eg_rt": 55,
+  "vda_eg_st": 72,
+  "vda_eg_sus": 0,
+  "vda_vel": 80
+ },
+ "type": "program"
+}

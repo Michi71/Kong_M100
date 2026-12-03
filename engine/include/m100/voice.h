@@ -32,11 +32,119 @@ struct OscStart {
     int key = -1;            // the key that started it (before transpose), for key-off
     int channel = 0;         // 0..15: the MPE channel whose expression it follows
     float pan = 0.0f;        // -1..1, added to the zone's pan
+    bool osc2 = false;       // the voice of OSC 2 (destination OSC 2 Level)
+};
+
+// OSC 2 as the modulator inside the voice of OSC 1 (X-Mod Ring and PM).
+struct XmodStart {
+    const PreparedSample* sample = nullptr;
+    const Zone* zone = nullptr;
+    double semitones = 0.0;  // octave, interval, detune and tune of OSC 2
+    double gain = 1.0;       // OSC 2 level
+    int delaySamples = 0;    // the modulation sets in later
+};
+
+// The steps of a wave sequence, resolved for one note: the engine looks up
+// each step's sample and zone, steps without one are left out.
+struct SeqStart {
+    struct Step {
+        const PreparedSample* sample = nullptr;
+        const Zone* zone = nullptr;
+        int index = 0;  // the step in Program::seq
+    };
+    std::array<Step, WaveSeq::kSteps> step{};
+    int count = 0;
+};
+
+// One read head on a prepared sample: mip level, position and step.
+struct Reader {
+    const PreparedSample* sample = nullptr;
+    const MipLevel* lv = nullptr;
+    bool loop = false;
+    int level = 0;
+    int cutoffIndex = 0;
+    double baseStep = 1.0;  // level-0 frames per output sample at the note's pitch
+    double step = 1.0;      // frames of the current level per output sample
+    double pos = 0.0;
+    float gain = 1.0f;      // wave sequence: the step's zone gain against the first step's
+    double period0 = 0.0;   // level-0 frames in one period of the played note
+    double pmFrames = 0.0;  // PM: frames of the current level at full phase swing
+
+    void start(const PreparedSample& s, bool looped, double base) noexcept {
+        sample = &s;
+        loop = looped;
+        baseStep = base;
+        level = levelFor(base);
+        lv = &s.level(level);
+        pos = 0.0;
+    }
+
+    // A position past the loop end, folded back into the loop. One fmod, not
+    // a subtraction per loop pass: a large step must not stall the audio thread.
+    static double wrapped(double pos, const MipLevel& lv) noexcept {
+        if (pos < lv.frames) return pos;
+        return lv.loopStart + std::fmod(pos - lv.loopStart, static_cast<double>(lv.loopLength));
+    }
+
+    // The mip level at which a step lands in [1, 2) (or as close as there is).
+    int levelFor(double absoluteStep) const noexcept {
+        int l = 0;
+        while (l + 1 < sample->levels() && absoluteStep / std::ldexp(1.0, l) >= 2.0) ++l;
+        return l;
+    }
+
+    // Moves to another mip level, keeping the position in the sound.
+    void switchLevel(int l) noexcept {
+        if (l == level) return;
+        pos = std::ldexp(pos, level - l);
+        level = l;
+        lv = &sample->level(level);
+        if (loop) pos = wrapped(pos, *lv);
+    }
+
+    // absolute: level-0 frames per output sample. spread > 1 band-limits as
+    // if the step were that much larger (for the side bands of X-Mod).
+    void setStep(double absolute, double spread = 1.0) noexcept {
+        switchLevel(levelFor(absolute * spread));
+        step = absolute / std::ldexp(1.0, level);
+        cutoffIndex = Sinc::indexFor(Sinc::cutoffForStep(step * spread));
+    }
+
+    bool ended() const noexcept { return !loop && pos >= lv->frames; }
+
+    float read(const Sinc& sinc) const noexcept {
+        const int ip = static_cast<int>(pos);
+        return sinc.interpolate(lv->at(ip), pos - ip, cutoffIndex);
+    }
+
+    // Reads `offset` frames away from the position (phase modulation): inside
+    // the loop it stays in the loop, elsewhere inside the sample.
+    float readAt(const Sinc& sinc, double offset) const noexcept {
+        if (!(std::fabs(offset) < 1e9)) offset = 0.0;
+        double p = pos + offset;
+        if (loop && pos >= lv->loopStart) {
+            double r = std::fmod(p - lv->loopStart, static_cast<double>(lv->loopLength));
+            if (r < 0.0) r += lv->loopLength;
+            p = lv->loopStart + r;
+        } else if (loop) {
+            p = p < 0.0 ? 0.0 : wrapped(p, *lv);
+        } else {
+            p = std::clamp(p, 0.0, static_cast<double>(std::max(0, lv->frames - 1)));
+        }
+        const int ip = static_cast<int>(p);
+        return sinc.interpolate(lv->at(ip), p - ip, cutoffIndex);
+    }
+
+    void advance() noexcept {
+        pos += step;
+        if (loop) pos = wrapped(pos, *lv);
+    }
 };
 
 // Performance controls shared by all voices.
 struct Controls {
     double bend = 1.0;        // pitch factor, all notes
+    double bpm = 120.0;       // host tempo, for tempo-synced wave sequences
     double modWheel = 0.0;    // 0..1
     double aftertouch = 0.0;  // 0..1, channel pressure without MPE
 
@@ -56,10 +164,13 @@ public:
     static constexpr double kStealFadeSeconds = 0.005;
     static constexpr double kMaxSemitones = 192.0;  // transposition of a zone, 16 octaves
     static constexpr double kMaxStep = 65536.0;     // source frames per output sample
+    static constexpr double kPmPeriods = 2.0;       // PM at depth 99: a full-scale modulator moves the phase this far
+    static constexpr float kRingGain = 3.0f;        // makes up for the level a product loses
+    static constexpr double kMinSeqFade = 0.003;    // seconds: a step change never clicks
 
     void start(const PreparedSample& s, const Zone& z, const Program& prog, const OscStart& osc, int note,
-               int velocity, double outRate, std::uint64_t order) noexcept {
-        sample_ = &s;
+               int velocity, double outRate, std::uint64_t order, const XmodStart* x = nullptr,
+               const SeqStart* q = nullptr) noexcept {
         prog_ = &prog;
         note_ = note;
         key_ = osc.key >= 0 ? osc.key : note;
@@ -69,15 +180,54 @@ public:
         order_ = order;
         rate_ = outRate;
         drum_ = osc.drum;
-        loop_ = z.loop && s.looped() && !drum_;
+        osc2_ = osc.osc2;
         double semis = static_cast<double>(note) - static_cast<double>(z.rootKey) + z.tuneCents / 100.0 +
                        osc.semitones;
         // a zone from a broken file must not make the read position run away
         semis = std::isfinite(semis) ? std::clamp(semis, -kMaxSemitones, kMaxSemitones) : 0.0;
         sustained_ = false;
-        baseStep_ = s.rate() / outRate * std::pow(2.0, semis / 12.0);
-        level_ = levelFor(baseStep_);
-        pos_ = 0.0;
+        a_.start(s, z.loop && s.looped() && !drum_, s.rate() / outRate * std::pow(2.0, semis / 12.0));
+        hz_ = std::max(1.0, 440.0 * std::pow(2.0, (note - 69 + osc.semitones) / 12.0));
+        a_.period0 = a_.baseStep * outRate / hz_;
+        a_.gain = 1.0f;
+
+        seqCount_ = 0;
+        if (q && q->count > 0 && !drum_) {
+            seqCount_ = std::min(q->count, WaveSeq::kSteps);
+            const double first = std::pow(10.0, z.gainDb / 20.0);
+            for (int k = 0; k < seqCount_; ++k) {
+                const SeqStart::Step& st = q->step[static_cast<std::size_t>(k)];
+                double ss = static_cast<double>(note) - static_cast<double>(st.zone->rootKey) +
+                            st.zone->tuneCents / 100.0 + osc.semitones;
+                ss = std::isfinite(ss) ? std::clamp(ss, -kMaxSemitones, kMaxSemitones) : 0.0;
+                slot_[static_cast<std::size_t>(k)] = {st.sample, st.zone->loop && st.sample->looped(),
+                                                      st.sample->rate() / outRate * std::pow(2.0, ss / 12.0),
+                                                      static_cast<float>(std::pow(10.0, st.zone->gainDb / 20.0) / first),
+                                                      st.index};
+            }
+            seqIndex_ = 0;
+            seqDir_ = 1;
+            seqT_ = 0.0;
+            xf_ = xfDone_ = false;
+            gA_ = 1.0f;
+            gB_ = gAInc_ = gBInc_ = 0.0f;
+        }
+
+        xmod_ = XmodMode::Mix;
+        if (x && x->sample && x->zone && prog.xmodMode != XmodMode::Mix) {
+            const Zone& mz = *x->zone;
+            double ms = static_cast<double>(note) - static_cast<double>(mz.rootKey) + mz.tuneCents / 100.0 +
+                        x->semitones;
+            ms = std::isfinite(ms) ? std::clamp(ms, -kMaxSemitones, kMaxSemitones) : 0.0;
+            xmod_ = prog.xmodMode;
+            m_.start(*x->sample, mz.loop && x->sample->looped(), x->sample->rate() / outRate * std::pow(2.0, ms / 12.0));
+            mDelay_ = std::max(0, x->delaySamples);
+            mBaseGain_ = std::pow(10.0, mz.gainDb / 20.0) * x->gain;
+            mGain_ = static_cast<float>(mBaseGain_);
+            depth_ = static_cast<float>(std::clamp(curves::depth(prog.xmodDepth), 0.0, 1.0));
+            mGainInc_ = depthInc_ = 0.0f;
+            ratio_ = std::pow(2.0, std::clamp(x->semitones - osc.semitones, -48.0, 48.0) / 12.0);
+        }
         delay_ = std::max(0, osc.delaySamples);
         fading_ = false;
         fadeGain_ = 1.0f;
@@ -136,8 +286,9 @@ public:
     int key() const noexcept { return key_; }
     int channel() const noexcept { return channel_; }
     std::uint64_t order() const noexcept { return order_; }
-    int mipLevel() const noexcept { return level_; }
-    double step() const noexcept { return step_; }
+    int mipLevel() const noexcept { return a_.level; }
+    double step() const noexcept { return a_.step; }
+    XmodMode xmod() const noexcept { return xmod_; }
     double cutoffHz() const noexcept { return cutoffHz_; }
 
     // Adds n frames to left/right.
@@ -150,18 +301,28 @@ public:
             i = wait;
         }
         const Sinc& sinc = Sinc::table();
-        const MipLevel* lv = &sample_->level(level_);
         for (; i < n; ++i) {
             if (counter_ == 0) {
                 if (!control(c)) { active_ = false; return; }
-                lv = &sample_->level(level_);  // control() may change the level
                 counter_ = kControlBlock;
             }
             --counter_;
-            if (!loop_ && pos_ >= lv->frames) { active_ = false; return; }
-
-            const int ip = static_cast<int>(pos_);
-            float x = sinc.interpolate(lv->at(ip), pos_ - ip, cutoffIndex_);
+            float x;
+            if (seqCount_ == 0) {
+                if (a_.ended()) { active_ = false; return; }
+                x = xmod_ == XmodMode::Mix ? a_.read(sinc) : carrier(a_, sinc, modulator(sinc));
+            } else {
+                // wave sequence: the step sounding and, in a fade, the next one
+                const bool mix = xmod_ == XmodMode::Mix;
+                const float m = mix ? 0.0f : modulator(sinc);
+                x = a_.ended() ? 0.0f : (mix ? a_.read(sinc) : carrier(a_, sinc, m)) * a_.gain * gA_;
+                if (xf_) {
+                    if (!b_.ended()) x += (mix ? b_.read(sinc) : carrier(b_, sinc, m)) * b_.gain * gB_;
+                    b_.advance();
+                }
+                gA_ += gAInc_;
+                gB_ += gBInc_;
+            }
             x = vdf_.process(x) * gain_;
             gain_ += gainInc_;
             if (fading_) {
@@ -172,33 +333,85 @@ public:
             left[i] += x * panL_;
             right[i] += x * panR_;
 
-            pos_ += step_;
-            if (loop_) pos_ = wrapped(pos_, *lv);
+            a_.advance();
         }
     }
 
 private:
-    // A position past the loop end, folded back into the loop. One fmod, not
-    // a subtraction per loop pass: a large step must not stall the audio thread.
-    static double wrapped(double pos, const MipLevel& lv) noexcept {
-        if (pos < lv.frames) return pos;
-        return lv.loopStart + std::fmod(pos - lv.loopStart, static_cast<double>(lv.loopLength));
+    // The next sample of OSC 2 as modulator (X-Mod).
+    float modulator(const Sinc& sinc) noexcept {
+        float m = 0.0f;
+        if (mDelay_ > 0) --mDelay_;
+        else if (!m_.ended()) {
+            m = m_.read(sinc) * mGain_;
+            m_.advance();
+        }
+        mGain_ += mGainInc_;
+        depth_ += depthInc_;
+        return m;
     }
 
-    // The mip level at which a step lands in [1, 2) (or as close as there is).
-    int levelFor(double absoluteStep) const noexcept {
-        int l = 0;
-        while (l + 1 < sample_->levels() && absoluteStep / std::ldexp(1.0, l) >= 2.0) ++l;
-        return l;
+    // A reader of OSC 1 with OSC 2 as its modulator: ring (the product, mixed
+    // in by the depth) or phase modulation (OSC 2 moves the read position).
+    float carrier(const Reader& r, const Sinc& sinc, float m) const noexcept {
+        if (xmod_ == XmodMode::Ring) return r.read(sinc) * (1.0f - depth_ + depth_ * kRingGain * m);
+        return r.readAt(sinc, r.pmFrames * static_cast<double>(depth_ * m));
     }
 
-    // Moves to another mip level, keeping the position in the sound.
-    void switchLevel(int l) noexcept {
-        if (l == level_) return;
-        pos_ = std::ldexp(pos_, level_ - l);
-        level_ = l;
-        const MipLevel& lv = sample_->level(level_);
-        if (loop_) pos_ = wrapped(pos_, lv);
+    // The step after the current one, -1 when the sequence stays where it is.
+    int nextStep(SeqMode mode, int& dir) const noexcept {
+        dir = seqDir_;
+        if (seqCount_ < 2) return -1;
+        switch (mode) {
+            case SeqMode::Forward: return (seqIndex_ + 1) % seqCount_;
+            case SeqMode::Once: return seqIndex_ + 1 < seqCount_ ? seqIndex_ + 1 : -1;
+            case SeqMode::PingPong:
+                if (seqIndex_ + dir < 0 || seqIndex_ + dir >= seqCount_) dir = -dir;
+                return seqIndex_ + dir;
+        }
+        return -1;
+    }
+
+    // Moves the wave sequence one control block on: starts the fade into the
+    // next step and makes it the current one when the fade is through.
+    // False when the sequence has ended (its last sample played out).
+    bool advanceSeq(const Controls& c, double rateMod) noexcept {
+        const WaveSeq& w = prog_->seq;
+        if (xfDone_) {
+            a_ = b_;
+            seqIndex_ = seqNext_;
+            seqDir_ = seqNextDir_;
+            seqT_ = std::max(0.0, seqT_ - seqDur_);
+            xf_ = xfDone_ = false;
+            gA_ = 1.0f;
+            gB_ = gAInc_ = gBInc_ = 0.0f;
+        }
+        int dir = 1;
+        const int next = nextStep(w.mode, dir);
+        const WaveSeqStep& sp = w.step[static_cast<std::size_t>(slot_[static_cast<std::size_t>(seqIndex_)].index)];
+        const double dur = w.sync ? std::max(1, sp.duration) * 15.0 / std::clamp(c.bpm, 20.0, 999.0)
+                                  : curves::seqSeconds(sp.duration);
+        const double fade = std::clamp(dur * std::clamp(sp.xfade, 0, 99) / 99.0, std::min(kMinSeqFade, dur), dur);
+        seqDur_ = dur;
+        seqT_ += kControlBlock / rate_ * std::pow(8.0, std::clamp(rateMod, -1.0, 1.0));
+        if (next < 0) return xf_ || !a_.ended();
+        if (!xf_ && seqT_ >= dur - fade) {
+            const SeqSlot& n = slot_[static_cast<std::size_t>(next)];
+            b_.start(*n.sample, n.loop, n.baseStep);
+            b_.gain = n.gain;
+            b_.period0 = b_.baseStep * rate_ / hz_;
+            seqNext_ = next;
+            seqNextDir_ = dir;
+            xf_ = true;
+        }
+        if (xf_) {
+            // equal power, ramped over the control block
+            const double t = std::clamp((seqT_ - (dur - fade)) / fade, 0.0, 1.0);
+            gAInc_ = (static_cast<float>(std::cos(t * Sinc::kPi / 2.0)) - gA_) / kControlBlock;
+            gBInc_ = (static_cast<float>(std::sin(t * Sinc::kPi / 2.0)) - gB_) / kControlBlock;
+            xfDone_ = t >= 1.0;
+        }
+        return true;
     }
 
     // Advances the EGs and the MG one control block; false when the voice ended.
@@ -238,16 +451,47 @@ private:
         lastMg_ = m;
 
         if (ampEg_.done() && gain_ <= 1e-6f) return false;
+        if (seqCount_ > 0 && !advanceSeq(c, md(ModDest::SeqRate))) return false;
 
         // pitch
         const double mgPitch = curves::depth(p.mgPitch) + c.modWheel * curves::depth(p.modWheelPitch);
         const double semis = 12.0 * curves::depth(p.pitchEgIntensity) * pe + 12.0 * std::min(1.0, mgPitch) * m +
                              12.0 * md(ModDest::Pitch);
-        const double wanted = baseStep_ * c.bend * chn.bend * std::pow(2.0, semis / 12.0);
-        const double absolute = std::isfinite(wanted) ? std::clamp(wanted, 0.0, kMaxStep) : baseStep_;
-        switchLevel(levelFor(absolute));
-        step_ = absolute / std::ldexp(1.0, level_);
-        cutoffIndex_ = Sinc::indexFor(Sinc::cutoffForStep(step_));
+        const double bent = std::pow(2.0, semis / 12.0);
+        const double wanted = a_.baseStep * c.bend * chn.bend * bent;
+        const double absolute = std::isfinite(wanted) ? std::clamp(wanted, 0.0, kMaxStep) : a_.baseStep;
+        double spread = 1.0;
+        if (xmod_ != XmodMode::Mix) {
+            // X-Mod: the side bands reach beyond the carrier's own band, so
+            // both readers are band-limited for a larger step (Carson's rule
+            // for PM, the sum frequency for ring)
+            double depth = std::clamp(curves::depth(p.xmodDepth) + md(ModDest::XmodDepth), 0.0, 1.0);
+            const double mGain = std::min(4.0, mBaseGain_ * std::pow(10.0, 24.0 * md(ModDest::Osc2Level) / 20.0));
+            // PM index in radians at depth 1, for a modulator at half scale
+            // (as the waves and samples are)
+            const double index = 2.0 * Sinc::kPi * kPmPeriods * mGain * 0.5;
+            if (xmod_ == XmodMode::PM && index > 0.0) {
+                // High notes get less index: side band n of the fundamental
+                // lies at fc + n fm and is audible up to about n = 1.4 index + 3,
+                // which has to stay below the Nyquist frequency.
+                const double fc = hz_ * absolute / std::max(1e-9, a_.baseStep);
+                const double room = (0.5 * rate_ - fc) / std::max(1.0, fc * ratio_);
+                depth = std::min(depth, std::max(0.0, (room - 3.0) / 1.4) / index);
+            }
+            depthInc_ = (static_cast<float>(depth) - depth_) / kControlBlock;
+            mGainInc_ = (static_cast<float>(mGain) - mGain_) / kControlBlock;
+            const double mWanted = m_.baseStep * c.bend * chn.bend * bent;
+            const double mAbsolute = std::isfinite(mWanted) ? std::clamp(mWanted, 0.0, kMaxStep) : m_.baseStep;
+            spread = xmod_ == XmodMode::Ring ? 1.0 + depth : 1.0 + index * depth * ratio_;
+            m_.setStep(mAbsolute, xmod_ == XmodMode::Ring ? spread : 1.0);
+        }
+        a_.setStep(absolute, spread);
+        a_.pmFrames = kPmPeriods * std::ldexp(a_.period0, -a_.level);
+        if (seqCount_ > 0 && xf_) {
+            const double bWanted = b_.baseStep * c.bend * chn.bend * bent;
+            b_.setStep(std::isfinite(bWanted) ? std::clamp(bWanted, 0.0, kMaxStep) : b_.baseStep, spread);
+            b_.pmFrames = kPmPeriods * std::ldexp(b_.period0, -b_.level);
+        }
 
         // filter: octaves above the panel cutoff
         const double oct = curves::depth(p.filterKbdTrack) * (note_ - 60) / 12.0 +
@@ -270,14 +514,36 @@ private:
         // amplifier
         // a finished amp EG always ends in silence, whatever its release level
         const double env = ampEg_.done() ? 0.0 : std::max(0.0, ae);
+        double levelDb = kbdGainDb_ + 24.0 * md(ModDest::Level);
+        if (osc2_) levelDb += 24.0 * md(ModDest::Osc2Level);
         const double target = curves::ampGain(p.level) * curves::ampGain(99.0 * env) * velGain_ *
-                              std::pow(10.0, (kbdGainDb_ + 24.0 * md(ModDest::Level)) / 20.0);
+                              std::pow(10.0, levelDb / 20.0);
         gainInc_ = (static_cast<float>(std::min(target, 4.0)) - gain_) / kControlBlock;
         return true;
     }
 
-    const PreparedSample* sample_ = nullptr;
     const Program* prog_ = nullptr;
+    Reader a_;  // OSC 1 (or the only oscillator of the voice)
+    Reader b_;  // wave sequence: the step fading in
+    Reader m_;  // OSC 2 as modulator (X-Mod)
+    struct SeqSlot {
+        const PreparedSample* sample = nullptr;
+        bool loop = false;
+        double baseStep = 1.0;
+        float gain = 1.0f;
+        int index = 0;
+    };
+    std::array<SeqSlot, WaveSeq::kSteps> slot_{};
+    int seqCount_ = 0;  // 0: no wave sequence
+    int seqIndex_ = 0, seqNext_ = 0, seqDir_ = 1, seqNextDir_ = 1;
+    double seqT_ = 0.0, seqDur_ = 0.0;  // seconds into the step, its length
+    bool xf_ = false, xfDone_ = false;
+    float gA_ = 1.0f, gB_ = 0.0f, gAInc_ = 0.0f, gBInc_ = 0.0f;
+    XmodMode xmod_ = XmodMode::Mix;
+    bool osc2_ = false;
+    int mDelay_ = 0;
+    double mBaseGain_ = 1.0, ratio_ = 1.0, hz_ = 440.0;
+    float mGain_ = 0.0f, mGainInc_ = 0.0f, depth_ = 0.0f, depthInc_ = 0.0f;
     bool active_ = false;
     int note_ = -1;
     int key_ = -1;
@@ -290,17 +556,11 @@ private:
     int velocity_ = 0;
     std::uint64_t order_ = 0;
     double rate_ = 48000.0;
-    bool loop_ = false;
     bool drum_ = false;
     bool fading_ = false;
     bool sustained_ = false;
     float fadeGain_ = 1.0f, fadeDec_ = 1.0f;
     int delay_ = 0;
-    int level_ = 0;
-    int cutoffIndex_ = 0;
-    double baseStep_ = 1.0;
-    double step_ = 1.0;
-    double pos_ = 0.0;
     double velGain_ = 1.0, kbdGainDb_ = 0.0, cutoffHz_ = 20000.0;
     float panL_ = 0.0f, panR_ = 0.0f;
     float gain_ = 0.0f, gainInc_ = 0.0f;

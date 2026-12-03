@@ -1,0 +1,32 @@
+{
+ "category": "FX",
+ "format": 1,
+ "name": "Clang Tone",
+ "params": {
+  "fx1_a": 45,
+  "fx1_b": 40,
+  "fx1_bal": 25,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Delay",
+  "fx2_a": 75,
+  "fx2_b": 15,
+  "fx2_bal": 30,
+  "fx2_c": 40,
+  "fx2_type": "Concert Hall",
+  "osc1_ms": "Bell Harm",
+  "osc2_detune": 20,
+  "osc2_interval": 5,
+  "osc2_ms": "Triangle",
+  "osc_mode": "Double",
+  "osc_xmod": "Ring",
+  "osc_xmod_depth": 85,
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 60,
+  "vda_eg_dt": 62,
+  "vda_eg_rt": 60,
+  "vda_eg_st": 75,
+  "vda_eg_sus": 0
+ },
+ "type": "program"
+}

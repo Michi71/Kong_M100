@@ -54,6 +54,23 @@ std::vector<ParamSpec> build() {
     v.push_back({"osc2_interval", "Interval", "OSC 2", -12, 12, d.osc2Interval, {}});
     v.push_back({"osc2_detune", "Detune", "OSC 2", -50, 50, d.osc2Detune, {}});
     v.push_back({"osc2_delay", "Delay", "OSC 2", 0, 99, d.osc2Delay, {}});
+    v.push_back({"osc_xmod", "X-Mod", "OSC 2", 0, 2, static_cast<int>(d.xmodMode), juce::StringArray{"Mix", "Ring", "PM"}});
+    v.push_back({"osc_xmod_depth", "X-Mod Depth", "OSC 2", 0, 99, d.xmodDepth, {}});
+    // wave sequence (its own section of the Program page): three steps a row
+    v.push_back({"seq_on", "Sequence", "Wave Seq", 0, 1, static_cast<int>(d.seq.on), juce::StringArray{"Off", "On"}});
+    v.push_back({"seq_steps", "Steps", "Wave Seq", 1, m100::WaveSeq::kSteps, d.seq.steps, {}});
+    v.push_back({"seq_mode", "Direction", "Wave Seq", 0, 2, static_cast<int>(d.seq.mode),
+                 juce::StringArray{"Forward", "Ping-Pong", "Once"}});
+    v.push_back({"seq_sync", "Time", "Wave Seq", 0, 1, static_cast<int>(d.seq.sync), juce::StringArray{"Free", "Tempo 1/16"}});
+    for (int k = 1; k <= m100::WaveSeq::kSteps; ++k) {
+        const juce::String pre = "seq" + juce::String(k) + "_", n = juce::String(k) + " ";
+        const int first = (k - 1) / 3 * 3 + 1;
+        const juce::String grp = "Seq " + juce::String(first) + "-" + juce::String(juce::jmin(first + 2, m100::WaveSeq::kSteps));
+        const auto& st = d.seq.step[static_cast<std::size_t>(k - 1)];
+        v.push_back({pre + "ms", n + "Wave", grp, 0, msMax, juce::jmin(k, msMax), ms});  // a different wave each
+        v.push_back({pre + "dur", n + "Time", grp, 0, 99, st.duration, {}});
+        v.push_back({pre + "xf", n + "X-Fade", grp, 0, 99, st.xfade, {}});
+    }
     v.push_back({"pitch_eg_int", "EG Intensity", "Pitch EG", -99, 99, d.pitchEgIntensity, {}});
     addEg(v, "pitch_eg", "Pitch EG", true, d.pitchEg);
     v.push_back({"vdf_mode", "Mode", "VDF", 0, 4, static_cast<int>(d.filterMode), kModes});
@@ -75,7 +92,8 @@ std::vector<ParamSpec> build() {
     v.push_back({"mg_wheel", "Wheel > Pitch", "MG", 0, 99, d.modWheelPitch, {}});
     const juce::StringArray sources{"-", "Pitch EG", "VDF EG", "VDA EG", "MG", "Velocity", "Key",
                                     "Mod Wheel", "Aftertouch", "Pressure", "Slide", "Random"};
-    const juce::StringArray dests{"-", "Pitch", "Cutoff", "Resonance", "Level", "Pan", "MG Rate"};
+    const juce::StringArray dests{"-", "Pitch", "Cutoff", "Resonance", "Level", "Pan", "MG Rate",
+                                  "X-Mod Depth", "OSC 2 Level", "Seq Rate"};
     for (int k = 1; k <= m100::ModMatrix::kSlots; ++k) {
         const juce::String pre = "mod" + juce::String(k) + "_";
         const int first = (k - 1) / 2 * 2 + 1;  // two slots per row
@@ -190,6 +208,17 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
     p.osc2Interval = next();
     p.osc2Detune = next();
     p.osc2Delay = next();
+    p.xmodMode = static_cast<m100::XmodMode>(next());
+    p.xmodDepth = next();
+    p.seq.on = next() == 1;
+    p.seq.steps = next();
+    p.seq.mode = static_cast<m100::SeqMode>(next());
+    p.seq.sync = next() == 1;
+    for (auto& st : p.seq.step) {
+        st.multisound = next();
+        st.duration = next();
+        st.xfade = next();
+    }
     p.pitchEgIntensity = next();
     eg(p.pitchEg, true);
     p.filterMode = static_cast<m100::FilterMode>(next());

@@ -1,0 +1,32 @@
+{
+ "category": "Keys",
+ "format": 1,
+ "name": "Bell to Choir",
+ "params": {
+  "fx1_a": 75,
+  "fx1_b": 15,
+  "fx1_bal": 35,
+  "fx1_c": 40,
+  "fx1_type": "Concert Hall",
+  "fx2_type": "Off",
+  "seq1_dur": 30,
+  "seq1_ms": "Tubular Bell",
+  "seq1_xf": 80,
+  "seq2_dur": 50,
+  "seq2_ms": "Choir Aah",
+  "seq2_xf": 0,
+  "seq_mode": "Once",
+  "seq_on": "On",
+  "seq_steps": 2,
+  "seq_sync": "Free",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 60,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vda_vel": 70
+ },
+ "type": "program"
+}
