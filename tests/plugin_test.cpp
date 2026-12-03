@@ -186,6 +186,13 @@ TEST_CASE("MIDI learn: the next controller moves the armed parameter; kept with 
 // v1.2.1.
 TEST_CASE("MIDI learn: the processor's timer rests while no controller is armed or assigned", "[plugin][midilearn]") {
     const auto pump = [] { juce::MessageManager::getInstance()->runDispatchLoopUntil(50); };
+    // The timer stops itself in its next tick. On a busy machine that tick
+    // can be late, so wait for it (up to two seconds) instead of a fixed time.
+    const auto stopped = [](const KongM100Processor& proc) {
+        for (int i = 0; i < 200 && proc.learnTimerRunning(); ++i)
+            juce::MessageManager::getInstance()->runDispatchLoopUntil(10);
+        return !proc.learnTimerRunning();
+    };
     KongM100Processor p;
     p.prepareToPlay(44100.0, 256);
     auto& learn = p.midiLearn();
@@ -199,8 +206,7 @@ TEST_CASE("MIDI learn: the processor's timer rests while no controller is armed 
     pump();
     CHECK(p.learnTimerRunning());
     learn.learn({});
-    pump();
-    CHECK_FALSE(p.learnTimerRunning());
+    CHECK(stopped(p));
 
     // learned: it keeps running and moves the parameter by itself
     learn.learn("vdf_cutoff");
@@ -221,13 +227,11 @@ TEST_CASE("MIDI learn: the processor's timer rests while no controller is armed 
     q.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
     CHECK(q.learnTimerRunning());
     learn.clear("vdf_cutoff");
-    pump();
-    CHECK_FALSE(p.learnTimerRunning());
+    CHECK(stopped(p));
     juce::MemoryBlock plain;
     p.getStateInformation(plain);
     q.setStateInformation(plain.getData(), static_cast<int>(plain.getSize()));
-    pump();
-    CHECK_FALSE(q.learnTimerRunning());
+    CHECK(stopped(q));
 }
 
 namespace {
