@@ -50,6 +50,9 @@ inline double depth(double i) {
 // 1.5 kHz (0 switches the stage off).
 inline double vintageHz(double rate) { return 48000.0 * std::pow(2.0, -5.0 * clamp99(rate) / 99.0); }
 
+// Grain length 0..99: 10 ms to 0.4 s.
+inline double grainSeconds(double size) { return 0.01 * std::pow(40.0, clamp99(size) / 99.0); }
+
 inline double ampGain(double level) {
     const double x = clamp99(level) / 99.0;
     return x * x;

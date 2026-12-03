@@ -252,6 +252,15 @@ public:
         delay_ = std::max(0, osc.delaySamples);
         vintage_ = false;
         shaper_.reset();
+        // grains: OSC 1 alone, neither a wave sequence nor X-Mod nor a drum
+        grain_ = prog.grain.on && !osc2_ && !drum_ && seqCount_ == 0 && xmod_ == XmodMode::Mix;
+        if (grain_) {
+            b_ = a_;
+            grainFresh_ = true;
+            grainPhase_[0] = 0.0;
+            grainPhase_[1] = 0.5;
+            grainSeed_ = static_cast<std::uint32_t>(order) * 2654435761u + 12345u;
+        }
         holdPhase_ = 1.0;  // the first sample is taken at once
         held_ = 0.0f;
         noiseState_ = static_cast<std::uint32_t>(order * 2654435761u) | 1u;
@@ -349,7 +358,9 @@ public:
                 }
             }
             float x;
-            if (seqCount_ == 0) {
+            if (grain_) {
+                x = grains(sinc);
+            } else if (seqCount_ == 0) {
                 if (a_.ended()) {
                     // a one-shot shorter than OSC 2's cycle is silent until the restart
                     if (xmod_ != XmodMode::Sync) { active_ = false; return; }
@@ -410,6 +421,42 @@ private:
         mGain_ += mGainInc_;
         depth_ += depthInc_;
         return m;
+    }
+
+    // Puts a grain's read head at the grain position, scattered by the spray.
+    void place(Reader& r) noexcept {
+        grainSeed_ = grainSeed_ * 1664525u + 1013904223u;
+        const double rnd = static_cast<double>(grainSeed_ >> 8) / 8388608.0 - 1.0;  // -1..1
+        const double at = std::clamp(grainPos_ + 0.5 * grainSpray_ * rnd, 0.0, 1.0);
+        const double frames = static_cast<double>(r.lv->frames);
+        // a one-shot's grain starts early enough to fit in front of the end
+        const double room = r.loop ? frames - 1.0 : frames - 1.0 - r.step / std::max(1e-9, grainInc_);
+        r.pos = std::clamp(at * (frames - 1.0), 0.0, std::max(0.0, room));
+    }
+
+    // Two grains half a length apart under a raised-cosine window: their
+    // windows add up to one. `a_` is advanced by render, `b_` here.
+    float grains(const Sinc& sinc) noexcept {
+        if (grainFresh_) {
+            place(a_);
+            place(b_);
+            grainFresh_ = false;
+        }
+        Reader* const r[2] = {&a_, &b_};
+        float x = 0.0f;
+        for (int k = 0; k < 2; ++k) {
+            if (grainPhase_[k] >= 1.0) {
+                grainPhase_[k] -= std::floor(grainPhase_[k]);
+                place(*r[k]);
+            }
+            if (!r[k]->ended()) {
+                const double w = std::sin(Sinc::kPi * grainPhase_[k]);
+                x += r[k]->read(sinc) * static_cast<float>(w * w);
+            }
+            grainPhase_[k] += grainInc_;
+        }
+        b_.advance();
+        return x;
     }
 
     // A reader of OSC 1 with OSC 2 as its modulator: ring (the product, mixed
@@ -584,6 +631,12 @@ private:
         shaper_.set(p.shaper, hz_ * (xmod_ == XmodMode::Sync ? ratio_ : 1.0) * absolute / std::max(1e-9, a_.baseStep),
                     rate_);
         a_.pmFrames = kPmPeriods * std::ldexp(a_.period0, -a_.level);
+        if (grain_) {
+            b_.setStep(up == 1.0 ? absolute : std::min(absolute * up, kMaxStep), spread);
+            grainPos_ = std::clamp(std::clamp(p.grain.position, 0, 99) / 99.0 + md(ModDest::GrainPos), 0.0, 1.0);
+            grainSpray_ = std::clamp(p.grain.spray, 0, 99) / 99.0;
+            grainInc_ = 1.0 / std::max(8.0, curves::grainSeconds(p.grain.size) * rate_);
+        }
         if (seqCount_ > 0 && xf_) {
             const double bWanted = b_.baseStep * c.bend * chn.bend * bent;
             b_.setStep(std::isfinite(bWanted) ? std::clamp(bWanted * up, 0.0, kMaxStep) : b_.baseStep, spread);
@@ -683,6 +736,10 @@ private:
     Mg mg_;
     Vdf vdf_;
     Shaper shaper_;
+    bool grain_ = false, grainFresh_ = false;
+    double grainPhase_[2] = {0.0, 0.5};
+    double grainInc_ = 0.001, grainPos_ = 0.0, grainSpray_ = 0.0;
+    std::uint32_t grainSeed_ = 1;
 };
 
 }  // namespace m100

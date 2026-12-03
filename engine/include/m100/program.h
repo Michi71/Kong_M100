@@ -75,6 +75,15 @@ struct Vintage {
     int noise = 0;  // 0..99
 };
 
+// Granular playback of OSC 1: two overlapping grains read the multisound at
+// `position`, at the note's pitch. Not with a wave sequence, X-Mod or drums.
+struct Grain {
+    bool on = false;
+    int position = 0;  // 0..99 through the sample (destination Grain Pos)
+    int size = 50;     // 0..99 (curves::grainSeconds)
+    int spray = 10;    // 0..99: random scatter around the position
+};
+
 // The shaper of a voice, in front of its filter (m100/shaper.h). All 0: off.
 struct ShaperParams {
     int drive = 0;     // 0..99: saturation
@@ -97,6 +106,7 @@ struct Program {
     Osc2Tone osc2Tone;
     Vintage vintage;
     ShaperParams shaper;
+    Grain grain;
     int tuneCents = 0;        // -50..50, both oscillators
     int osc2Interval = 0;     // -12..12 semitones
     int osc2Detune = 0;       // -50..50 cents

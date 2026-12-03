@@ -470,6 +470,17 @@ PROGRAMS += [
          f=fx(1, "Stereo Delay", 40, 35, 40, 20), g=NO_FX2),
     prog("Overdrive Organ", "Organ", osc1_ms="Organ Full", shp_drive=70, vdf_cutoff=80, a=eg("vda_eg", rt=12),
          f=fx(1, "Stereo Chorus", 20, 30, 40, 15), g=NO_FX2),
+    # granular: the position in the sample apart from the pitch
+    prog("Piano Freeze", "Pad", osc1_ms="Grand Piano", grain_on="On", grain_pos=12, grain_size=70, grain_spray=14,
+         vdf_cutoff=80, m1=mod(1, "Mod Wheel", "Grain Pos", 70), m2=mod(2, "Random", "Pan", 40),
+         a=eg("vda_eg", at=45, rt=60), f=fx(1, "Stereo Chorus", 20, 30, 40, 25), g=fx(2, "Hall", 70, 10, 40, 35)),
+    prog("Grain Choir", "Choir", osc1_ms="Choir Aah", grain_on="On", grain_pos=40, grain_size=45, grain_spray=60,
+         vdf_mode="LP 24", vdf_cutoff=72, mg_freq=18, m1=mod(1, "MG", "Grain Pos", 25),
+         a=eg("vda_eg", at=40, rt=55), f=fx(1, "Hall", 65, 10, 40, 35), g=NO_FX2),
+    prog("Hit Scanner", "Synth", osc1_ms="Orchestra Hit", grain_on="On", grain_pos=0, grain_size=25, grain_spray=4,
+         m1=mod(1, "VDF EG", "Grain Pos", 80),
+         e=eg("vdf_eg", at=0, al=0, dt=70, bl=99, st=0, sus=99, rt=30), a=eg("vda_eg", rt=30),
+         f=fx(1, "Stereo Delay", 40, 35, 40, 20), g=NO_FX2),
 ]
 
 

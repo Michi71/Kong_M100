@@ -9,7 +9,7 @@
 //   Pitch +-12 semitones, Cutoff +-4 octaves, Resonance +-99 (panel units),
 //   Level +-24 dB, Pan full left/right, MG Rate x/÷ 8, X-Mod Depth the
 //   whole range, OSC 2 Level +-24 dB (the modulator's level with X-Mod),
-//   Seq Rate x/÷ 8.
+//   Seq Rate x/÷ 8, Grain Pos the whole sample.
 #pragma once
 
 #include <array>
@@ -21,10 +21,10 @@ enum class ModSource : std::uint8_t {
     None, PitchEg, FilterEg, AmpEg, Mg, Velocity, Key, ModWheel, Aftertouch, Pressure, Slide, Random
 };
 // new destinations go at the end: presets store the index
-enum class ModDest : std::uint8_t { None, Pitch, Cutoff, Resonance, Level, Pan, MgRate, XmodDepth, Osc2Level, SeqRate };
+enum class ModDest : std::uint8_t { None, Pitch, Cutoff, Resonance, Level, Pan, MgRate, XmodDepth, Osc2Level, SeqRate, GrainPos };
 
 inline constexpr int kModSources = 12;
-inline constexpr int kModDests = 10;
+inline constexpr int kModDests = 11;
 
 struct ModSlot {
     ModSource source = ModSource::None;

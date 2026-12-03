@@ -104,6 +104,10 @@ std::vector<ParamSpec> build() {
     v.push_back({"shp_comb_tune", "Comb Tune", "Shaper", -24, 24, d.shaper.combTune, {}});
     v.push_back({"shp_formant", "Formant", "Shaper", 0, 99, d.shaper.formant, {}});
     v.push_back({"shp_vowel", "Vowel", "Shaper", 0, 99, d.shaper.vowel, {}});
+    v.push_back({"grain_on", "Grains", "Grain", 0, 1, static_cast<int>(d.grain.on), juce::StringArray{"Off", "On"}});
+    v.push_back({"grain_pos", "Position", "Grain", 0, 99, d.grain.position, {}});
+    v.push_back({"grain_size", "Size", "Grain", 0, 99, d.grain.size, {}});
+    v.push_back({"grain_spray", "Spray", "Grain", 0, 99, d.grain.spray, {}});
     v.push_back({"mg_wave", "Wave", "MG", 0, 5, static_cast<int>(d.mg.wave), kWaves});
     v.push_back({"mg_freq", "Frequency", "MG", 0, 99, d.mg.frequency, {}});
     v.push_back({"mg_delay", "Delay", "MG", 0, 99, d.mg.delay, {}});
@@ -113,7 +117,7 @@ std::vector<ParamSpec> build() {
     const juce::StringArray sources{"-", "Pitch EG", "VDF EG", "VDA EG", "MG", "Velocity", "Key",
                                     "Mod Wheel", "Aftertouch", "Pressure", "Slide", "Random"};
     const juce::StringArray dests{"-", "Pitch", "Cutoff", "Resonance", "Level", "Pan", "MG Rate",
-                                  "X-Mod Depth", "OSC 2 Level", "Seq Rate"};
+                                  "X-Mod Depth", "OSC 2 Level", "Seq Rate", "Grain Pos"};
     for (int k = 1; k <= m100::ModMatrix::kSlots; ++k) {
         const juce::String pre = "mod" + juce::String(k) + "_";
         const int first = (k - 1) / 2 * 2 + 1;  // two slots per row
@@ -272,6 +276,10 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
     p.shaper.combTune = next();
     p.shaper.formant = next();
     p.shaper.vowel = next();
+    p.grain.on = next() != 0;
+    p.grain.position = next();
+    p.grain.size = next();
+    p.grain.spray = next();
     p.mg.wave = static_cast<m100::MgWave>(next());
     p.mg.frequency = next();
     p.mg.delay = next();
