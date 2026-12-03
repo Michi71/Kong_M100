@@ -309,7 +309,9 @@ private:
     double sampleRate_ = 48000.0;
     int maxBlock_ = 512;
     std::vector<std::shared_ptr<const Instrument>> library_;
-    std::array<Voice, kPool> voices_{};
+    // on the heap, allocated once: a voice carries its comb's delay line, and
+    // the pool would not fit on a small thread stack
+    std::vector<Voice> voices_ = std::vector<Voice>(kPool);
     std::uint64_t order_ = 0;
     Combination combi_ = Combination::single(Program{});
     fx::Effects effects_;
