@@ -158,6 +158,34 @@ TEST_CASE("loop crossfade hides a mismatched seam", "[engine][loop]") {
     CHECK(maxStep < ideal * 1.5);  // a hard seam would step by ~2 * amplitude
 }
 
+TEST_CASE("the crossfade of a loop that already fits does not swell", "[engine][loop]") {
+    // 100 whole cycles, the loop starting inside the sample: the two sides of
+    // the crossfade are the same wave in phase, and their mix must not be
+    // louder than either (a swell once per loop is heard as a tremolo)
+    m100::Engine e;
+    e.prepare(kRate, 256);
+    m100::SampleData s = sineSample(441.0, 20000);
+    s.loopStart = 5000;
+    s.loopEnd = 15000;
+    e.setInstrument(single(s));
+    e.noteOn(60, 127);
+    const auto out = render(e, 60000);
+    float peak = 0;
+    for (std::size_t i = 200; i < out.size(); ++i) peak = std::max(peak, std::fabs(out[i]));
+    CHECK(peak < 0.5 * kCentre * 1.02);
+
+    // half a cycle off, the two sides cancel in the middle: no louder either
+    s.loopEnd = 15050;
+    m100::Engine f;
+    f.prepare(kRate, 256);
+    f.setInstrument(single(s));
+    f.noteOn(60, 127);
+    const auto off = render(f, 60000);
+    peak = 0;
+    for (std::size_t i = 200; i < off.size(); ++i) peak = std::max(peak, std::fabs(off[i]));
+    CHECK(peak < 0.5 * kCentre * 1.05);
+}
+
 TEST_CASE("release fades out, sustain pedal holds", "[engine]") {
     m100::Engine e;
     e.prepare(kRate, 256);
