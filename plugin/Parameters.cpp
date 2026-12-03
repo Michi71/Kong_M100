@@ -86,6 +86,14 @@ std::vector<ParamSpec> build() {
     v.push_back({"vda_vel", "Velocity", "VDA", 0, 99, d.ampVelocity, {}});
     v.push_back({"vda_kbd", "Kbd Track", "VDA", -99, 99, d.ampKbdTrack, {}});
     addEg(v, "vda_eg", "VDA EG", false, d.ampEg);
+    // OSC 2's own filter and amp EG (the section "Osc 2")
+    v.push_back({"osc2_own", "VDF / VDA", "VDF 2", 0, 1, static_cast<int>(d.osc2Tone.own), juce::StringArray{"As OSC 1", "Own"}});
+    v.push_back({"vdf2_mode", "Mode", "VDF 2", 0, 4, static_cast<int>(d.osc2Tone.filterMode), kModes});
+    v.push_back({"vdf2_cutoff", "Cutoff", "VDF 2", 0, 99, d.osc2Tone.cutoff, {}});
+    v.push_back({"vdf2_res", "Resonance", "VDF 2", 0, 99, d.osc2Tone.resonance, {}});
+    v.push_back({"vdf2_eg_int", "EG Intensity", "VDF 2", -99, 99, d.osc2Tone.filterEgIntensity, {}});
+    addEg(v, "vdf2_eg", "VDF 2 EG", true, d.osc2Tone.filterEg);
+    addEg(v, "vda2_eg", "VDA 2 EG", false, d.osc2Tone.ampEg);
     v.push_back({"mg_wave", "Wave", "MG", 0, 5, static_cast<int>(d.mg.wave), kWaves});
     v.push_back({"mg_freq", "Frequency", "MG", 0, 99, d.mg.frequency, {}});
     v.push_back({"mg_delay", "Delay", "MG", 0, 99, d.mg.delay, {}});
@@ -236,6 +244,13 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
     p.ampVelocity = next();
     p.ampKbdTrack = next();
     eg(p.ampEg, false);
+    p.osc2Tone.own = next() == 1;
+    p.osc2Tone.filterMode = static_cast<m100::FilterMode>(next());
+    p.osc2Tone.cutoff = next();
+    p.osc2Tone.resonance = next();
+    p.osc2Tone.filterEgIntensity = next();
+    eg(p.osc2Tone.filterEg, true);
+    eg(p.osc2Tone.ampEg, false);
     p.mg.wave = static_cast<m100::MgWave>(next());
     p.mg.frequency = next();
     p.mg.delay = next();

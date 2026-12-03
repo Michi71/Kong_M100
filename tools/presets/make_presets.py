@@ -441,6 +441,16 @@ PROGRAMS += [
          s=seq([("Digital", 1, 10, 0, 99), ("Digital", 1, 10, 0, 45), ("Digital", 1, 10, 12, 70),
                 ("Digital", 1, 10, 0, 45)], sync="Tempo 1/16"),
          vdf_cutoff=70, a=eg("vda_eg", rt=18), f=fx(1, "Ping-Pong Delay", 50, 45, 60, 22), g=NO_FX2),
+    # OSC 2 with its own filter and amp EG
+    prog("Pluck & Pad", "Pad", osc_mode="Double", osc1_ms="Soft Saw", osc2_ms="Digital", osc2_interval=12,
+         vdf_cutoff=60, a=eg("vda_eg", at=50, rt=55), osc2_own="Own", vdf2_mode="LP 24", vdf2_cutoff=45,
+         vdf2_res=25, vdf2_eg_int=45, b=eg("vdf2_eg", at=0, al=99, dt=40, bl=0, st=0, sus=0, rt=25),
+         c=eg("vda2_eg", at=0, al=99, dt=55, bl=0, st=0, sus=0, rt=30),
+         f=fx(1, "Stereo Chorus", 20, 30, 40, 22), g=fx(2, "Hall", 60, 8, 40, 28)),
+    prog("Bass & Click", "Bass", osc_mode="Double", osc1_ms="Sine", osc1_octave="16'", osc2_ms="Square",
+         osc2_interval=12, osc2_level=70, a=eg("vda_eg", rt=18), osc2_own="Own", vdf2_mode="LP 24",
+         vdf2_cutoff=75, c=eg("vda2_eg", at=0, al=99, dt=25, bl=0, st=0, sus=0, rt=15),
+         f={"fx1_type": "Off"}, g=NO_FX2),
 ]
 
 

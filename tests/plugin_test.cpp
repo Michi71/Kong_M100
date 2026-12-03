@@ -77,7 +77,7 @@ TEST_CASE("the Program page shows one section at a time", "[plugin][editor]") {
     for (const auto& s : m100plug::paramSpecs()) {
         if (s.group.startsWith("FX") || s.group == "Master" || s.group.startsWith("Mod")) continue;
         int shown = 0;
-        for (auto sec : {Section::Osc, Section::Filter, Section::Amp, Section::Seq}) {
+        for (auto sec : {Section::Osc, Section::Filter, Section::Amp, Section::Seq, Section::Osc2}) {
             k->showSection(sec);
             if (k->showsParameter(s.id)) ++shown;
         }
@@ -402,12 +402,15 @@ TEST_CASE("editor snapshot", "[.snapshot]") {
     // (above): that parameter is armed for MIDI learn
     if (juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT_ABOUT", {}).isNotEmpty()) k->showAbout();
     // the Program page once per section, then the other pages
-    const char* names[7] = {"program", "filter", "amp", "seq", "effects", "combi", "mod"};
-    for (int i = 0; i < 7; ++i) {
-        k->showPage(static_cast<KongM100Editor::Page>(std::max(0, i - 3)));
-        if (i < 4) k->showSection(static_cast<KongM100Editor::Section>(i));
+    const int sections = KongM100Editor::kSections;
+    std::vector<juce::String> names{"program", "filter", "amp", "seq", "osc2"};
+    for (const char* n : {"effects", "combi", "mod"}) names.push_back(n);
+    REQUIRE(static_cast<int>(names.size()) == sections + 3);
+    for (int i = 0; i < sections + 3; ++i) {
+        k->showPage(static_cast<KongM100Editor::Page>(std::max(0, i - sections + 1)));
+        if (i < sections) k->showSection(static_cast<KongM100Editor::Section>(i));
         const auto img = ed->createComponentSnapshot(ed->getLocalBounds());
-        const auto out = base.getSiblingFile(base.getFileNameWithoutExtension() + "_" + names[i] + ".png");
+        const auto out = base.getSiblingFile(base.getFileNameWithoutExtension() + "_" + names[static_cast<std::size_t>(i)] + ".png");
         out.deleteFile();
         juce::FileOutputStream os(out);
         juce::PNGImageFormat().writeImageToStream(img, os);
@@ -606,8 +609,8 @@ TEST_CASE("page and section buttons: exactly one of a row is lit after a click",
     for (int id : {43, 42}) {  // sections first: they are on the Program page
         INFO("group " << id);
         const auto buttons = group(id);
-        REQUIRE(buttons.size() == 4);
-        for (int i : {3, 0, 3, 1, 3, 2, 3, 3, 0}) {
+        REQUIRE(buttons.size() == (id == 43 ? static_cast<std::size_t>(KongM100Editor::kSections) : 4u));
+        for (int i : {3, 0, 3, 1, 3, 2, 3, 3, 0, static_cast<int>(buttons.size()) - 1, 0}) {
             INFO("click " << i);
             click(buttons[static_cast<std::size_t>(i)]);
             for (int j = 0; j < 4; ++j) CHECK(buttons[static_cast<std::size_t>(j)]->getToggleState() == (j == i));

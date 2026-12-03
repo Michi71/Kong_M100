@@ -263,8 +263,9 @@ public:
         kbdGainDb_ = curves::depth(prog.ampKbdTrack) * 6.0 * (note - 60) / 12.0;
 
         pitchEg_.start(prog.pitchEg, outRate);
-        filterEg_.start(prog.filterEg, outRate);
-        ampEg_.start(prog.ampEg, outRate);
+        const bool own = osc2_ && prog.osc2Tone.own;  // OSC 2 with its own VDF and VDA EG
+        filterEg_.start(own ? prog.osc2Tone.filterEg : prog.filterEg, outRate);
+        ampEg_.start(own ? prog.osc2Tone.ampEg : prog.ampEg, outRate);
         mg_.start(prog.mg, outRate, static_cast<std::uint32_t>(order));
         vdf_.reset();
         gain_ = 0.0f;
@@ -561,13 +562,15 @@ private:
         }
 
         // filter: octaves above the panel cutoff
+        const bool own = osc2_ && p.osc2Tone.own;
         const double oct = curves::depth(p.filterKbdTrack) * (note_ - 60) / 12.0 +
-                           8.0 * curves::depth(p.filterEgIntensity) * fe +
+                           8.0 * curves::depth(own ? p.osc2Tone.filterEgIntensity : p.filterEgIntensity) * fe +
                            4.0 * curves::depth(p.filterVelocity) * curves::velocityBipolar(velocity_) / 2.0 +
                            4.0 * curves::depth(p.mgFilter) * m + 4.0 * md(ModDest::Cutoff);
-        cutoffHz_ = curves::cutoffHz(p.cutoff) * std::pow(2.0, oct);
-        const double res = std::clamp(p.resonance + 99.0 * md(ModDest::Resonance), 0.0, 99.0);
-        vdf_.set(p.filterMode, cutoffHz_, curves::resonanceQ(res), rate_);
+        cutoffHz_ = curves::cutoffHz(own ? p.osc2Tone.cutoff : p.cutoff) * std::pow(2.0, oct);
+        const double res =
+            std::clamp((own ? p.osc2Tone.resonance : p.resonance) + 99.0 * md(ModDest::Resonance), 0.0, 99.0);
+        vdf_.set(own ? p.osc2Tone.filterMode : p.filterMode, cutoffHz_, curves::resonanceQ(res), rate_);
 
         // pan
         if (md(ModDest::Pan) != 0.0 || panMoved_) {

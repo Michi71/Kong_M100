@@ -93,7 +93,7 @@ TEST_CASE("combination: timbre level and pan", "[combi]") {
 
 TEST_CASE("factory presets: all load, names unique, combinations resolve", "[presets]") {
     const auto& bank = m100plug::PresetBank::factory();
-    CHECK(bank.programs().size() == 127);
+    CHECK(bank.programs().size() == 129);
     CHECK(bank.combis().size() == 50);
     std::set<juce::String> names;
     for (const auto& p : bank.programs()) names.insert(p.name);

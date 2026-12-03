@@ -55,6 +55,18 @@ struct WaveSeq {
     std::array<WaveSeqStep, kSteps> step{};
 };
 
+// OSC 2's own filter and amplifier envelope (Double, Mix). Off: OSC 2 shares
+// OSC 1's. Keyboard tracking, velocity and the level stay common.
+struct Osc2Tone {
+    bool own = false;
+    FilterMode filterMode = FilterMode::Classic;
+    int cutoff = 99;
+    int resonance = 0;
+    int filterEgIntensity = 0;
+    EgParams filterEg{0, 0, 99, 0, 99, 0, 99, 10, 0};
+    EgParams ampEg{0, 0, 99, 0, 99, 0, 99, 20, 0};
+};
+
 struct Osc {
     int multisound = 0;  // index into the engine's library
     int octave = 0;      // -1 (16'), 0 (8'), +1 (4')
@@ -65,6 +77,7 @@ struct Program {
     OscMode mode = OscMode::Single;
     Osc osc1;
     Osc osc2;
+    Osc2Tone osc2Tone;
     int tuneCents = 0;        // -50..50, both oscillators
     int osc2Interval = 0;     // -12..12 semitones
     int osc2Detune = 0;       // -50..50 cents
