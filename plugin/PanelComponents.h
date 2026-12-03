@@ -46,27 +46,94 @@ private:
     juce::String top_, main_, bottom_;
 };
 
-class EgGraph final : public juce::Component {
+// An envelope as its six points: start, attack, break, sustain, key-off,
+// release. The mouse drags them: up and down a point's level, sideways the
+// time of the segment that leads to it.
+class EgGraph final : public juce::Component, public juce::SettableTooltipClient {
 public:
+    enum class Param {
+        StartLevel, AttackTime, AttackLevel, DecayTime, BreakLevel, SlopeTime, SustainLevel, ReleaseTime, ReleaseLevel
+    };
+    // What a drag sets: a time, a level, both or neither.
+    struct Edit {
+        bool hasTime = false, hasLevel = false;
+        Param time = Param::AttackTime, level = Param::StartLevel;
+        int timeValue = 0, levelValue = 0;
+    };
+
+    EgGraph();
     void set(const m100::EgParams& p, bool bipolar);
     void paint(juce::Graphics&) override;
+    void mouseMove(const juce::MouseEvent&) override;
+    void mouseExit(const juce::MouseEvent&) override;
+    void mouseDown(const juce::MouseEvent&) override;
+    void mouseDrag(const juce::MouseEvent&) override;
+    void mouseUp(const juce::MouseEvent&) override;
+
+    std::function<void(Param, int value)> onEdit;
+    std::function<void(Param, bool begin)> onGesture;
+
+    // The geometry, public for the tests. `area` is where the curve stands.
+    static std::vector<juce::Point<float>> points(const m100::EgParams& p, bool bipolar, juce::Rectangle<float> area);
+    // The point at `at`, or -1.
+    static int hit(const m100::EgParams& p, bool bipolar, juce::Rectangle<float> area, juce::Point<float> at);
+    // What dragging point `index` from `down` to `now` sets, for the envelope
+    // as it was when the mouse went down. Two pixels sideways are a step of
+    // time, whatever the segment's width; the height is the whole level range.
+    static Edit drag(const m100::EgParams& p, bool bipolar, juce::Rectangle<float> area, int index,
+                     juce::Point<float> down, juce::Point<float> now);
 
 private:
-    m100::EgParams p_;
+    juce::Rectangle<float> area() const {
+        return getLocalBounds().toFloat().reduced(1.0f).reduced(6.0f, 6.0f).withTrimmedTop(12.0f);
+    }
+
+    m100::EgParams p_, atDown_;
     bool bipolar_ = false, valid_ = false;
+    int held_ = -1, hover_ = -1;
+    Edit begun_;  // the parameters whose gesture is open
 };
 
-class FilterGraph final : public juce::Component {
+// The filter's response. The mouse drags it: sideways the cutoff follows,
+// up and down goes the resonance.
+class FilterGraph final : public juce::Component, public juce::SettableTooltipClient {
 public:
+    enum class Param { Cutoff, Resonance };
+    struct Edit {
+        int cutoff = 0;
+        bool hasResonance = false;  // Classic has none
+        int resonance = 0;
+    };
+
+    FilterGraph();
     void set(m100::FilterMode mode, int cutoff, int resonance);
     void paint(juce::Graphics&) override;
+    void mouseDown(const juce::MouseEvent&) override;
+    void mouseDrag(const juce::MouseEvent&) override;
+    void mouseUp(const juce::MouseEvent&) override;
+
+    std::function<void(Param, int value)> onEdit;
+    std::function<void(Param, bool begin)> onGesture;
+
+    // Where a cutoff stands on the frequency axis of `area` (20 Hz .. 20 kHz).
+    static float xOf(int cutoff, juce::Rectangle<float> area);
+    // What dragging from `down` to `now` sets, for the filter as it was when
+    // the mouse went down: the cutoff under the mouse, the resonance by the
+    // way up or down (the height is its whole range).
+    static Edit drag(m100::FilterMode mode, int cutoff, int resonance, juce::Rectangle<float> area,
+                     juce::Point<float> down, juce::Point<float> now);
 
     // dB at frequency f of the VDF as configured (public for the tests)
     static double responseDb(m100::FilterMode mode, int cutoff, int resonance, double f);
 
 private:
-    m100::FilterMode mode_ = m100::FilterMode::Classic;
-    int cutoff_ = 99, res_ = 0;
+    juce::Rectangle<float> area() const {
+        return getLocalBounds().toFloat().reduced(1.0f).reduced(6.0f, 6.0f).withTrimmedTop(12.0f);
+    }
+
+    m100::FilterMode mode_ = m100::FilterMode::Classic, modeAtDown_ = m100::FilterMode::Classic;
+    int cutoff_ = 99, res_ = 0, cutoffAtDown_ = 0, resAtDown_ = 0;
+    bool gesture_ = false, resGesture_ = false;
 };
 
 class MgGraph final : public juce::Component {
@@ -82,17 +149,56 @@ private:
 // The wave sequence as a lane: a block per step, as wide as its time and as
 // high as its level, slanted where it fades into the next, with the wave's
 // number and the transpose. Steps beyond the count are left out.
-class SeqLane final : public juce::Component {
+//
+// The mouse edits it: drag a block up or down for its level (with shift:
+// its transpose), its right edge for its time, and the corner where the
+// slope begins for its crossfade.
+class SeqLane final : public juce::Component, public juce::SettableTooltipClient {
 public:
+    enum class Part { None, Level, Time, Fade };
+    enum class Param { Level, Time, Fade, Transpose };
+    struct Block {
+        float x = 0, width = 0, top = 0, fade = 0;
+    };
+    struct Hit {
+        int step = -1;
+        Part part = Part::None;
+    };
+    struct Edit {
+        Param param = Param::Level;
+        int value = 0;
+    };
+
+    SeqLane();
     void set(const m100::WaveSeq& s);
     void paint(juce::Graphics&) override;
+    void mouseMove(const juce::MouseEvent&) override;
+    void mouseDown(const juce::MouseEvent&) override;
+    void mouseDrag(const juce::MouseEvent&) override;
+    void mouseUp(const juce::MouseEvent&) override;
 
-    // The part of the lane's width each step takes (public for the tests).
+    // A step's parameter gets a new value (step from 0), between the start
+    // and the end of a gesture.
+    std::function<void(int step, Param, int value)> onEdit;
+    std::function<void(int step, Param, bool begin)> onGesture;
+
+    // The geometry, public for the tests. `area` is where the blocks stand.
     static std::vector<double> widths(const m100::WaveSeq& s);
+    static std::vector<Block> blocks(const m100::WaveSeq& s, juce::Rectangle<float> area);
+    static Hit hit(const m100::WaveSeq& s, juce::Rectangle<float> area, juce::Point<float> at);
+    // What dragging from `down` to `now` sets, for the sequence as it was
+    // when the mouse went down.
+    static Edit drag(const m100::WaveSeq& s, juce::Rectangle<float> area, Hit h, juce::Point<float> down,
+                     juce::Point<float> now, bool shift);
 
 private:
-    m100::WaveSeq seq_;
+    juce::Rectangle<float> area() const { return getLocalBounds().toFloat().reduced(1.0f).reduced(5.0f, 4.0f); }
+
+    m100::WaveSeq seq_, atDown_;
     bool valid_ = false;
+    Hit held_;
+    Param heldParam_ = Param::Level;
+    bool gesture_ = false;
 };
 
 class Wheel final : public juce::Component {

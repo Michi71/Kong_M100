@@ -108,6 +108,114 @@ void Lcd::paint(juce::Graphics& g) {
 
 // ---- EG
 
+EgGraph::EgGraph() {
+    setTooltip("Drag a point: up and down its level, sideways the time that leads to it");
+}
+
+std::vector<juce::Point<float>> EgGraph::points(const m100::EgParams& p, bool bipolar, juce::Rectangle<float> a) {
+    // segment widths follow sqrt(seconds) so short and long times stay visible
+    auto w = [](int t) { return std::sqrt(m100::curves::egSeconds(t)) + 0.02; };
+    const double ws[5] = {w(p.attackTime), w(p.decayTime), w(p.slopeTime), 0.6, w(p.releaseTime)};
+    double total = 0;
+    for (double x : ws) total += x;
+    const double lv[6] = {p.startLevel / 99.0, p.attackLevel / 99.0, p.breakLevel / 99.0,
+                          p.sustainLevel / 99.0, p.sustainLevel / 99.0, p.releaseLevel / 99.0};
+    auto yOf = [&](double l) {
+        return bipolar ? a.getCentreY() - static_cast<float>(l) * a.getHeight() / 2.0f
+                       : a.getBottom() - static_cast<float>(std::max(0.0, l)) * a.getHeight();
+    };
+    std::vector<juce::Point<float>> pts{{a.getX(), yOf(lv[0])}};
+    double run = 0;
+    for (int i = 0; i < 5; ++i) {
+        run += ws[i];
+        pts.emplace_back(a.getX() + static_cast<float>(run / total) * a.getWidth(), yOf(lv[i + 1]));
+    }
+    return pts;
+}
+
+int EgGraph::hit(const m100::EgParams& p, bool bipolar, juce::Rectangle<float> a, juce::Point<float> at) {
+    const auto pts = points(p, bipolar, a);
+    int best = -1;
+    float nearest = 9.0f;  // the reach of a point, in pixels
+    for (int i = 0; i < static_cast<int>(pts.size()); ++i) {
+        // the amplifier's start and the end of its release are fixed
+        if (!bipolar && i == 0) continue;
+        const float d = pts[static_cast<std::size_t>(i)].getDistanceFrom(at);
+        if (d < nearest) { nearest = d; best = i; }
+    }
+    return best;
+}
+
+EgGraph::Edit EgGraph::drag(const m100::EgParams& p, bool bipolar, juce::Rectangle<float> a, int index,
+                            juce::Point<float> down, juce::Point<float> now) {
+    Edit e;
+    struct Time { Param param; int value; };
+    struct Level { Param param; int value; };
+    const Time times[6] = {{Param::AttackTime, -1}, {Param::AttackTime, p.attackTime}, {Param::DecayTime, p.decayTime},
+                           {Param::SlopeTime, p.slopeTime}, {Param::SlopeTime, -1}, {Param::ReleaseTime, p.releaseTime}};
+    const Level levels[6] = {{Param::StartLevel, p.startLevel},     {Param::AttackLevel, p.attackLevel},
+                             {Param::BreakLevel, p.breakLevel},     {Param::SustainLevel, p.sustainLevel},
+                             {Param::SustainLevel, p.sustainLevel}, {Param::ReleaseLevel, p.releaseLevel}};
+    if (index < 0 || index > 5) return e;
+    const auto i = static_cast<std::size_t>(index);
+    if (times[i].value >= 0) {
+        e.hasTime = true;
+        e.time = times[i].param;
+        e.timeValue = std::clamp(times[i].value + static_cast<int>(std::lround((now.x - down.x) / 2.0f)), 0, 99);
+    }
+    // the amplifier starts and ends at nothing
+    if (bipolar || (index != 0 && index != 5)) {
+        const float range = bipolar ? a.getHeight() / 2.0f : a.getHeight();
+        e.hasLevel = true;
+        e.level = levels[i].param;
+        e.levelValue = std::clamp(static_cast<int>(std::lround(static_cast<float>(levels[i].value) + (down.y - now.y) / range * 99.0f)),
+                                  bipolar ? -99 : 0, 99);
+    }
+    return e;
+}
+
+void EgGraph::mouseMove(const juce::MouseEvent& e) {
+    const int h = hit(p_, bipolar_, area(), e.position);
+    if (h == hover_) return;
+    hover_ = h;
+    setMouseCursor(h >= 0 ? juce::MouseCursor::DraggingHandCursor : juce::MouseCursor::NormalCursor);
+    repaint();
+}
+
+void EgGraph::mouseExit(const juce::MouseEvent&) {
+    if (held_ >= 0 || hover_ < 0) return;
+    hover_ = -1;
+    repaint();
+}
+
+void EgGraph::mouseDown(const juce::MouseEvent& e) {
+    held_ = hover_ = hit(p_, bipolar_, area(), e.position);
+    atDown_ = p_;
+    begun_ = {};
+    repaint();
+}
+
+void EgGraph::mouseDrag(const juce::MouseEvent& e) {
+    if (held_ < 0) return;
+    const Edit ed = drag(atDown_, bipolar_, area(), held_, e.mouseDownPosition, e.position);
+    if (!begun_.hasTime && !begun_.hasLevel) {
+        begun_ = ed;
+        if (onGesture && ed.hasTime) onGesture(ed.time, true);
+        if (onGesture && ed.hasLevel) onGesture(ed.level, true);
+    }
+    if (onEdit && ed.hasTime) onEdit(ed.time, ed.timeValue);
+    if (onEdit && ed.hasLevel) onEdit(ed.level, ed.levelValue);
+}
+
+void EgGraph::mouseUp(const juce::MouseEvent& e) {
+    if (onGesture && begun_.hasTime) onGesture(begun_.time, false);
+    if (onGesture && begun_.hasLevel) onGesture(begun_.level, false);
+    begun_ = {};
+    held_ = -1;
+    hover_ = hit(p_, bipolar_, area(), e.position);
+    repaint();
+}
+
 void EgGraph::set(const m100::EgParams& p, bool bipolar) {
     const bool same = valid_ && bipolar == bipolar_ && p.startLevel == p_.startLevel && p.attackTime == p_.attackTime &&
                       p.attackLevel == p_.attackLevel && p.decayTime == p_.decayTime && p.breakLevel == p_.breakLevel &&
@@ -124,46 +232,33 @@ void EgGraph::paint(juce::Graphics& g) {
     auto r = getLocalBounds().toFloat().reduced(1.0f);
     graphFrame(g, r);
     graphTitle(g, r, getName());
-    auto a = r.reduced(6.0f, 6.0f).withTrimmedTop(12.0f);  // the heading keeps its line
-    // segment widths follow sqrt(seconds) so short and long times stay visible
-    auto w = [](int t) { return std::sqrt(m100::curves::egSeconds(t)) + 0.02; };
-    const double ws[5] = {w(p_.attackTime), w(p_.decayTime), w(p_.slopeTime), 0.6, w(p_.releaseTime)};
-    double total = 0;
-    for (double x : ws) total += x;
-    const double lv[6] = {p_.startLevel / 99.0, p_.attackLevel / 99.0, p_.breakLevel / 99.0, p_.sustainLevel / 99.0,
-                          p_.sustainLevel / 99.0, p_.releaseLevel / 99.0};
-    auto yOf = [&](double l) {
-        return bipolar_ ? a.getCentreY() - static_cast<float>(l) * a.getHeight() / 2.0f
-                        : a.getBottom() - static_cast<float>(std::max(0.0, l)) * a.getHeight();
-    };
+    const auto a = area();  // the heading keeps its line
     if (bipolar_) {
         g.setColour(kGrid.brighter(0.2f));
         g.drawHorizontalLine(static_cast<int>(a.getCentreY()), a.getX(), a.getRight());
     }
+    const auto pts = points(p_, bipolar_, a);
     juce::Path path;
-    float x = a.getX();
-    path.startNewSubPath(x, yOf(lv[0]));
-    std::vector<juce::Point<float>> points{{x, yOf(lv[0])}};
-    for (int i = 0; i < 5; ++i) {
-        x += static_cast<float>(ws[i] / total) * a.getWidth();
-        path.lineTo(x, yOf(lv[i + 1]));
-        points.emplace_back(x, yOf(lv[i + 1]));
-    }
+    path.startNewSubPath(pts[0]);
+    for (std::size_t i = 1; i < pts.size(); ++i) path.lineTo(pts[i]);
     juce::Path fill = path;
     const float base = bipolar_ ? a.getCentreY() : a.getBottom();
-    fill.lineTo(x, base);
+    fill.lineTo(pts.back().x, base);
     fill.lineTo(a.getX(), base);
     fill.closeSubPath();
     g.setColour(kTrace.withAlpha(0.15f));
     g.fillPath(fill);
     g.setColour(kTrace);
     g.strokePath(path, juce::PathStrokeType(2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-    for (auto& pt : points) {
-        g.setColour(kText);
-        g.fillEllipse(pt.x - 2.5f, pt.y - 2.5f, 5.0f, 5.0f);
+    for (int i = 0; i < static_cast<int>(pts.size()); ++i) {
+        const auto& pt = pts[static_cast<std::size_t>(i)];
+        const bool lit = i == (held_ >= 0 ? held_ : hover_);
+        const float d = lit ? 8.0f : 5.0f;
+        g.setColour(lit ? kTrace.brighter(0.6f) : kText);
+        g.fillEllipse(pt.x - d / 2, pt.y - d / 2, d, d);
     }
     // key-off marker
-    const float off = points[4].x;
+    const float off = pts[4].x;
     g.setColour(kDim);
     g.drawVerticalLine(static_cast<int>(off), a.getY(), a.getBottom());
     g.setFont(uiFont(9.0f));
@@ -190,6 +285,55 @@ double FilterGraph::responseDb(m100::FilterMode mode, int cutoff, int resonance,
         case m100::FilterMode::HP: h = s * s / den(std::max(0.5, q)); break;
     }
     return 20.0 * std::log10(std::max(std::abs(h), 1e-9));
+}
+
+FilterGraph::FilterGraph() {
+    setTooltip("Drag: sideways the cutoff, up and down the resonance");
+    setMouseCursor(juce::MouseCursor::UpDownLeftRightResizeCursor);
+}
+
+float FilterGraph::xOf(int cutoff, juce::Rectangle<float> a) {
+    // the axis: 20 Hz .. 20 kHz, three decades
+    return a.getX() + static_cast<float>(std::log10(m100::curves::cutoffHz(cutoff) / 20.0) / 3.0) * a.getWidth();
+}
+
+FilterGraph::Edit FilterGraph::drag(m100::FilterMode mode, int, int resonance, juce::Rectangle<float> a,
+                                    juce::Point<float> down, juce::Point<float> now) {
+    Edit e;
+    // the cutoff's ten octaves, as the axis has them
+    const double octaves = static_cast<double>(now.x - a.getX()) / a.getWidth() * 3.0 / std::log10(2.0);
+    e.cutoff = std::clamp(static_cast<int>(std::lround(octaves / 10.0 * 99.0)), 0, 99);
+    e.hasResonance = mode != m100::FilterMode::Classic;
+    e.resonance =
+        std::clamp(static_cast<int>(std::lround(static_cast<float>(resonance) + (down.y - now.y) / a.getHeight() * 99.0f)), 0, 99);
+    return e;
+}
+
+void FilterGraph::mouseDown(const juce::MouseEvent&) {
+    modeAtDown_ = mode_;
+    cutoffAtDown_ = cutoff_;
+    resAtDown_ = res_;
+    gesture_ = resGesture_ = false;
+}
+
+void FilterGraph::mouseDrag(const juce::MouseEvent& e) {
+    const Edit ed = drag(modeAtDown_, cutoffAtDown_, resAtDown_, area(), e.mouseDownPosition, e.position);
+    if (!gesture_) {
+        gesture_ = true;
+        resGesture_ = ed.hasResonance;
+        if (onGesture) onGesture(Param::Cutoff, true);
+        if (onGesture && resGesture_) onGesture(Param::Resonance, true);
+    }
+    if (onEdit) onEdit(Param::Cutoff, ed.cutoff);
+    if (onEdit && resGesture_) onEdit(Param::Resonance, ed.resonance);
+}
+
+void FilterGraph::mouseUp(const juce::MouseEvent&) {
+    if (gesture_ && onGesture) {
+        onGesture(Param::Cutoff, false);
+        if (resGesture_) onGesture(Param::Resonance, false);
+    }
+    gesture_ = resGesture_ = false;
 }
 
 void FilterGraph::set(m100::FilterMode mode, int cutoff, int resonance) {
@@ -226,9 +370,16 @@ void FilterGraph::paint(juce::Graphics& g) {
     g.fillPath(fill);
     g.setColour(kTrace);
     g.strokePath(path, juce::PathStrokeType(2.0f));
+    // the handle: on the curve, at the cutoff
+    const double hz = m100::curves::cutoffHz(cutoff_);
+    const float hx = std::clamp(xOf(cutoff_, a), a.getX(), a.getRight());
+    const double hdb = std::clamp(responseDb(mode_, cutoff_, res_, hz), bottom, top);
+    const float hy = a.getY() + static_cast<float>((top - hdb) / (top - bottom)) * a.getHeight();
+    const float hd = isMouseButtonDown() ? 8.0f : 5.0f;
+    g.setColour(isMouseButtonDown() ? kTrace.brighter(0.6f) : kText);
+    g.fillEllipse(hx - hd / 2, hy - hd / 2, hd, hd);
     g.setColour(kDim);
     g.setFont(uiFont(9.0f));
-    const double hz = m100::curves::cutoffHz(cutoff_);
     g.drawText(hz >= 1000 ? juce::String(hz / 1000.0, 1) + " kHz" : juce::String(juce::roundToInt(hz)) + " Hz",
                r.reduced(8.0f, 4.0f).removeFromTop(12.0f), juce::Justification::right);
 }
@@ -263,43 +414,152 @@ void SeqLane::set(const m100::WaveSeq& s) {
     repaint();
 }
 
+SeqLane::SeqLane() {
+    setTooltip("Drag a block up or down for its level (with shift: its transpose), "
+               "its right edge for its time, the dot for its crossfade.");
+}
+
+namespace {
+constexpr float kLaneHead = 12.0f;  // room above the highest block
+}
+
+std::vector<SeqLane::Block> SeqLane::blocks(const m100::WaveSeq& s, juce::Rectangle<float> a) {
+    const auto w = widths(s);
+    const int n = static_cast<int>(w.size());
+    std::vector<Block> v;
+    float x = a.getX();
+    for (int k = 0; k < n; ++k) {
+        const auto& st = s.step[static_cast<std::size_t>(k)];
+        Block b;
+        b.x = x;
+        b.width = static_cast<float>(w[static_cast<std::size_t>(k)]) * a.getWidth();
+        b.top = a.getBottom() - std::max(0.04f, static_cast<float>(std::clamp(st.level, 0, 99)) / 99.0f) * (a.getHeight() - kLaneHead);
+        // the fade into the next step: the block's right edge leans over it
+        const bool last = k == n - 1 && s.mode == m100::SeqMode::Once;
+        b.fade = last ? 0.0f : b.width * static_cast<float>(std::clamp(st.xfade, 0, 99)) / 99.0f;
+        v.push_back(b);
+        x += b.width;
+    }
+    return v;
+}
+
+SeqLane::Hit SeqLane::hit(const m100::WaveSeq& s, juce::Rectangle<float> a, juce::Point<float> at) {
+    if (!a.expanded(4.0f).contains(at)) return {};
+    const auto bl = blocks(s, a);
+    // the crossfade's corner first: it is the smallest target
+    for (int k = 0; k < static_cast<int>(bl.size()); ++k) {
+        const Block& b = bl[static_cast<std::size_t>(k)];
+        if (at.getDistanceFrom({b.x + b.width - b.fade, b.top}) <= 7.0f) return {k, Part::Fade};
+    }
+    for (int k = 0; k < static_cast<int>(bl.size()); ++k) {
+        const Block& b = bl[static_cast<std::size_t>(k)];
+        if (std::abs(at.x - (b.x + b.width)) <= 5.0f) return {k, Part::Time};
+    }
+    for (int k = 0; k < static_cast<int>(bl.size()); ++k) {
+        const Block& b = bl[static_cast<std::size_t>(k)];
+        if (at.x >= b.x && at.x < b.x + b.width) return {k, Part::Level};
+    }
+    return {};
+}
+
+SeqLane::Edit SeqLane::drag(const m100::WaveSeq& s, juce::Rectangle<float> a, Hit h, juce::Point<float> down,
+                            juce::Point<float> now, bool shift) {
+    const auto bl = blocks(s, a);
+    if (h.step < 0 || h.step >= static_cast<int>(bl.size())) return {};
+    const auto& st = s.step[static_cast<std::size_t>(h.step)];
+    const Block& b = bl[static_cast<std::size_t>(h.step)];
+    switch (h.part) {
+        case Part::Level:
+            if (shift) return {Param::Transpose, std::clamp(st.transpose + juce::roundToInt((down.y - now.y) / 4.0f), -24, 24)};
+            return {Param::Level, std::clamp(juce::roundToInt((a.getBottom() - now.y) / (a.getHeight() - kLaneHead) * 99.0f), 0, 99)};
+        case Part::Time: {
+            // tempo: the edge follows the mouse, a unit as wide as it is
+            // drawn; free time is not drawn to scale, so two pixels a unit
+            double perUnit = 2.0;
+            if (s.sync) {
+                double total = 0;
+                for (int k = 0; k < static_cast<int>(bl.size()); ++k) total += std::max(1, s.step[static_cast<std::size_t>(k)].duration);
+                perUnit = a.getWidth() / total;
+            }
+            const int start = s.sync ? std::max(1, st.duration) : st.duration;
+            return {Param::Time, std::clamp(start + juce::roundToInt((now.x - down.x) / perUnit), s.sync ? 1 : 0, 99)};
+        }
+        case Part::Fade:
+            return {Param::Fade, std::clamp(juce::roundToInt((b.x + b.width - now.x) / std::max(1.0f, b.width) * 99.0f), 0, 99)};
+        case Part::None: break;
+    }
+    return {};
+}
+
+void SeqLane::mouseMove(const juce::MouseEvent& e) {
+    switch (hit(seq_, area(), e.position).part) {
+        case Part::Level: setMouseCursor(juce::MouseCursor::UpDownResizeCursor); break;
+        case Part::Time:
+        case Part::Fade: setMouseCursor(juce::MouseCursor::LeftRightResizeCursor); break;
+        case Part::None: setMouseCursor(juce::MouseCursor::NormalCursor); break;
+    }
+}
+
+void SeqLane::mouseDown(const juce::MouseEvent& e) {
+    held_ = hit(seq_, area(), e.position);
+    atDown_ = seq_;
+    gesture_ = false;
+}
+
+void SeqLane::mouseDrag(const juce::MouseEvent& e) {
+    if (held_.part == Part::None) return;
+    const Edit ed = drag(atDown_, area(), held_, e.mouseDownPosition, e.position, e.mods.isShiftDown());
+    // shift pressed or let go on the way: the gesture moves to the other parameter
+    if (gesture_ && ed.param != heldParam_) {
+        if (onGesture) onGesture(held_.step, heldParam_, false);
+        gesture_ = false;
+    }
+    if (!gesture_) {
+        heldParam_ = ed.param;
+        gesture_ = true;
+        if (onGesture) onGesture(held_.step, heldParam_, true);
+    }
+    if (onEdit) onEdit(held_.step, ed.param, ed.value);
+}
+
+void SeqLane::mouseUp(const juce::MouseEvent&) {
+    if (gesture_ && onGesture) onGesture(held_.step, heldParam_, false);
+    gesture_ = false;
+    held_ = {};
+}
+
 void SeqLane::paint(juce::Graphics& g) {
     auto r = getLocalBounds().toFloat().reduced(1.0f);
     g.setColour(kGraphBack);
     g.fillRoundedRectangle(r, 4.0f);
     g.setColour(juce::Colours::black.withAlpha(0.6f));
     g.drawRoundedRectangle(r, 4.0f, 1.0f);
-    const auto a = r.reduced(5.0f, 4.0f);
-    const auto w = widths(seq_);
-    const int n = static_cast<int>(w.size());
+    const auto a = area();
+    const auto bl = blocks(seq_, a);
     const juce::Colour trace = seq_.on ? kTrace : kDim;
-    float x = a.getX();
-    for (int k = 0; k < n; ++k) {
+    for (int k = 0; k < static_cast<int>(bl.size()); ++k) {
         const auto& st = seq_.step[static_cast<std::size_t>(k)];
-        const float width = static_cast<float>(w[static_cast<std::size_t>(k)]) * a.getWidth();
-        const float top = a.getBottom() - std::max(0.04f, static_cast<float>(st.level) / 99.0f) * (a.getHeight() - 12.0f);
-        // the fade into the next step: the block's right edge leans over it
-        const bool last = k == n - 1 && seq_.mode == m100::SeqMode::Once;
-        const float fade = last ? 0.0f : width * static_cast<float>(std::clamp(st.xfade, 0, 99)) / 99.0f;
+        const Block& b = bl[static_cast<std::size_t>(k)];
         juce::Path block;
-        block.startNewSubPath(x + 1.0f, a.getBottom());
-        block.lineTo(x + 1.0f, top);
-        block.lineTo(x + width - fade - 1.0f, top);
-        block.lineTo(x + width - 1.0f, a.getBottom());
+        block.startNewSubPath(b.x + 1.0f, a.getBottom());
+        block.lineTo(b.x + 1.0f, b.top);
+        block.lineTo(b.x + b.width - b.fade - 1.0f, b.top);
+        block.lineTo(b.x + b.width - 1.0f, a.getBottom());
         block.closeSubPath();
         g.setColour(trace.withAlpha(k % 2 ? 0.22f : 0.32f));
         g.fillPath(block);
         g.setColour(trace);
         g.strokePath(block, juce::PathStrokeType(1.2f));
-        // the wave's number in the block, the transpose above it
+        // the handle of the crossfade
+        g.fillEllipse(b.x + b.width - b.fade - 3.5f, b.top - 2.5f, 5.0f, 5.0f);
+        // the wave's number in the block, with the transpose
         g.setFont(m100plug::uiFont(10.0f, true));
         g.setColour(seq_.on ? juce::Colours::white.withAlpha(0.85f) : kDim);
         juce::String label(st.multisound + 1);
-        if (st.transpose != 0 && width > 34.0f) label << "  " << (st.transpose > 0 ? "+" : "") << st.transpose;
-        if (width > 14.0f)
-            g.drawText(label, juce::Rectangle<float>(x + 3.0f, a.getBottom() - 13.0f, width - 6.0f, 12.0f),
+        if (st.transpose != 0 && b.width > 34.0f) label << "  " << (st.transpose > 0 ? "+" : "") << st.transpose;
+        if (b.width > 14.0f)
+            g.drawText(label, juce::Rectangle<float>(b.x + 3.0f, a.getBottom() - 13.0f, b.width - 6.0f, 12.0f),
                        juce::Justification::left);
-        x += width;
     }
     // how the lane is read: the mode and the clock, top right
     g.setColour(kDim);

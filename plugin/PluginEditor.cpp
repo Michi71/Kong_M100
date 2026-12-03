@@ -162,6 +162,50 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     vdfEg_.setName("VDF EG");
     vdaEg_.setName("VDA EG");
     mg_.setName("MG");
+    // the step lane writes to the steps' parameters, as their knobs do
+    const auto laneParam = [this](int step, m100plug::SeqLane::Param which) -> juce::RangedAudioParameter* {
+        if (step < 0 || step >= m100::WaveSeq::kSteps) return nullptr;
+        static constexpr const char* kSuffix[] = {"_lvl", "_dur", "_xf", "_tr"};
+        return proc_.parameters().getParameter("seq" + juce::String(step + 1) + kSuffix[static_cast<int>(which)]);
+    };
+    seqLane_.onEdit = [laneParam](int step, m100plug::SeqLane::Param which, int value) {
+        if (auto* par = laneParam(step, which)) {
+            const float to = par->convertTo0to1(static_cast<float>(value));
+            if (!juce::exactlyEqual(par->getValue(), to)) par->setValueNotifyingHost(to);
+        }
+    };
+    seqLane_.onGesture = [laneParam](int step, m100plug::SeqLane::Param which, bool begin) {
+        if (auto* par = laneParam(step, which)) begin ? par->beginChangeGesture() : par->endChangeGesture();
+    };
+    // the graphs write to the parameters they show, as the knobs do
+    const auto setParam = [](juce::RangedAudioParameter* par, int value) {
+        if (par == nullptr) return;
+        const float to = par->convertTo0to1(static_cast<float>(value));
+        if (!juce::exactlyEqual(par->getValue(), to)) par->setValueNotifyingHost(to);
+    };
+    const auto gesture = [](juce::RangedAudioParameter* par, bool begin) {
+        if (par != nullptr) begin ? par->beginChangeGesture() : par->endChangeGesture();
+    };
+    const auto bindEg = [this, setParam, gesture](m100plug::EgGraph& graph, const char* prefix) {
+        const auto egParam = [this, prefix](m100plug::EgGraph::Param which) {
+            static constexpr const char* kSuffix[] = {"_sl", "_at", "_al", "_dt", "_bl", "_st", "_sus", "_rt", "_rl"};
+            return proc_.parameters().getParameter(juce::String(prefix) + kSuffix[static_cast<int>(which)]);
+        };
+        graph.onEdit = [egParam, setParam](m100plug::EgGraph::Param which, int value) { setParam(egParam(which), value); };
+        graph.onGesture = [egParam, gesture](m100plug::EgGraph::Param which, bool begin) { gesture(egParam(which), begin); };
+    };
+    bindEg(pitchEg_, "pitch_eg");
+    bindEg(vdfEg_, "vdf_eg");
+    bindEg(vdaEg_, "vda_eg");
+    const auto filterParam = [this](m100plug::FilterGraph::Param which) {
+        return proc_.parameters().getParameter(which == m100plug::FilterGraph::Param::Cutoff ? "vdf_cutoff" : "vdf_res");
+    };
+    filter_.onEdit = [filterParam, setParam](m100plug::FilterGraph::Param which, int value) {
+        setParam(filterParam(which), value);
+    };
+    filter_.onGesture = [filterParam, gesture](m100plug::FilterGraph::Param which, bool begin) {
+        gesture(filterParam(which), begin);
+    };
     pitchWheel_.onChange = [this](double v) {
         proc_.addUiMidi(juce::MidiMessage::pitchWheel(1, juce::jlimit(0, 16383, juce::roundToInt(v * 16383.0))));
     };
