@@ -457,3 +457,78 @@ TEST_CASE("X-Mod and the wave sequence reach the program from their parameters",
     CHECK(p.seq.step[7].xfade == 99);
     CHECK(p.mod.slot[7].dest == m100::ModDest::SeqRate);
 }
+
+TEST_CASE("loading a preset without X-Mod or a sequence switches both off", "[plugin][presets]") {
+    KongM100Processor p;
+    auto plain = [&](const char* id) {
+        auto* par = p.parameters().getParameter(id);
+        REQUIRE(par != nullptr);
+        return juce::roundToInt(par->convertFrom0to1(par->getValue()));
+    };
+    auto set = [&](const char* id, float v) {
+        auto* par = p.parameters().getParameter(id);
+        REQUIRE(par != nullptr);
+        par->setValueNotifyingHost(par->convertTo0to1(v));
+    };
+    const auto& bank = p.bank();
+    const int old = bank.programIndex("Perc Organ");  // a preset from before 1.2: none of the new values in its file
+    REQUIRE(old >= 0);
+    for (int round = 0; round < 2; ++round) {
+        // dial the new parameters in by hand, or by a preset that uses them
+        if (round == 0) {
+            set("osc_xmod", 2);
+            set("osc_xmod_depth", 80);
+            set("seq_on", 1);
+            set("seq_steps", 8);
+            set("seq_sync", 1);
+            set("seq3_dur", 5);
+        } else {
+            p.loadProgram(bank.programIndex("Metal Sequence"));
+        }
+        REQUIRE(plain("seq_on") == 1);
+        REQUIRE(plain("osc_xmod") != 0);
+        p.loadProgram(old);
+        CHECK(plain("osc_xmod") == 0);
+        CHECK(plain("osc_xmod_depth") == 0);
+        CHECK(plain("seq_on") == 0);
+        CHECK(plain("seq_steps") == 4);
+        CHECK(plain("seq_sync") == 0);
+        CHECK(plain("seq3_dur") == 50);
+    }
+}
+
+TEST_CASE("a session saved before 1.2 switches X-Mod and the sequence off", "[plugin][state]") {
+    // the state of 1.1: no values for the parameters that came later
+    juce::MemoryBlock old;
+    {
+        KongM100Processor a;
+        juce::MemoryBlock full;
+        a.getStateInformation(full);
+        auto xml = juce::AudioProcessor::getXmlFromBinary(full.getData(), static_cast<int>(full.getSize()));
+        REQUIRE(xml != nullptr);
+        int removed = 0;
+        for (int i = xml->getNumChildElements(); --i >= 0;) {
+            auto* c = xml->getChildElement(i);
+            const auto id = c->getStringAttribute("id");
+            if (id.startsWith("osc_xmod") || id.startsWith("seq")) {
+                xml->removeChildElement(c, true);
+                ++removed;
+            }
+        }
+        REQUIRE(removed == 30);
+        juce::AudioProcessor::copyXmlToBinary(*xml, old);
+    }
+    KongM100Processor p;
+    auto par = [&](const char* id) { return p.parameters().getParameter(id); };
+    auto plain = [&](const char* id) { return juce::roundToInt(par(id)->convertFrom0to1(par(id)->getValue())); };
+    par("osc_xmod")->setValueNotifyingHost(1.0f);
+    par("osc_xmod_depth")->setValueNotifyingHost(0.8f);
+    par("seq_on")->setValueNotifyingHost(1.0f);
+    par("seq_steps")->setValueNotifyingHost(1.0f);
+    REQUIRE(plain("seq_on") == 1);
+    p.setStateInformation(old.getData(), static_cast<int>(old.getSize()));
+    CHECK(plain("osc_xmod") == 0);
+    CHECK(plain("osc_xmod_depth") == 0);
+    CHECK(plain("seq_on") == 0);
+    CHECK(plain("seq_steps") == 4);
+}
