@@ -532,3 +532,36 @@ TEST_CASE("a session saved before 1.2 switches X-Mod and the sequence off", "[pl
     CHECK(plain("seq_on") == 0);
     CHECK(plain("seq_steps") == 4);
 }
+
+TEST_CASE("page and section buttons: exactly one of a row is lit after a click", "[plugin][editor]") {
+    KongM100Processor p;
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+    auto* k = dynamic_cast<KongM100Editor*>(ed.get());
+    REQUIRE(k != nullptr);
+    // the buttons of a radio group, in the order they were added
+    auto group = [&](int id) {
+        std::vector<juce::Button*> v;
+        std::function<void(juce::Component*)> walk = [&](juce::Component* c) {
+            if (auto* b = dynamic_cast<juce::Button*>(c))
+                if (b->getRadioGroupId() == id) v.push_back(b);
+            for (auto* child : c->getChildren()) walk(child);
+        };
+        walk(ed.get());
+        return v;
+    };
+    // what a mouse click does to a radio button (Button::internalClickCallback)
+    auto click = [](juce::Button* b) {
+        if (!b->getToggleState()) b->setToggleState(true, juce::sendNotificationSync);
+    };
+    for (int id : {43, 42}) {  // sections first: they are on the Program page
+        INFO("group " << id);
+        const auto buttons = group(id);
+        REQUIRE(buttons.size() == 4);
+        for (int i : {3, 0, 3, 1, 3, 2, 3, 3, 0}) {
+            INFO("click " << i);
+            click(buttons[static_cast<std::size_t>(i)]);
+            for (int j = 0; j < 4; ++j) CHECK(buttons[static_cast<std::size_t>(j)]->getToggleState() == (j == i));
+            if (id == 43) CHECK(static_cast<int>(k->section()) == i);
+        }
+    }
+}
