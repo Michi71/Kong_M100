@@ -282,6 +282,11 @@ public:
         filterEg_.start(own ? prog.osc2Tone.filterEg : prog.filterEg, outRate);
         ampEg_.start(own ? prog.osc2Tone.ampEg : prog.ampEg, outRate);
         mg_.start(prog.mg, outRate, static_cast<std::uint32_t>(order));
+        mg2_.start(prog.mg2, outRate, static_cast<std::uint32_t>(order) + 77u);
+        lastMg2_ = 0.0;
+        driftSeed_ = static_cast<std::uint32_t>(order) * 747796405u + 2891336453u;
+        drift_ = driftTarget_ = 0.0;
+        driftWait_ = 0;
         vdf_.reset();
         gain_ = 0.0f;
         counter_ = 0;
@@ -575,7 +580,9 @@ private:
                 case ModSource::Pressure: x = chn.pressure; break;
                 case ModSource::Slide: x = chn.slide; break;
                 case ModSource::Random: x = random_; break;
+                case ModSource::Mg2: x = lastMg2_; break;
             }
+            if (isFxDest(s.dest)) continue;  // the engine's
             mod[static_cast<std::size_t>(s.dest)] += curves::depth(s.amount) * x;
         }
         auto md = [&](ModDest d) { return mod[static_cast<std::size_t>(d)]; };
@@ -584,6 +591,20 @@ private:
         mg_.set(mgp);
         const double m = mg_.advance(kControlBlock, std::pow(8.0, std::clamp(md(ModDest::MgRate), -1.0, 1.0)));
         lastMg_ = m;
+        mg2_.set(p.mg2);
+        lastMg2_ = mg2_.advance(kControlBlock);
+        // drift: a new random target a few times a second, approached slowly
+        double drift = 0.0;
+        if (p.drift > 0) {
+            if (--driftWait_ <= 0) {
+                driftSeed_ = driftSeed_ * 1664525u + 1013904223u;
+                driftTarget_ = static_cast<double>(driftSeed_ >> 8) / 8388608.0 - 1.0;
+                driftSeed_ = driftSeed_ * 1664525u + 1013904223u;
+                driftWait_ = static_cast<int>(rate_ / kControlBlock * (0.15 + 0.35 * (driftSeed_ >> 8) / 16777216.0));
+            }
+            drift_ += (driftTarget_ - drift_) * std::min(1.0, kControlBlock * 6.0 / rate_);
+            drift = 0.2 * std::min(p.drift, 99) / 99.0 * drift_;  // semitones
+        }
 
         if (ampEg_.done() && gain_ <= 1e-6f) return false;
         if (seqCount_ > 0 && !advanceSeq(c, md(ModDest::SeqRate))) return false;
@@ -591,7 +612,7 @@ private:
         // pitch
         const double mgPitch = curves::depth(p.mgPitch) + c.modWheel * curves::depth(p.modWheelPitch);
         const double semis = 12.0 * curves::depth(p.pitchEgIntensity) * pe + 12.0 * std::min(1.0, mgPitch) * m +
-                             12.0 * md(ModDest::Pitch);
+                             12.0 * md(ModDest::Pitch) + drift;
         const double bent = std::pow(2.0, semis / 12.0);
         const double wanted = a_.baseStep * c.bend * chn.bend * bent;
         const double absolute = std::isfinite(wanted) ? std::clamp(wanted, 0.0, kMaxStep) : a_.baseStep;
@@ -628,7 +649,10 @@ private:
         }
         a_.setStep(up == 1.0 ? absolute : std::min(absolute * up, kMaxStep), spread);
         // the shaper's comb follows the pitch that is heard (in Sync, OSC 2's)
-        shaper_.set(p.shaper, hz_ * (xmod_ == XmodMode::Sync ? ratio_ : 1.0) * absolute / std::max(1e-9, a_.baseStep),
+        ShaperParams shp = p.shaper;
+        if (md(ModDest::Drive) != 0.0) shp.drive = std::clamp(shp.drive + static_cast<int>(99.0 * md(ModDest::Drive)), 0, 99);
+        if (md(ModDest::Vowel) != 0.0) shp.vowel = std::clamp(shp.vowel + static_cast<int>(99.0 * md(ModDest::Vowel)), 0, 99);
+        shaper_.set(shp, hz_ * (xmod_ == XmodMode::Sync ? ratio_ : 1.0) * absolute / std::max(1e-9, a_.baseStep),
                     rate_);
         a_.pmFrames = kPmPeriods * std::ldexp(a_.period0, -a_.level);
         if (grain_) {
@@ -733,7 +757,11 @@ private:
     float gain_ = 0.0f, gainInc_ = 0.0f;
     int counter_ = 0;
     Eg pitchEg_, filterEg_, ampEg_;
-    Mg mg_;
+    Mg mg_, mg2_;
+    double lastMg2_ = 0.0;
+    std::uint32_t driftSeed_ = 1;
+    double drift_ = 0.0, driftTarget_ = 0.0;
+    int driftWait_ = 0;
     Vdf vdf_;
     Shaper shaper_;
     bool grain_ = false, grainFresh_ = false;

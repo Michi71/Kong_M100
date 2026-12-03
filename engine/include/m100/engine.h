@@ -65,6 +65,7 @@ public:
     void setCombination(const Combination& c) noexcept {
         combi_ = c;
         effects_.configure(c.fx);
+        fxMod_ = {};
     }
     const Combination& combination() const noexcept { return combi_; }
     const Program& program() const noexcept { return combi_.timbres[0].program; }
@@ -78,9 +79,15 @@ public:
             const int n = note + t.transpose;
             if (n < 0 || n > 127) continue;
             const Program& p = t.program;
-            const double tune = p.tuneCents / 100.0;
-            const double level = curves::ampGain(t.level);
-            const float pan = static_cast<float>(std::clamp(t.pan, -50, 50)) / 50.0f;
+            // unison: the voices of a key spread in pitch and across the field
+            const int stack = p.mode == OscMode::Drum ? 1 : std::clamp(p.unison, 1, 4);
+            for (int u = 0; u < stack; ++u) {
+            const double place = stack == 1 ? 0.0 : 2.0 * u / (stack - 1) - 1.0;  // -1..1
+            const double tune = p.tuneCents / 100.0 + place * 0.25 * std::clamp(p.unisonDetune, 0, 99) / 99.0;
+            const double level = stack == 1 ? curves::ampGain(t.level) : curves::ampGain(t.level) / std::sqrt(stack);
+            const float pan = std::clamp(static_cast<float>(std::clamp(t.pan, -50, 50)) / 50.0f +
+                                             static_cast<float>(place * std::clamp(p.unisonSpread, 0, 99) / 99.0),
+                                         -1.0f, 1.0f);
             auto os = [&](double semis, int oscLevel, int delay, bool drum) {
                 return OscStart{semis, curves::ampGain(oscLevel) * level, delay, drum, note,
                                 std::clamp(channel, 0, 15), pan};
@@ -114,6 +121,7 @@ public:
                 case OscMode::Drum:
                     startOsc(t, p.osc1, os(tune, p.osc1.level, 0, true), n, velocity);
                     break;
+            }
             }
         }
     }
@@ -167,6 +175,7 @@ public:
     // (in place). The caller clears the buffers.
     void render(float* left, float* right, int frames) noexcept {
         for (auto& v : voices_) v.render(left, right, frames, controls_);
+        modulateEffects();
         effects_.process(left, right, frames);
     }
 
@@ -184,6 +193,30 @@ public:
     const Voice& voice(int i) const noexcept { return voices_[static_cast<std::size_t>(i)]; }
 
 private:
+    // The effects' destinations of the matrix (of the first timbre): balance
+    // and parameter A of both slots, from the mod wheel and aftertouch.
+    void modulateEffects() noexcept {
+        std::array<double, 4> sum{};
+        for (const ModSlot& s : combi_.timbres[0].program.mod.slot) {
+            if (!isFxDest(s.dest) || s.amount == 0) continue;
+            double x = 0.0;
+            if (s.source == ModSource::ModWheel) x = controls_.modWheel;
+            else if (s.source == ModSource::Aftertouch) x = controls_.aftertouch;
+            else continue;
+            sum[static_cast<std::size_t>(s.dest) - static_cast<std::size_t>(ModDest::Fx1Balance)] += curves::depth(s.amount) * x;
+        }
+        const std::array<int, 4> d{static_cast<int>(std::lround(100.0 * sum[0])), static_cast<int>(std::lround(100.0 * sum[1])),
+                                   static_cast<int>(std::lround(99.0 * sum[2])), static_cast<int>(std::lround(99.0 * sum[3]))};
+        if (d == fxMod_) return;
+        fxMod_ = d;
+        fx::Settings s = combi_.fx;
+        for (std::size_t k = 0; k < 2; ++k) {
+            s.slot[k].balance = std::clamp(s.slot[k].balance + d[k], 0, 100);
+            s.slot[k].a = std::clamp(s.slot[k].a + d[k + 2], 0, 99);
+        }
+        effects_.configure(s);
+    }
+
     // The first zone of a multisound that plays the note (sample and zone
     // null when there is none).
     XmodStart firstZone(int ms, int note, int velocity) const noexcept {
@@ -256,6 +289,7 @@ private:
     std::uint64_t order_ = 0;
     Combination combi_ = Combination::single(Program{});
     fx::Effects effects_;
+    std::array<int, 4> fxMod_{};  // what the matrix adds to the effects now
     Controls controls_;
     bool sustain_ = false;
 };

@@ -36,6 +36,7 @@ void addEg(std::vector<ParamSpec>& v, const char* p, const char* group, bool bip
     v.push_back({id("sus"), "Sustain Level", group, lo, 99, d.sustainLevel, {}});
     v.push_back({id("rt"), "Release Time", group, 0, 99, d.releaseTime, {}});
     if (bipolar) v.push_back({id("rl"), "Release Level", group, lo, 99, d.releaseLevel, {}});
+    v.push_back({id("loop"), "Loop", group, 0, 1, static_cast<int>(d.loop), juce::StringArray{"Off", "On"}});
 }
 
 std::vector<ParamSpec> build() {
@@ -108,6 +109,13 @@ std::vector<ParamSpec> build() {
     v.push_back({"grain_pos", "Position", "Grain", 0, 99, d.grain.position, {}});
     v.push_back({"grain_size", "Size", "Grain", 0, 99, d.grain.size, {}});
     v.push_back({"grain_spray", "Spray", "Grain", 0, 99, d.grain.spray, {}});
+    v.push_back({"uni_voices", "Voices", "Unison", 1, 4, d.unison, {}});
+    v.push_back({"uni_detune", "Detune", "Unison", 0, 99, d.unisonDetune, {}});
+    v.push_back({"uni_spread", "Spread", "Unison", 0, 99, d.unisonSpread, {}});
+    v.push_back({"drift", "Drift", "Unison", 0, 99, d.drift, {}});
+    v.push_back({"mg2_wave", "Wave", "MG 2", 0, 5, static_cast<int>(d.mg2.wave), kWaves});
+    v.push_back({"mg2_freq", "Frequency", "MG 2", 0, 99, d.mg2.frequency, {}});
+    v.push_back({"mg2_delay", "Delay", "MG 2", 0, 99, d.mg2.delay, {}});
     v.push_back({"mg_wave", "Wave", "MG", 0, 5, static_cast<int>(d.mg.wave), kWaves});
     v.push_back({"mg_freq", "Frequency", "MG", 0, 99, d.mg.frequency, {}});
     v.push_back({"mg_delay", "Delay", "MG", 0, 99, d.mg.delay, {}});
@@ -115,9 +123,10 @@ std::vector<ParamSpec> build() {
     v.push_back({"mg_vdf", "VDF Int", "MG", 0, 99, d.mgFilter, {}});
     v.push_back({"mg_wheel", "Wheel > Pitch", "MG", 0, 99, d.modWheelPitch, {}});
     const juce::StringArray sources{"-", "Pitch EG", "VDF EG", "VDA EG", "MG", "Velocity", "Key",
-                                    "Mod Wheel", "Aftertouch", "Pressure", "Slide", "Random"};
+                                    "Mod Wheel", "Aftertouch", "Pressure", "Slide", "Random", "MG 2"};
     const juce::StringArray dests{"-", "Pitch", "Cutoff", "Resonance", "Level", "Pan", "MG Rate",
-                                  "X-Mod Depth", "OSC 2 Level", "Seq Rate", "Grain Pos"};
+                                  "X-Mod Depth", "OSC 2 Level", "Seq Rate", "Grain Pos", "Drive", "Vowel",
+                                  "FX 1 Balance", "FX 2 Balance", "FX 1 A", "FX 2 A"};
     for (int k = 1; k <= m100::ModMatrix::kSlots; ++k) {
         const juce::String pre = "mod" + juce::String(k) + "_";
         const int first = (k - 1) / 2 * 2 + 1;  // two slots per row
@@ -220,6 +229,7 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
         e.releaseTime = next();
         if (bipolar) e.releaseLevel = next();
         else { e.startLevel = 0; e.releaseLevel = 0; }
+        e.loop = next() != 0;
     };
     p.mode = static_cast<m100::OscMode>(next());
     p.osc1.multisound = next();
@@ -280,6 +290,13 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
     p.grain.position = next();
     p.grain.size = next();
     p.grain.spray = next();
+    p.unison = next();
+    p.unisonDetune = next();
+    p.unisonSpread = next();
+    p.drift = next();
+    p.mg2.wave = static_cast<m100::MgWave>(next());
+    p.mg2.frequency = next();
+    p.mg2.delay = next();
     p.mg.wave = static_cast<m100::MgWave>(next());
     p.mg.frequency = next();
     p.mg.delay = next();

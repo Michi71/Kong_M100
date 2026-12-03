@@ -107,6 +107,11 @@ struct Program {
     Vintage vintage;
     ShaperParams shaper;
     Grain grain;
+    MgParams mg2{MgWave::Triangle, 40, 0};  // a source of the matrix only
+    int drift = 0;          // 0..99: slow random pitch wander, up to +-20 cents
+    int unison = 1;         // 1..4 voices per oscillator and key
+    int unisonDetune = 20;  // 0..99: the outer voices up to +-25 cents
+    int unisonSpread = 50;  // 0..99: the voices across the stereo field
     int tuneCents = 0;        // -50..50, both oscillators
     int osc2Interval = 0;     // -12..12 semitones
     int osc2Detune = 0;       // -50..50 cents

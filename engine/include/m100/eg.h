@@ -29,6 +29,7 @@ struct EgParams {
     int sustainLevel = 99;
     int releaseTime = 10;
     int releaseLevel = 0;
+    bool loop = false;  // from the sustain level back into the attack, while the key is held
 };
 
 class Eg {
@@ -41,6 +42,9 @@ public:
         rate_ = sampleRate;
         scale_ = timeScale;
         value_ = p.startLevel / 99.0;
+        // a loop needs a way to go: at least a few milliseconds of segments
+        loop_ = p.loop && (curves::egSeconds(p.attackTime) + curves::egSeconds(p.decayTime) +
+                           curves::egSeconds(p.slopeTime)) * timeScale > 0.005;
         enter(Stage::Attack);
     }
 
@@ -74,7 +78,7 @@ private:
         switch (stage_) {
             case Stage::Attack: enter(Stage::Decay); break;
             case Stage::Decay: enter(Stage::Slope); break;
-            case Stage::Slope: enter(Stage::Sustain); break;
+            case Stage::Slope: enter(loop_ ? Stage::Attack : Stage::Sustain); break;
             case Stage::Release: enter(Stage::Done); break;
             case Stage::Idle:
             case Stage::Sustain:
@@ -112,6 +116,7 @@ private:
     double rate_ = 48000.0, scale_ = 1.0;
     double value_ = 0.0, target_ = 0.0, inc_ = 0.0;
     int remaining_ = 0;
+    bool loop_ = false;
 };
 
 }  // namespace m100

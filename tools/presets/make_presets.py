@@ -481,6 +481,24 @@ PROGRAMS += [
          m1=mod(1, "VDF EG", "Grain Pos", 80),
          e=eg("vdf_eg", at=0, al=0, dt=70, bl=99, st=0, sus=99, rt=30), a=eg("vda_eg", rt=30),
          f=fx(1, "Stereo Delay", 40, 35, 40, 20), g=NO_FX2),
+    # unison, drift, the second MG, looping envelopes, the wheel on the effects
+    prog("Super Saw", "Synth", osc1_ms="Saw", uni_voices=4, uni_detune=55, uni_spread=80, drift=25,
+         vdf_mode="LP 24", vdf_cutoff=78, vdf_res=10, a=eg("vda_eg", at=5, rt=35),
+         f=fx(1, "Stereo Chorus", 20, 30, 40, 20), g=fx(2, "Hall", 55, 8, 40, 25)),
+    prog("Analog Drift", "Lead", osc_mode="Double", osc1_ms="Saw", osc2_ms="Square", osc2_detune=6, drift=70,
+         uni_voices=2, uni_detune=15, uni_spread=30, vdf_mode="LP 24", vdf_cutoff=62, vdf_res=25, vdf_eg_int=35,
+         e=eg("vdf_eg", at=0, al=99, dt=50, bl=40, st=40, sus=30, rt=25), a=eg("vda_eg", rt=20),
+         f=fx(1, "Stereo Delay", 40, 35, 40, 18), g=NO_FX2),
+    prog("Twin Wobble", "Pad", osc1_ms="Soft Saw", vdf_mode="LP 24", vdf_cutoff=55, vdf_res=30, uni_voices=2,
+         uni_detune=30, mg_freq=30, mg2_wave="Sine", mg2_freq=52, m1=mod(1, "MG", "Cutoff", 35),
+         m2=mod(2, "MG 2", "Pan", 60), m3=mod(3, "MG 2", "Cutoff", -20), a=eg("vda_eg", at=40, rt=50),
+         f=fx(1, "Hall", 60, 8, 40, 30), g=NO_FX2),
+    prog("Loop Pulse", "Synth", osc1_ms="Pulse 25%", vdf_mode="LP 24", vdf_cutoff=35, vdf_res=35, vdf_eg_int=70,
+         e=eg("vdf_eg", at=20, al=99, dt=35, bl=0, st=20, sus=0, rt=30) | {"vdf_eg_loop": "On"},
+         a=eg("vda_eg", rt=30), f=fx(1, "Stereo Delay", 45, 40, 40, 25), g=NO_FX2),
+    prog("Wheel Rotor", "Organ", osc1_ms="Organ Jazz", vdf_cutoff=85, shp_drive=25, a=eg("vda_eg", rt=10),
+         m1=mod(1, "Mod Wheel", "FX 1 A", 99), m2=mod(2, "Aftertouch", "Drive", 50),
+         f=fx(1, "Rotary Speaker", 0, 40, 50, 75), g=fx(2, "Room", 25, 5, 50, 15)),
 ]
 
 

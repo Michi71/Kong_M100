@@ -98,7 +98,7 @@ private:
     int rowsTop() const { return kHeader + (page_ == Page::Program ? kSub : 0); }
     // The Seq section has five rows under the section buttons; they are a
     // little lower so the last one clears the keyboard.
-    int rowHeight() const { return page_ == Page::Program && section_ == Section::Seq ? 78 : kRow; }
+    int rowHeight() const { return page_ == Page::Program && (section_ == Section::Seq || section_ == Section::Tone) ? 78 : kRow; }
 
     juce::TextButton modeProgram_{"PROGRAM"}, modeCombi_{"COMBI"};
     juce::ComboBox preset_;
