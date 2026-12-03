@@ -46,6 +46,10 @@ inline double depth(double i) {
 }
 
 // VDA level 0..99 -> gain: 99 = 0 dB, 0 = silent, ~-40 dB at 10.
+// Vintage converter rate 1..99: from the full 48 kHz down five octaves to
+// 1.5 kHz (0 switches the stage off).
+inline double vintageHz(double rate) { return 48000.0 * std::pow(2.0, -5.0 * clamp99(rate) / 99.0); }
+
 inline double ampGain(double level) {
     const double x = clamp99(level) / 99.0;
     return x * x;

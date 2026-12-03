@@ -41,8 +41,8 @@ public:
     enum class Page { Program, Effects, Combi, Mod };
     void showPage(Page p);  // public for the snapshot test
     // The Program page shows one section at a time, each with its graphs.
-    enum class Section { Osc, Filter, Amp, Seq, Osc2 };
-    static constexpr int kSections = 5;
+    enum class Section { Osc, Filter, Amp, Seq, Osc2, Tone };
+    static constexpr int kSections = 6;
     void showSection(Section s);
     Section section() const noexcept { return section_; }
     // Whether the control of this parameter is on the page shown now.

@@ -94,6 +94,11 @@ std::vector<ParamSpec> build() {
     v.push_back({"vdf2_eg_int", "EG Intensity", "VDF 2", -99, 99, d.osc2Tone.filterEgIntensity, {}});
     addEg(v, "vdf2_eg", "VDF 2 EG", true, d.osc2Tone.filterEg);
     addEg(v, "vda2_eg", "VDA 2 EG", false, d.osc2Tone.ampEg);
+    // the section "Tone"
+    v.push_back({"vint_bits", "Bits", "Vintage", 0, 7, 0,
+                 juce::StringArray{"Off", "16", "14", "12", "10", "8", "6", "4"}});
+    v.push_back({"vint_rate", "Rate", "Vintage", 0, 99, d.vintage.rate, {}});
+    v.push_back({"vint_noise", "Noise", "Vintage", 0, 99, d.vintage.noise, {}});
     v.push_back({"mg_wave", "Wave", "MG", 0, 5, static_cast<int>(d.mg.wave), kWaves});
     v.push_back({"mg_freq", "Frequency", "MG", 0, 99, d.mg.frequency, {}});
     v.push_back({"mg_delay", "Delay", "MG", 0, 99, d.mg.delay, {}});
@@ -251,6 +256,12 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
     p.osc2Tone.filterEgIntensity = next();
     eg(p.osc2Tone.filterEg, true);
     eg(p.osc2Tone.ampEg, false);
+    {
+        const int bits[8] = {0, 16, 14, 12, 10, 8, 6, 4};
+        p.vintage.bits = bits[juce::jlimit(0, 7, next())];
+    }
+    p.vintage.rate = next();
+    p.vintage.noise = next();
     p.mg.wave = static_cast<m100::MgWave>(next());
     p.mg.frequency = next();
     p.mg.delay = next();

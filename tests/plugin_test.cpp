@@ -77,7 +77,7 @@ TEST_CASE("the Program page shows one section at a time", "[plugin][editor]") {
     for (const auto& s : m100plug::paramSpecs()) {
         if (s.group.startsWith("FX") || s.group == "Master" || s.group.startsWith("Mod")) continue;
         int shown = 0;
-        for (auto sec : {Section::Osc, Section::Filter, Section::Amp, Section::Seq, Section::Osc2}) {
+        for (auto sec : {Section::Osc, Section::Filter, Section::Amp, Section::Seq, Section::Osc2, Section::Tone}) {
             k->showSection(sec);
             if (k->showsParameter(s.id)) ++shown;
         }
@@ -403,7 +403,7 @@ TEST_CASE("editor snapshot", "[.snapshot]") {
     if (juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT_ABOUT", {}).isNotEmpty()) k->showAbout();
     // the Program page once per section, then the other pages
     const int sections = KongM100Editor::kSections;
-    std::vector<juce::String> names{"program", "filter", "amp", "seq", "osc2"};
+    std::vector<juce::String> names{"program", "filter", "amp", "seq", "osc2", "tone"};
     for (const char* n : {"effects", "combi", "mod"}) names.push_back(n);
     REQUIRE(static_cast<int>(names.size()) == sections + 3);
     for (int i = 0; i < sections + 3; ++i) {

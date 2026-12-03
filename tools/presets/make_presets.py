@@ -451,6 +451,16 @@ PROGRAMS += [
          osc2_interval=12, osc2_level=70, a=eg("vda_eg", rt=18), osc2_own="Own", vdf2_mode="LP 24",
          vdf2_cutoff=75, c=eg("vda2_eg", at=0, al=99, dt=25, bl=0, st=0, sus=0, rt=15),
          f={"fx1_type": "Off"}, g=NO_FX2),
+    # the vintage converter: fewer bits, a lower rate, noise
+    prog("Lo-Fi Choir", "Choir", osc1_ms="Vox Ah", vint_bits="8", vint_rate=45, vint_noise=35,
+         vdf_mode="LP 24", vdf_cutoff=70, a=eg("vda_eg", at=30, rt=45),
+         f=fx(1, "Stereo Chorus", 20, 30, 40, 25), g=fx(2, "Hall", 60, 8, 40, 30)),
+    prog("8-Bit Lead", "Lead", osc1_ms="Square", vint_bits="6", vint_rate=62, mg_freq=58, mg_delay=40,
+         mg_pitch=10, a=eg("vda_eg", rt=15), f=fx(1, "Stereo Delay", 40, 35, 40, 18), g=NO_FX2),
+    prog("Dusty Bass", "Bass", osc1_ms="Saw", osc1_octave="16'", vint_bits="10", vint_rate=50, vint_noise=45,
+         vdf_mode="LP 24", vdf_cutoff=55, vdf_res=20, vdf_eg_int=30,
+         e=eg("vdf_eg", at=0, al=99, dt=40, bl=20, st=0, sus=20, rt=20), a=eg("vda_eg", rt=15),
+         f={"fx1_type": "Off"}, g=NO_FX2),
 ]
 
 

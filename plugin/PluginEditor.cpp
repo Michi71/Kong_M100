@@ -8,7 +8,8 @@
 
 namespace {
 const char* kPageNames[4] = {"Program", "Effects", "Combi", "Mod"};
-const char* kSectionNames[5] = {"Osc", "Filter", "Amp", "Seq", "Osc 2"};
+const juce::StringArray kToneGroups{"Vintage", "Shaper", "Grain", "Unison", "MG 2"};
+const char* kSectionNames[6] = {"Osc", "Filter", "Amp", "Seq", "Osc 2", "Tone"};
 const char* kTimbreCols[7] = {"Lo Key", "Hi Key", "Lo Vel", "Hi Vel", "Transp", "Level", "Pan"};
 
 // Where "M100" starts after "KONG" in the wordmark (30 px bold).
@@ -209,7 +210,8 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     }
     const char* sectionTips[kSections] = {"Oscillators and pitch EG", "VDF and its EG", "VDA, its EG and the MG",
                                           "Wave sequence: OSC 1 steps through up to eight waves",
-                                          "OSC 2's own filter and amp EG (Double programs, X-Mod Mix)"};
+                                          "OSC 2's own filter and amp EG (Double programs, X-Mod Mix)",
+                                          "The voice's character: vintage converter and more"};
     for (int i = 0; i < kSections; ++i) {
         auto& b = sectionButtons_[static_cast<std::size_t>(i)];
         b.setButtonText(kSectionNames[i]);
@@ -467,6 +469,7 @@ bool KongM100Editor::isGroupOnPage(const juce::String& group, Page p) const {
 
 KongM100Editor::Section KongM100Editor::sectionOf(const juce::String& group) {
     if (group.startsWith("VDF 2") || group.startsWith("VDA 2")) return Section::Osc2;
+    if (kToneGroups.contains(group)) return Section::Tone;
     if (group.startsWith("VDF")) return Section::Filter;
     if (group.startsWith("VDA") || group == "MG") return Section::Amp;
     if (group == "Wave Seq" || group.startsWith("Seq ")) return Section::Seq;

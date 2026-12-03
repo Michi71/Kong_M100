@@ -67,6 +67,14 @@ struct Osc2Tone {
     EgParams ampEg{0, 0, 99, 0, 99, 0, 99, 20, 0};
 };
 
+// The "vintage" converter of a voice, in front of the filter: fewer bits, a
+// lower sample rate (sample and hold) and converter noise. All 0: off.
+struct Vintage {
+    int bits = 0;   // 0: off, else 4..16
+    int rate = 0;   // 0: off, 1..99 (curves::vintageHz)
+    int noise = 0;  // 0..99
+};
+
 struct Osc {
     int multisound = 0;  // index into the engine's library
     int octave = 0;      // -1 (16'), 0 (8'), +1 (4')
@@ -78,6 +86,7 @@ struct Program {
     Osc osc1;
     Osc osc2;
     Osc2Tone osc2Tone;
+    Vintage vintage;
     int tuneCents = 0;        // -50..50, both oscillators
     int osc2Interval = 0;     // -12..12 semitones
     int osc2Detune = 0;       // -50..50 cents

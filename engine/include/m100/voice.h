@@ -249,6 +249,10 @@ public:
             syncHold_ = 0.0f;
         }
         delay_ = std::max(0, osc.delaySamples);
+        vintage_ = false;
+        holdPhase_ = 1.0;  // the first sample is taken at once
+        held_ = 0.0f;
+        noiseState_ = static_cast<std::uint32_t>(order * 2654435761u) | 1u;
         fading_ = false;
         fadeGain_ = 1.0f;
         fadeDec_ = static_cast<float>(1.0 / std::max(1.0, kStealFadeSeconds * outRate));
@@ -375,6 +379,7 @@ public:
                 syncHold_ = x;
                 x = out;
             }
+            if (vintage_) x = vintage(x);
             x = vdf_.process(x) * gain_;
             gain_ += gainInc_;
             if (fading_) {
@@ -413,6 +418,24 @@ private:
     }
 
     // The step after the current one, -1 when the sequence stays where it is.
+    // The converter stage: noise, sample and hold, quantisation.
+    float vintage(float x) noexcept {
+        if (noiseGain_ > 0.0f) {
+            noiseState_ = noiseState_ * 1664525u + 1013904223u;
+            x += noiseGain_ * (static_cast<float>(noiseState_ >> 8) * (2.0f / 16777216.0f) - 1.0f);
+        }
+        if (holdInc_ < 1.0) {
+            holdPhase_ += holdInc_;
+            if (holdPhase_ >= 1.0) {
+                holdPhase_ -= 1.0;
+                held_ = x;
+            }
+            x = held_;
+        }
+        if (bitStep_ > 0.0f) x = std::round(x / bitStep_) * bitStep_;
+        return x;
+    }
+
     // Sync: what OSC 1 sounds like at this sample (as render() mixes it).
     float syncMix(const Sinc& sinc) const noexcept {
         if (seqCount_ == 0) return a_.ended() ? 0.0f : a_.read(sinc);
@@ -562,6 +585,14 @@ private:
         }
 
         // filter: octaves above the panel cutoff
+        // the converter stage
+        const Vintage& vt = p.vintage;
+        bitStep_ = vt.bits > 0 ? std::ldexp(1.0f, 1 - std::clamp(vt.bits, 4, 16)) : 0.0f;
+        holdInc_ = vt.rate > 0 ? std::min(1.0, curves::vintageHz(vt.rate) / rate_) : 1.0;
+        // -80 dB at 1, -30 dB at 99
+        noiseGain_ = vt.noise > 0 ? static_cast<float>(std::pow(10.0, (-80.0 + 50.0 * std::min(vt.noise, 99) / 99.0) / 20.0)) : 0.0f;
+        vintage_ = bitStep_ > 0.0f || holdInc_ < 1.0 || noiseGain_ > 0.0f;
+
         const bool own = osc2_ && p.osc2Tone.own;
         const double oct = curves::depth(p.filterKbdTrack) * (note_ - 60) / 12.0 +
                            8.0 * curves::depth(own ? p.osc2Tone.filterEgIntensity : p.filterEgIntensity) * fe +
@@ -615,6 +646,10 @@ private:
     int mDelay_ = 0;
     double mBaseGain_ = 1.0, ratio_ = 1.0, hz_ = 440.0;
     float mGain_ = 0.0f, mGainInc_ = 0.0f, depth_ = 0.0f, depthInc_ = 0.0f;
+    bool vintage_ = false;
+    float bitStep_ = 0.0f, noiseGain_ = 0.0f, held_ = 0.0f;
+    double holdPhase_ = 1.0, holdInc_ = 1.0;  // the converter's clock, in samples of its rate
+    std::uint32_t noiseState_ = 1;
     double syncPhase_ = 0.0, syncInc_ = 0.0;  // OSC 2's cycle, in cycles
     float syncHold_ = 0.0f;                   // the sample held back for the polyBLEP
     bool active_ = false;
