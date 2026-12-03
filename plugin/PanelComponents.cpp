@@ -294,14 +294,11 @@ void SeqLane::paint(juce::Graphics& g) {
         // the wave's number in the block, the transpose above it
         g.setFont(m100plug::uiFont(10.0f, true));
         g.setColour(seq_.on ? juce::Colours::white.withAlpha(0.85f) : kDim);
+        juce::String label(st.multisound + 1);
+        if (st.transpose != 0 && width > 34.0f) label << "  " << (st.transpose > 0 ? "+" : "") << st.transpose;
         if (width > 14.0f)
-            g.drawText(juce::String(st.multisound + 1), juce::Rectangle<float>(x + 3.0f, a.getBottom() - 13.0f, width - 6.0f, 12.0f),
+            g.drawText(label, juce::Rectangle<float>(x + 3.0f, a.getBottom() - 13.0f, width - 6.0f, 12.0f),
                        juce::Justification::left);
-        if (st.transpose != 0 && width > 20.0f) {
-            g.setColour(kDim);
-            g.drawText((st.transpose > 0 ? "+" : "") + juce::String(st.transpose),
-                       juce::Rectangle<float>(x + 3.0f, a.getY(), width - 6.0f, 11.0f), juce::Justification::left);
-        }
         x += width;
     }
     // how the lane is read: the mode and the clock, top right

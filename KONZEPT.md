@@ -120,7 +120,16 @@ Modus „Vintage“ mit 16-Bit-Delay-RAM und Rate-Reduktion.
 8. X-Mod: OSC 2 moduliert OSC 1 in einer Stimme (Ring, Phasenmodulation, Hard Sync)
    statt selbst zu klingen
 9. Wave Sequencing: OSC 1 läuft mit Überblendungen durch bis zu acht
-   Multisounds (vorwärts, hin und her, einmal; frei oder im Host-Tempo)
+   Multisounds (vorwärts, hin und her, einmal; frei oder im Host-Tempo, auch
+   triolisch und an den Takt gebunden); jeder Schritt mit eigener
+   Transposition und eigenem Pegel
+10. OSC 2 mit eigenem Filter und eigener Lautstärke-Hüllkurve
+11. Vor dem Filter: „Vintage"-Wandler (Bits, Abtastrate, Rauschen) und Shaper
+    (Drive, auf die Note gestimmter Kamm, Formantfilter A–U)
+12. Granular: OSC 1 liest sein Sample in überlappenden Grains; die Position
+    ist von der Tonhöhe getrennt einstellbar, streubar und modulierbar
+13. Unisono (bis vier verstimmte Stimmen je Oszillator), Drift, zweiter MG,
+    Hüllkurven-Loop; Mod-Ziele im Shaper und in den Effekten
 
 ## 7. Sample-Kanon (der eigentliche Engpass)
 

@@ -10,7 +10,8 @@
 //   Level +-24 dB, Pan full left/right, MG Rate x/÷ 8, X-Mod Depth the
 //   whole range, OSC 2 Level +-24 dB (the modulator's level with X-Mod),
 //   Seq Rate x/÷ 8, Grain Pos the whole sample, Drive and Vowel the whole
-//   range, FX balance and FX parameter A the whole range.
+//   range, FX balance and FX parameter A the whole range (A not on early
+//   reflections, drive and EQ types, where it would step audibly).
 #pragma once
 
 #include <array>

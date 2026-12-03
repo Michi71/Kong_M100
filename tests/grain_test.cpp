@@ -179,3 +179,17 @@ TEST_CASE("X-Mod and the wave sequence take OSC 1 over: grains are off then", "[
         CHECK(render(b, 24000) == x);
     }
 }
+
+TEST_CASE("a grain that runs into a one-shot's end fades out instead of stopping", "[grain]") {
+    // position at the very end, long grains, and the pitch bent up after they were placed
+    auto e = engine(grains(99, 99, 0));
+    e.noteOn(60, 127);
+    std::vector<float> x = render(e, 4800);
+    e.pitchBend(12.0);
+    const auto y = render(e, 96000);
+    x.insert(x.end(), y.begin(), y.end());
+    float jump = 0;
+    for (std::size_t i = 1; i < x.size(); ++i) jump = std::max(jump, std::fabs(x[i] - x[i - 1]));
+    CHECK(jump < 0.06f);  // a 900 Hz sine at this level moves 0.04 a sample
+    CHECK(rms(x, 9600) > 0.01);
+}

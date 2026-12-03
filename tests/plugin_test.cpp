@@ -512,8 +512,8 @@ TEST_CASE("X-Mod and the wave sequence reach the program from their parameters",
     CHECK_FALSE(p.seq.triplet);
     CHECK_FALSE(p.seq.lock);
 
-    // the third clock is the triplet one; the bar lock is its own switch
-    set("seq_sync", 2);
+    // the triplet feel and the bar lock are switches of their own
+    set("seq_triplet", 1);
     set("seq_lock", 1);
     const auto t = m100plug::programFromValues(v);
     CHECK(t.seq.sync);
@@ -645,7 +645,7 @@ TEST_CASE("a session saved before 1.2 switches X-Mod and the sequence off", "[pl
                 ++removed;
             }
         }
-        REQUIRE(removed == 47);  // X-Mod 2, sequence 5 + 8 steps of 5
+        REQUIRE(removed == 48);  // X-Mod 2, sequence 6 + 8 steps of 5
         juce::AudioProcessor::copyXmlToBinary(*xml, old);
     }
     KongM100Processor p;

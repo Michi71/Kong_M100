@@ -218,7 +218,11 @@ private:
         fx::Settings s = combi_.fx;
         for (std::size_t k = 0; k < 2; ++k) {
             s.slot[k].balance = std::clamp(s.slot[k].balance + d[k], 0, 100);
-            s.slot[k].a = std::clamp(s.slot[k].a + d[k + 2], 0, 99);
+            // parameter A only where it glides or sets a rate: not the early
+            // reflections' taps (10..13) nor drive and EQ gains (28..31)
+            const int type = s.slot[k].type;
+            if (!((type >= 10 && type <= 13) || (type >= 28 && type <= 31)))
+                s.slot[k].a = std::clamp(s.slot[k].a + d[k + 2], 0, 99);
         }
         effects_.configure(s);
     }

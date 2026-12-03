@@ -459,8 +459,13 @@ private:
                 place(*r[k]);
             }
             if (!r[k]->ended()) {
-                const double w = std::sin(Sinc::kPi * grainPhase_[k]);
-                x += r[k]->read(sinc) * static_cast<float>(w * w);
+                double w = std::sin(Sinc::kPi * grainPhase_[k]);
+                w *= w;
+                // a one-shot's end inside the window (the pitch rose, or the
+                // sample is shorter than a grain): faded over its last frames
+                if (!r[k]->loop)
+                    w *= std::min(1.0, (static_cast<double>(r[k]->lv->frames) - r[k]->pos) / (64.0 * std::max(1e-9, r[k]->step)));
+                x += r[k]->read(sinc) * static_cast<float>(w);
             }
             grainPhase_[k] += grainInc_;
         }
@@ -527,15 +532,23 @@ private:
             // bar lock, once at the start: the step the song is in, and how far
             seqLock_ = false;
             if (c.beat >= 0.0 && std::isfinite(c.beat)) {
+                // counted over all the program's steps, so every key is in
+                // the same place; a step this key has no sample for passes
+                // to the next one that has
+                const int steps = std::clamp(w.steps, 1, WaveSeq::kSteps);
                 double total = 0.0;
-                for (int k = 0; k < seqCount_; ++k) total += std::max(1, w.step[static_cast<std::size_t>(slot_[static_cast<std::size_t>(k)].index)].duration);
+                for (int i = 0; i < steps; ++i) total += std::max(1, w.step[static_cast<std::size_t>(i)].duration);
                 double at = std::fmod(c.beat * (w.triplet ? 6.0 : 4.0), total);  // in units
-                int k = 0;
-                for (; k < seqCount_ - 1; ++k) {
-                    const double d = std::max(1, w.step[static_cast<std::size_t>(slot_[static_cast<std::size_t>(k)].index)].duration);
+                int step = 0;
+                for (; step < steps - 1; ++step) {
+                    const double d = std::max(1, w.step[static_cast<std::size_t>(step)].duration);
                     if (at < d) break;
                     at -= d;
                 }
+                int k = 0;
+                while (k < seqCount_ && slot_[static_cast<std::size_t>(k)].index < step) ++k;
+                if (k == seqCount_) k = 0;
+                if (slot_[static_cast<std::size_t>(k)].index != step) at = 0.0;
                 const SeqSlot& s = slot_[static_cast<std::size_t>(k)];
                 a_.start(*s.sample, s.loop, s.baseStep);
                 a_.gain = s.gain;
@@ -556,7 +569,7 @@ private:
         int dir = 1;
         const int next = nextStep(w.mode, dir);
         const WaveSeqStep& sp = w.step[static_cast<std::size_t>(slot_[static_cast<std::size_t>(seqIndex_)].index)];
-        const double dur = w.sync ? std::max(1, sp.duration) * unit
+        const double dur = w.sync ? std::max(1, sp.duration) * (w.triplet ? 10.0 : 15.0) / std::clamp(c.bpm, 20.0, 999.0)
                                   : curves::seqSeconds(sp.duration);
         const double fade = std::clamp(dur * std::clamp(sp.xfade, 0, 99) / 99.0, std::min(kMinSeqFade, dur), dur);
         seqDur_ = dur;

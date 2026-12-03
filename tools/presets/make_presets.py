@@ -502,7 +502,7 @@ PROGRAMS += [
     # sequences on the triplet clock and locked to the bar
     prog("Triplet Bells", "Bell",
          s=seq([("Bell Harm", 2, 15, 0, 99), ("Bell Harm", 2, 15, 7, 70), ("Bell Harm", 2, 15, 12, 80)],
-               sync="Tempo 1/16 T"),
+               sync="Tempo 1/16") | {"seq_triplet": "Triplet"},
          vdf_cutoff=80, a=eg("vda_eg", rt=40), f=fx(1, "Ping-Pong Delay", 50, 45, 60, 25), g=fx(2, "Hall", 50, 8, 40, 20)),
     prog("Bar Lock Pulse", "Synth",
          s=seq([("Saw", 4, 20, 0, 99), ("Square", 2, 20, 0, 70), ("Saw", 2, 20, 12, 80), ("Pulse 25%", 4, 20, 0, 85),
