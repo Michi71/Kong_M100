@@ -201,7 +201,10 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         b.setRadioGroupId(42);
         b.setClickingTogglesState(true);
         b.getProperties().set("led", true);
-        b.onClick = [this, i] { showPage(static_cast<Page>(i)); };
+        // a radio button also reports the click when another one switches it off
+        b.onClick = [this, i] {
+            if (pageButtons_[static_cast<std::size_t>(i)].getToggleState()) showPage(static_cast<Page>(i));
+        };
         plate_.addAndMakeVisible(b);
     }
     const char* sectionTips[4] = {"Oscillators and pitch EG", "VDF and its EG", "VDA, its EG and the MG",
@@ -213,7 +216,9 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         b.setClickingTogglesState(true);
         b.getProperties().set("led", true);
         b.setTooltip(sectionTips[i]);
-        b.onClick = [this, i] { showSection(static_cast<Section>(i)); };
+        b.onClick = [this, i] {
+            if (sectionButtons_[static_cast<std::size_t>(i)].getToggleState()) showSection(static_cast<Section>(i));
+        };
         plate_.addAndMakeVisible(b);
     }
     sectionButtons_[0].setToggleState(true, juce::dontSendNotification);
