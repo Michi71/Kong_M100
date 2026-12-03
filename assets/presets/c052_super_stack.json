@@ -1,0 +1,50 @@
+{
+ "category": "Layer",
+ "format": 1,
+ "fx": {
+  "fx1_a": 20,
+  "fx1_b": 30,
+  "fx1_bal": 18,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Chorus",
+  "fx2_a": 55,
+  "fx2_b": 8,
+  "fx2_bal": 22,
+  "fx2_c": 40,
+  "fx2_type": "Hall"
+ },
+ "name": "Super Stack",
+ "timbres": [
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Super Saw",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 55,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Hard Sync Lead",
+   "transpose": 12
+  },
+  {
+   "hikey": 59,
+   "hivel": 127,
+   "level": 80,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Sub Bass",
+   "transpose": -12
+  }
+ ],
+ "type": "combi"
+}

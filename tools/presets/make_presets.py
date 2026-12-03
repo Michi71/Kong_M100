@@ -647,6 +647,35 @@ COMBIS += [
 def slug(name):
     return "".join(c if c.isalnum() else "_" for c in name).strip("_").lower()
 
+# 1.3: combinations of the programs with hard sync, the shaper, the vintage
+# converter, grains, unison and the sequence's clocks.
+COMBIS += [
+    combi("Frozen Grand", "Layer", [t("Grand Piano"), t("Piano Freeze", level=60)],
+          f=fx(1, "Stereo Chorus", 20, 25, 40, 15), g=fx(2, "Concert Hall", 75, 12, 40, 30)),
+    combi("Grain Cathedral", "Layer", [t("Grain Choir", pan=-25), t("Vowel Pad", level=70, pan=25),
+                                       t("Triplet Bells", transpose=12, level=45)],
+          f=fx(1, "Ensemble", 20, 40, 40, 25), g=fx(2, "Concert Hall", 80, 15, 40, 38)),
+    combi("Super Stack", "Layer", [t("Super Saw"), t("Hard Sync Lead", transpose=12, level=55),
+                                   t("Sub Bass", hikey=59, transpose=-12, level=80)],
+          f=fx(1, "Stereo Chorus", 20, 30, 40, 18), g=fx(2, "Hall", 55, 8, 40, 22)),
+    combi("Dust & Drift", "Split", [t("Dusty Bass", hikey=54), t("Analog Drift", lokey=55)],
+          f=fx(1, "Stereo Delay", 40, 35, 40, 15), g=fx(2, "Room", 30, 5, 40, 15)),
+    combi("Lo-Fi Chapel", "Layer", [t("Lo-Fi Choir"), t("Overdrive Organ", level=55, transpose=-12)],
+          f=fx(1, "Rotary Speaker", 0, 40, 50, 35), g=fx(2, "Hall", 65, 10, 40, 30)),
+    combi("Clockwork", "Layer", [t("Bar Lock Pulse", pan=-30), t("Accent Pulse", transpose=12, level=70, pan=30),
+                                 t("Twin Wobble", level=60)],
+          f=fx(1, "Ping-Pong Delay", 50, 45, 60, 22), g=fx(2, "Hall", 50, 8, 40, 20)),
+    combi("Pulse | Scanner", "Split", [t("Loop Pulse", hikey=59), t("Hit Scanner", lokey=60)],
+          f=fx(1, "Stereo Delay", 45, 40, 40, 20), g=fx(2, "Hall", 50, 8, 40, 18)),
+    combi("Comb Vowels", "Velocity", [t("Vowel Pad", level=85), t("Comb Pluck", lovel=85, level=90)],
+          f=fx(1, "Stereo Chorus", 25, 35, 40, 22), g=fx(2, "Hall", 60, 10, 40, 28)),
+    combi("8-Bit Arcade", "Split", [t("Sync Bass", hikey=47), t("8-Bit Lead", lokey=48),
+                                    t("Octave Steps", lokey=48, level=45, transpose=12)],
+          f=fx(1, "Stereo Delay", 40, 35, 40, 18), g=NO_FX2),
+    combi("Wheel Organ & Cycle", "Layer", [t("Wheel Rotor"), t("Fifth Cycle", level=55)],
+          f=fx(1, "Rotary Speaker", 0, 40, 50, 65), g=fx(2, "Hall", 55, 10, 50, 22)),
+]
+
 
 def main(out):
     out = pathlib.Path(out)
