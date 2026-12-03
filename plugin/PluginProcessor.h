@@ -22,7 +22,8 @@ public:
     using Timbres = std::array<m100plug::TimbreSetting, m100::Combination::kTimbres>;
 
     KongM100Processor();
-    ~KongM100Processor() override = default;
+    // A host may delete the plugin on another thread than the timer's.
+    ~KongM100Processor() override { stopTimer(); }
 
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -54,6 +55,9 @@ public:
     // Controllers assigned to parameters (right click on a control); kept
     // with the session, not with a preset.
     m100plug::MidiLearn& midiLearn() noexcept { return midiLearn_; }
+    // The timer that applies learned controllers; it rests while none is
+    // armed or assigned.
+    bool learnTimerRunning() const noexcept { return isTimerRunning(); }
     // The editor's width, kept with the session (0: the default size).
     int editorWidth() const noexcept { return editorWidth_; }
     void setEditorWidth(int width) noexcept { editorWidth_ = width; }
@@ -114,6 +118,7 @@ private:
 
     juce::AudioProcessorValueTreeState apvts_;
     m100plug::MidiLearn midiLearn_{apvts_};
+    juce::CriticalSection learnTimerLock_;  // a state may arrive on any thread
     int editorWidth_ = 0;  // message thread
     std::atomic<float>* volume_ = nullptr;
     std::atomic<float>* playMode_ = nullptr;

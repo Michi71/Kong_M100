@@ -8,6 +8,7 @@
 
 #include <array>
 #include <atomic>
+#include <functional>
 #include <vector>
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -36,6 +37,12 @@ public:
     void clear(const juce::String& parameterId);
     void clearAll();
     bool any() const;
+    // A parameter is armed or a controller is assigned: only then does
+    // apply() have anything to do.
+    bool active() const { return armed_.load() >= 0 || any(); }
+    // Called by learn() and assign(), on their thread, when there is something
+    // to apply from now on.
+    std::function<void()> onActive;
     // {"cc74": "vdf_cutoff", ...}, for the session state.
     juce::var toVar() const;
     void fromVar(const juce::var& v);
