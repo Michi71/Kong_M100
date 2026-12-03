@@ -1,0 +1,29 @@
+{
+ "category": "Pad",
+ "format": 1,
+ "name": "Vowel Pad",
+ "params": {
+  "fx1_a": 20,
+  "fx1_b": 30,
+  "fx1_bal": 25,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Chorus",
+  "fx2_a": 60,
+  "fx2_b": 8,
+  "fx2_bal": 30,
+  "fx2_c": 40,
+  "fx2_type": "Hall",
+  "osc1_ms": "Saw",
+  "shp_formant": 85,
+  "shp_vowel": 20,
+  "vda_eg_al": 99,
+  "vda_eg_at": 45,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 55,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 75
+ },
+ "type": "program"
+}

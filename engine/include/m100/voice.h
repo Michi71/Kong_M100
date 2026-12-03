@@ -19,6 +19,7 @@
 #include "m100/mg.h"
 #include "m100/modmatrix.h"
 #include "m100/program.h"
+#include "m100/shaper.h"
 #include "m100/sinc.h"
 
 namespace m100 {
@@ -250,6 +251,7 @@ public:
         }
         delay_ = std::max(0, osc.delaySamples);
         vintage_ = false;
+        shaper_.reset();
         holdPhase_ = 1.0;  // the first sample is taken at once
         held_ = 0.0f;
         noiseState_ = static_cast<std::uint32_t>(order * 2654435761u) | 1u;
@@ -380,6 +382,7 @@ public:
                 x = out;
             }
             if (vintage_) x = vintage(x);
+            if (shaper_.active()) x = shaper_.process(x);
             x = vdf_.process(x) * gain_;
             gain_ += gainInc_;
             if (fading_) {
@@ -577,6 +580,9 @@ private:
             m_.setStep(mAbsolute, xmod_ == XmodMode::Ring ? spread : 1.0);
         }
         a_.setStep(up == 1.0 ? absolute : std::min(absolute * up, kMaxStep), spread);
+        // the shaper's comb follows the pitch that is heard (in Sync, OSC 2's)
+        shaper_.set(p.shaper, hz_ * (xmod_ == XmodMode::Sync ? ratio_ : 1.0) * absolute / std::max(1e-9, a_.baseStep),
+                    rate_);
         a_.pmFrames = kPmPeriods * std::ldexp(a_.period0, -a_.level);
         if (seqCount_ > 0 && xf_) {
             const double bWanted = b_.baseStep * c.bend * chn.bend * bent;
@@ -676,6 +682,7 @@ private:
     Eg pitchEg_, filterEg_, ampEg_;
     Mg mg_;
     Vdf vdf_;
+    Shaper shaper_;
 };
 
 }  // namespace m100

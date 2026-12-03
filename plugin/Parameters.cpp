@@ -99,6 +99,11 @@ std::vector<ParamSpec> build() {
                  juce::StringArray{"Off", "16", "14", "12", "10", "8", "6", "4"}});
     v.push_back({"vint_rate", "Rate", "Vintage", 0, 99, d.vintage.rate, {}});
     v.push_back({"vint_noise", "Noise", "Vintage", 0, 99, d.vintage.noise, {}});
+    v.push_back({"shp_drive", "Drive", "Shaper", 0, 99, d.shaper.drive, {}});
+    v.push_back({"shp_comb", "Comb", "Shaper", -99, 99, d.shaper.comb, {}});
+    v.push_back({"shp_comb_tune", "Comb Tune", "Shaper", -24, 24, d.shaper.combTune, {}});
+    v.push_back({"shp_formant", "Formant", "Shaper", 0, 99, d.shaper.formant, {}});
+    v.push_back({"shp_vowel", "Vowel", "Shaper", 0, 99, d.shaper.vowel, {}});
     v.push_back({"mg_wave", "Wave", "MG", 0, 5, static_cast<int>(d.mg.wave), kWaves});
     v.push_back({"mg_freq", "Frequency", "MG", 0, 99, d.mg.frequency, {}});
     v.push_back({"mg_delay", "Delay", "MG", 0, 99, d.mg.delay, {}});
@@ -262,6 +267,11 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
     }
     p.vintage.rate = next();
     p.vintage.noise = next();
+    p.shaper.drive = next();
+    p.shaper.comb = next();
+    p.shaper.combTune = next();
+    p.shaper.formant = next();
+    p.shaper.vowel = next();
     p.mg.wave = static_cast<m100::MgWave>(next());
     p.mg.frequency = next();
     p.mg.delay = next();

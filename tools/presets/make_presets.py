@@ -461,6 +461,15 @@ PROGRAMS += [
          vdf_mode="LP 24", vdf_cutoff=55, vdf_res=20, vdf_eg_int=30,
          e=eg("vdf_eg", at=0, al=99, dt=40, bl=20, st=0, sus=20, rt=20), a=eg("vda_eg", rt=15),
          f={"fx1_type": "Off"}, g=NO_FX2),
+    # the shaper: drive, a comb on the note, a vowel filter
+    prog("Vowel Pad", "Pad", osc1_ms="Saw", shp_formant=85, shp_vowel=20, vdf_cutoff=75,
+         a=eg("vda_eg", at=45, rt=55), f=fx(1, "Stereo Chorus", 20, 30, 40, 25), g=fx(2, "Hall", 60, 8, 40, 30)),
+    prog("Comb Pluck", "Pluck", osc1_ms="Digital", shp_comb=75, shp_comb_tune=12, vdf_mode="LP 24", vdf_cutoff=70,
+         vdf_eg_int=30, e=eg("vdf_eg", at=0, al=99, dt=40, bl=0, st=0, sus=0, rt=25),
+         a=eg("vda_eg", at=0, al=99, dt=60, bl=0, st=0, sus=0, rt=40),
+         f=fx(1, "Stereo Delay", 40, 35, 40, 20), g=NO_FX2),
+    prog("Overdrive Organ", "Organ", osc1_ms="Organ Full", shp_drive=70, vdf_cutoff=80, a=eg("vda_eg", rt=12),
+         f=fx(1, "Stereo Chorus", 20, 30, 40, 15), g=NO_FX2),
 ]
 
 

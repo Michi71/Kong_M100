@@ -75,6 +75,15 @@ struct Vintage {
     int noise = 0;  // 0..99
 };
 
+// The shaper of a voice, in front of its filter (m100/shaper.h). All 0: off.
+struct ShaperParams {
+    int drive = 0;     // 0..99: saturation
+    int comb = 0;      // -99..99: feedback of a comb tuned to the note
+    int combTune = 0;  // -24..24 semitones against the note
+    int formant = 0;   // 0..99: how much of the vowel filter
+    int vowel = 0;     // 0..99: A E I O U
+};
+
 struct Osc {
     int multisound = 0;  // index into the engine's library
     int octave = 0;      // -1 (16'), 0 (8'), +1 (4')
@@ -87,6 +96,7 @@ struct Program {
     Osc osc2;
     Osc2Tone osc2Tone;
     Vintage vintage;
+    ShaperParams shaper;
     int tuneCents = 0;        // -50..50, both oscillators
     int osc2Interval = 0;     // -12..12 semitones
     int osc2Detune = 0;       // -50..50 cents
