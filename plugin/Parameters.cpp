@@ -64,12 +64,14 @@ std::vector<ParamSpec> build() {
     v.push_back({"seq_sync", "Time", "Wave Seq", 0, 1, static_cast<int>(d.seq.sync), juce::StringArray{"Free", "Tempo 1/16"}});
     for (int k = 1; k <= m100::WaveSeq::kSteps; ++k) {
         const juce::String pre = "seq" + juce::String(k) + "_", n = juce::String(k) + " ";
-        const int first = (k - 1) / 3 * 3 + 1;
-        const juce::String grp = "Seq " + juce::String(first) + "-" + juce::String(juce::jmin(first + 2, m100::WaveSeq::kSteps));
+        const int first = (k - 1) / 2 * 2 + 1;
+        const juce::String grp = "Seq " + juce::String(first) + "-" + juce::String(first + 1);
         const auto& st = d.seq.step[static_cast<std::size_t>(k - 1)];
         v.push_back({pre + "ms", n + "Wave", grp, 0, msMax, juce::jmin(k, msMax), ms});  // a different wave each
         v.push_back({pre + "dur", n + "Time", grp, 0, 99, st.duration, {}});
         v.push_back({pre + "xf", n + "X-Fade", grp, 0, 99, st.xfade, {}});
+        v.push_back({pre + "tr", n + "Transp", grp, -24, 24, st.transpose, {}});
+        v.push_back({pre + "lvl", n + "Level", grp, 0, 99, st.level, {}});
     }
     v.push_back({"pitch_eg_int", "EG Intensity", "Pitch EG", -99, 99, d.pitchEgIntensity, {}});
     addEg(v, "pitch_eg", "Pitch EG", true, d.pitchEg);
@@ -218,6 +220,8 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
         st.multisound = next();
         st.duration = next();
         st.xfade = next();
+        st.transpose = next();
+        st.level = next();
     }
     p.pitchEgIntensity = next();
     eg(p.pitchEg, true);

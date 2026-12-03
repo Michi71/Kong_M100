@@ -565,7 +565,7 @@ TEST_CASE("a session saved before 1.2 switches X-Mod and the sequence off", "[pl
                 ++removed;
             }
         }
-        REQUIRE(removed == 30);
+        REQUIRE(removed == 46);  // X-Mod 2, sequence 4 + 8 steps of 5
         juce::AudioProcessor::copyXmlToBinary(*xml, old);
     }
     KongM100Processor p;

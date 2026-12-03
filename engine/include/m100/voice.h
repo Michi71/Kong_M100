@@ -207,12 +207,21 @@ public:
                 const SeqStart::Step& st = q->step[static_cast<std::size_t>(k)];
                 double ss = static_cast<double>(note) - static_cast<double>(st.zone->rootKey) +
                             st.zone->tuneCents / 100.0 + osc.semitones;
-                ss = std::isfinite(ss) ? std::clamp(ss, -kMaxSemitones, kMaxSemitones) : 0.0;
-                slot_[static_cast<std::size_t>(k)] = {st.sample, st.zone->loop && st.sample->looped(),
-                                                      st.sample->rate() / outRate * std::pow(2.0, ss / 12.0),
-                                                      static_cast<float>(std::pow(10.0, st.zone->gainDb / 20.0) / first),
-                                                      st.index};
+                // the step's own transpose and level
+                const WaveSeqStep& sp = prog.seq.step[static_cast<std::size_t>(std::clamp(st.index, 0, WaveSeq::kSteps - 1))];
+                const double up = std::clamp(sp.transpose, -24, 24);
+                ss = std::isfinite(ss) ? std::clamp(ss + up, -kMaxSemitones, kMaxSemitones) : 0.0;
+                const double base = st.sample->rate() / outRate * std::pow(2.0, ss / 12.0);
+                slot_[static_cast<std::size_t>(k)] = {
+                    st.sample, st.zone->loop && st.sample->looped(), base,
+                    static_cast<float>(std::pow(10.0, st.zone->gainDb / 20.0) / first * curves::ampGain(sp.level)),
+                    st.index, base * outRate / (hz_ * std::pow(2.0, up / 12.0))};
             }
+            // the first step sounds from the start, at its own pitch and level
+            const SeqSlot& s0 = slot_[0];
+            a_.start(*s0.sample, s0.loop, s0.baseStep);
+            a_.gain = s0.gain;
+            a_.period0 = s0.period0;
             seqIndex_ = 0;
             seqDir_ = 1;
             seqT_ = 0.0;
@@ -451,7 +460,7 @@ private:
             const SeqSlot& n = slot_[static_cast<std::size_t>(next)];
             b_.start(*n.sample, n.loop, n.baseStep);
             b_.gain = n.gain;
-            b_.period0 = b_.baseStep * rate_ / hz_;
+            b_.period0 = n.period0;
             seqNext_ = next;
             seqNextDir_ = dir;
             xf_ = true;
@@ -590,6 +599,7 @@ private:
         double baseStep = 1.0;
         float gain = 1.0f;
         int index = 0;
+        double period0 = 0.0;  // level-0 frames in one period of the step's pitch
     };
     std::array<SeqSlot, WaveSeq::kSteps> slot_{};
     int seqCount_ = 0;  // 0: no wave sequence

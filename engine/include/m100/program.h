@@ -42,6 +42,8 @@ struct WaveSeqStep {
     int multisound = 0;  // index into the engine's library
     int duration = 50;   // 0..99
     int xfade = 30;      // 0..99
+    int transpose = 0;   // -24..24 semitones against the note
+    int level = 99;      // 0..99
 };
 
 struct WaveSeq {

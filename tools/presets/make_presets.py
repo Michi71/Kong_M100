@@ -318,10 +318,15 @@ PROGRAMS += [
 
 
 def seq(steps, mode="Forward", sync="Free"):
-    """A wave sequence for OSC 1: steps are (wave, time, crossfade)."""
+    """A wave sequence for OSC 1: steps are (wave, time, crossfade) and,
+    optionally, the step's transpose in semitones and its level."""
     d = {"seq_on": "On", "seq_steps": len(steps), "seq_mode": mode, "seq_sync": sync}
-    for k, (wave, dur, xf) in enumerate(steps, 1):
+    for k, (wave, dur, xf, *more) in enumerate(steps, 1):
         d.update({f"seq{k}_ms": wave, f"seq{k}_dur": dur, f"seq{k}_xf": xf})
+        if len(more) > 0:
+            d[f"seq{k}_tr"] = more[0]
+        if len(more) > 1:
+            d[f"seq{k}_lvl"] = more[1]
     return d
 
 
@@ -420,6 +425,22 @@ PROGRAMS += [
          osc_xmod_depth=22, m1=mod(1, "Velocity", "X-Mod Depth", 35), m2=mod(2, "VDF EG", "X-Mod Depth", 30),
          e=eg("vdf_eg", at=0, al=99, dt=35, bl=0, st=0, sus=0, rt=20),
          vdf_mode="LP 24", vdf_cutoff=70, vdf_res=15, vda_vel=60, a=eg("vda_eg", rt=15), f={"fx1_type": "Off"}, g=NO_FX2),
+    # wave sequences whose steps have their own transpose and level
+    prog("Octave Steps", "Bass", osc1_octave="16'",
+         s=seq([("Saw", 2, 6, 0, 99), ("Saw", 1, 6, 12, 70), ("Square", 1, 6, 0, 85), ("Saw", 2, 6, 7, 75),
+                ("Square", 1, 6, 12, 60), ("Saw", 1, 6, 0, 90)], sync="Tempo 1/16"),
+         vdf_mode="LP 24", vdf_cutoff=55, vdf_res=35, vdf_eg_int=30,
+         e=eg("vdf_eg", at=0, al=99, dt=40, bl=20, st=0, sus=20, rt=20), a=eg("vda_eg", rt=14),
+         f=fx(1, "Stereo Delay", 40, 30, 40, 15), g=NO_FX2),
+    prog("Fifth Cycle", "Pad",
+         s=seq([("Soft Saw", 60, 80, 0, 99), ("Hollow", 60, 80, 7, 80), ("Vox Ah", 60, 80, 12, 70),
+                ("Hollow", 60, 80, 7, 80)]),
+         vdf_cutoff=65, a=eg("vda_eg", at=45, rt=55),
+         f=fx(1, "Stereo Chorus", 20, 30, 40, 25), g=fx(2, "Hall", 60, 8, 40, 30)),
+    prog("Accent Pulse", "Pluck",
+         s=seq([("Digital", 1, 10, 0, 99), ("Digital", 1, 10, 0, 45), ("Digital", 1, 10, 12, 70),
+                ("Digital", 1, 10, 0, 45)], sync="Tempo 1/16"),
+         vdf_cutoff=70, a=eg("vda_eg", rt=18), f=fx(1, "Ping-Pong Delay", 50, 45, 60, 22), g=NO_FX2),
 ]
 
 

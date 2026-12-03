@@ -582,12 +582,13 @@ void KongM100Editor::paintPlate(juce::Graphics& g) {
     int row = 0;
     for (const auto& gname : groups_) {
         if (!isGroupOnPage(gname, page_)) continue;
-        const int y = rowsTop() + row * kRow;
-        m100plug::drawPanel(g, juce::Rectangle<float>(8.0f, static_cast<float>(y + 3), static_cast<float>(kDesignWidth - 16), kRow - 6.0f),
+        const int y = rowsTop() + row * rowHeight();
+        m100plug::drawPanel(g, juce::Rectangle<float>(8.0f, static_cast<float>(y + 3), static_cast<float>(kDesignWidth - 16),
+                                                      static_cast<float>(rowHeight()) - 6.0f),
                             KongLook::kPanel);
         g.setColour(KongLook::kAccent);
         g.setFont(m100plug::uiFont(12.0f, true));
-        g.drawText(gname.toUpperCase(), 16, y, kGroupLabel - 12, kRow, juce::Justification::centredLeft);
+        g.drawText(gname.toUpperCase(), 16, y, kGroupLabel - 12, rowHeight(), juce::Justification::centredLeft);
         ++row;
     }
 }
@@ -618,9 +619,9 @@ void KongM100Editor::layout() {
         if (rowOf[static_cast<std::size_t>(gi)] < 0) continue;
         const int col = used[static_cast<std::size_t>(gi)]++;
         const int x = kGroupLabel + col * kCell;
-        const int y = rowsTop() + rowOf[static_cast<std::size_t>(gi)] * kRow + 6;
+        const int y = rowsTop() + rowOf[static_cast<std::size_t>(gi)] * rowHeight() + 6;
         c.label->setBounds(x, y, c.wide ? 2 * kCell : kCell, 14);
-        if (c.slider) c.slider->setBounds(x + 6, y + 14, kCell - 12, kRow - 24);
+        if (c.slider) c.slider->setBounds(x + 6, y + 14, kCell - 12, rowHeight() - 24);
         if (c.combo) c.combo->setBounds(x + 4, y + 30, (c.wide ? 2 * kCell : kCell) - 8, 24);
         if (c.wide) ++used[static_cast<std::size_t>(gi)];
     }

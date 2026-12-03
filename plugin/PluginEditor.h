@@ -95,6 +95,9 @@ private:
     static Section sectionOf(const juce::String& group);
     // where the rows of the current page start: under the section buttons on the Program page
     int rowsTop() const { return kHeader + (page_ == Page::Program ? kSub : 0); }
+    // The Seq section has five rows under the section buttons; they are a
+    // little lower so the last one clears the keyboard.
+    int rowHeight() const { return page_ == Page::Program && section_ == Section::Seq ? 78 : kRow; }
 
     juce::TextButton modeProgram_{"PROGRAM"}, modeCombi_{"COMBI"};
     juce::ComboBox preset_;
