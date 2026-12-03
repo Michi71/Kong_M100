@@ -79,6 +79,22 @@ private:
     int freq_ = 60;
 };
 
+// The wave sequence as a lane: a block per step, as wide as its time and as
+// high as its level, slanted where it fades into the next, with the wave's
+// number and the transpose. Steps beyond the count are left out.
+class SeqLane final : public juce::Component {
+public:
+    void set(const m100::WaveSeq& s);
+    void paint(juce::Graphics&) override;
+
+    // The part of the lane's width each step takes (public for the tests).
+    static std::vector<double> widths(const m100::WaveSeq& s);
+
+private:
+    m100::WaveSeq seq_;
+    bool valid_ = false;
+};
+
 class Wheel final : public juce::Component {
 public:
     // springBack: returns to the centre on release (pitch wheel)

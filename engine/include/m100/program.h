@@ -52,6 +52,8 @@ struct WaveSeq {
     int steps = 4;  // 1..8
     SeqMode mode = SeqMode::Forward;
     bool sync = false;  // step times in sixteenth notes of the host tempo
+    bool triplet = false;  // with sync: in triplet sixteenths (a sixth of a beat)
+    bool lock = false;     // with sync, Forward: a note joins where the song is
     std::array<WaveSeqStep, kSteps> step{};
 };
 

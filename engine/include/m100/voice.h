@@ -52,6 +52,7 @@ struct SeqStart {
         const PreparedSample* sample = nullptr;
         const Zone* zone = nullptr;
         int index = 0;  // the step in Program::seq
+        bool mute = false;  // this layer has no zone here: the step is silent
     };
     std::array<Step, WaveSeq::kSteps> step{};
     int count = 0;
@@ -153,6 +154,7 @@ struct Reader {
 struct Controls {
     double bend = 1.0;        // pitch factor, all notes
     double bpm = 120.0;       // host tempo, for tempo-synced wave sequences
+    double beat = -1.0;  // the song position in quarter notes; negative: no transport
     double modWheel = 0.0;    // 0..1
     double aftertouch = 0.0;  // 0..1, channel pressure without MPE
 
@@ -215,7 +217,8 @@ public:
                 const double base = st.sample->rate() / outRate * std::pow(2.0, ss / 12.0);
                 slot_[static_cast<std::size_t>(k)] = {
                     st.sample, st.zone->loop && st.sample->looped(), base,
-                    static_cast<float>(std::pow(10.0, st.zone->gainDb / 20.0) / first * curves::ampGain(sp.level)),
+                    st.mute ? 0.0f
+                            : static_cast<float>(std::pow(10.0, st.zone->gainDb / 20.0) / first * curves::ampGain(sp.level)),
                     st.index, base * outRate / (hz_ * std::pow(2.0, up / 12.0))};
             }
             // the first step sounds from the start, at its own pitch and level
@@ -226,6 +229,7 @@ public:
             seqIndex_ = 0;
             seqDir_ = 1;
             seqT_ = 0.0;
+            seqLock_ = prog.seq.sync && prog.seq.lock && prog.seq.mode == SeqMode::Forward;
             xf_ = xfDone_ = false;
             gA_ = 1.0f;
             gB_ = gAInc_ = gBInc_ = 0.0f;
@@ -517,6 +521,29 @@ private:
     // False when the sequence has ended (its last sample played out).
     bool advanceSeq(const Controls& c, double rateMod) noexcept {
         const WaveSeq& w = prog_->seq;
+        // seconds of one tempo unit: a sixteenth note, or a triplet sixteenth
+        const double unit = (w.triplet ? 10.0 : 15.0) / std::clamp(c.bpm, 20.0, 999.0);
+        if (seqLock_) {
+            // bar lock, once at the start: the step the song is in, and how far
+            seqLock_ = false;
+            if (c.beat >= 0.0 && std::isfinite(c.beat)) {
+                double total = 0.0;
+                for (int k = 0; k < seqCount_; ++k) total += std::max(1, w.step[static_cast<std::size_t>(slot_[static_cast<std::size_t>(k)].index)].duration);
+                double at = std::fmod(c.beat * (w.triplet ? 6.0 : 4.0), total);  // in units
+                int k = 0;
+                for (; k < seqCount_ - 1; ++k) {
+                    const double d = std::max(1, w.step[static_cast<std::size_t>(slot_[static_cast<std::size_t>(k)].index)].duration);
+                    if (at < d) break;
+                    at -= d;
+                }
+                const SeqSlot& s = slot_[static_cast<std::size_t>(k)];
+                a_.start(*s.sample, s.loop, s.baseStep);
+                a_.gain = s.gain;
+                a_.period0 = s.period0;
+                seqIndex_ = k;
+                seqT_ = at * unit;
+            }
+        }
         if (xfDone_) {
             a_ = b_;
             seqIndex_ = seqNext_;
@@ -529,7 +556,7 @@ private:
         int dir = 1;
         const int next = nextStep(w.mode, dir);
         const WaveSeqStep& sp = w.step[static_cast<std::size_t>(slot_[static_cast<std::size_t>(seqIndex_)].index)];
-        const double dur = w.sync ? std::max(1, sp.duration) * 15.0 / std::clamp(c.bpm, 20.0, 999.0)
+        const double dur = w.sync ? std::max(1, sp.duration) * unit
                                   : curves::seqSeconds(sp.duration);
         const double fade = std::clamp(dur * std::clamp(sp.xfade, 0, 99) / 99.0, std::min(kMinSeqFade, dur), dur);
         seqDur_ = dur;
@@ -720,6 +747,7 @@ private:
     };
     std::array<SeqSlot, WaveSeq::kSteps> slot_{};
     int seqCount_ = 0;  // 0: no wave sequence
+    bool seqLock_ = false;
     int seqIndex_ = 0, seqNext_ = 0, seqDir_ = 1, seqNextDir_ = 1;
     double seqT_ = 0.0, seqDur_ = 0.0;  // seconds into the step, its length
     bool xf_ = false, xfDone_ = false;

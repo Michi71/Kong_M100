@@ -509,6 +509,83 @@ TEST_CASE("X-Mod and the wave sequence reach the program from their parameters",
     CHECK(p.seq.step[7].duration == 12);
     CHECK(p.seq.step[7].xfade == 99);
     CHECK(p.mod.slot[7].dest == m100::ModDest::SeqRate);
+    CHECK_FALSE(p.seq.triplet);
+    CHECK_FALSE(p.seq.lock);
+
+    // the third clock is the triplet one; the bar lock is its own switch
+    set("seq_sync", 2);
+    set("seq_lock", 1);
+    const auto t = m100plug::programFromValues(v);
+    CHECK(t.seq.sync);
+    CHECK(t.seq.triplet);
+    CHECK(t.seq.lock);
+}
+
+TEST_CASE("the tone page's parameters reach the program", "[plugin][params]") {
+    auto v = m100plug::defaultValues();
+    auto set = [&](const char* id, int value) {
+        const int i = m100plug::indexOfSpec(id);
+        REQUIRE(i >= 0);
+        v[static_cast<std::size_t>(i)] = value;
+    };
+    const auto d = m100plug::programFromValues(v);
+    CHECK_FALSE(d.grain.on);
+    CHECK(d.unison == 1);
+    CHECK(d.drift == 0);
+    CHECK_FALSE(d.filterEg.loop);
+
+    set("grain_on", 1);
+    set("grain_pos", 33);
+    set("grain_size", 44);
+    set("grain_spray", 55);
+    set("uni_voices", 3);
+    set("uni_detune", 66);
+    set("uni_spread", 77);
+    set("drift", 88);
+    set("mg2_wave", 4);
+    set("mg2_freq", 12);
+    set("mg2_delay", 34);
+    set("vdf_eg_loop", 1);
+    set("vda2_eg_loop", 1);
+    set("mod1_src", static_cast<int>(m100::ModSource::Mg2));
+    set("mod1_dst", static_cast<int>(m100::ModDest::Fx2A));
+    const auto p = m100plug::programFromValues(v);
+    CHECK(p.grain.on);
+    CHECK(p.grain.position == 33);
+    CHECK(p.grain.size == 44);
+    CHECK(p.grain.spray == 55);
+    CHECK(p.unison == 3);
+    CHECK(p.unisonDetune == 66);
+    CHECK(p.unisonSpread == 77);
+    CHECK(p.drift == 88);
+    CHECK(p.mg2.wave == m100::MgWave::Sine);
+    CHECK(p.mg2.frequency == 12);
+    CHECK(p.mg2.delay == 34);
+    CHECK(p.filterEg.loop);
+    CHECK_FALSE(p.ampEg.loop);
+    CHECK(p.osc2Tone.ampEg.loop);
+    CHECK(p.mod.slot[0].source == m100::ModSource::Mg2);
+    CHECK(p.mod.slot[0].dest == m100::ModDest::Fx2A);
+}
+
+TEST_CASE("the step lane gives each step its share of the width", "[plugin][editor]") {
+    m100::WaveSeq s;
+    s.steps = 3;
+    s.sync = true;
+    s.step[0].duration = 4;
+    s.step[1].duration = 2;
+    s.step[2].duration = 2;
+    const auto w = m100plug::SeqLane::widths(s);
+    REQUIRE(w.size() == 3);
+    CHECK(std::abs(w[0] - 0.5) < 1e-9);
+    CHECK(std::abs(w[1] - 0.25) < 1e-9);
+    // free time: longer steps are wider, and the widths fill the lane
+    s.sync = false;
+    s.step[0].duration = 90;
+    s.step[1].duration = 10;
+    const auto f = m100plug::SeqLane::widths(s);
+    CHECK(f[0] > f[1]);
+    CHECK(std::abs(f[0] + f[1] + f[2] - 1.0) < 1e-9);
 }
 
 TEST_CASE("loading a preset without X-Mod or a sequence switches both off", "[plugin][presets]") {
@@ -568,7 +645,7 @@ TEST_CASE("a session saved before 1.2 switches X-Mod and the sequence off", "[pl
                 ++removed;
             }
         }
-        REQUIRE(removed == 46);  // X-Mod 2, sequence 4 + 8 steps of 5
+        REQUIRE(removed == 47);  // X-Mod 2, sequence 5 + 8 steps of 5
         juce::AudioProcessor::copyXmlToBinary(*xml, old);
     }
     KongM100Processor p;

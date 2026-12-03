@@ -338,3 +338,94 @@ TEST_CASE("transposed steps under PM and Sync stay finite and bounded", "[wavese
         CHECK(rms(x, 4800) > 0.01);
     }
 }
+
+TEST_CASE("tempo in triplets: three steps where two sixteenths were", "[waveseq]") {
+    auto p = seq(2, 3, 0);  // three triplet sixteenths: an eighth note each
+    p.seq.sync = true;
+    p.seq.triplet = true;
+    auto e = engine(p);
+    e.tempo(120.0);
+    e.noteOn(60, 100);
+    const auto x = render(e, 48000);
+    CHECK(waveAt(x, 0.25 - 0.04) == 0);
+    CHECK(waveAt(x, 0.25 + 0.04) == 1);
+    CHECK(waveAt(x, 0.50 + 0.04) == 0);
+}
+
+TEST_CASE("bar lock: a note joins the sequence where the song is", "[waveseq]") {
+    auto p = seq(4, 4, 0);  // four quarter notes: one bar
+    p.seq.sync = true;
+    p.seq.lock = true;
+    const auto first = [&](double beat) {
+        auto e = engine(p);
+        e.tempo(120.0);
+        e.transport(beat);
+        e.noteOn(60, 100);
+        return render(e, 48000);
+    };
+    // on the bar line: step 1; a quarter note before the next one: step 4,
+    // and step 1 follows on the line
+    CHECK(waveAt(first(8.0), 0.1) == 0);
+    const auto late = first(7.0);
+    CHECK(waveAt(late, 0.1) == 3);
+    CHECK(waveAt(late, 0.5 + 0.06) == 0);
+    // in the middle of step 2: it changes when the song does
+    const auto mid = first(5.5);
+    CHECK(waveAt(mid, 0.1) == 1);
+    CHECK(waveAt(mid, 0.25 + 0.06) == 2);
+
+    // two notes struck apart are in step
+    auto e = engine(p);
+    e.tempo(120.0);
+    e.transport(0.0);
+    e.noteOn(60, 100);
+    render(e, 36000);  // a beat and a half
+    e.noteOff(60);
+    render(e, 2400);
+    e.noteOn(60, 100);
+    const auto x = render(e, 24000);
+    CHECK(waveAt(x, 0.05) == 1);
+    CHECK(waveAt(x, 0.2 + 0.06) == 2);  // beat 2 comes 0.2 s after the second note
+
+    // the transport stopped, or the lock off: from the first step as before
+    CHECK(waveAt(first(-1.0), 0.1) == 0);
+    p.seq.lock = false;
+    CHECK(waveAt(first(7.0), 0.1) == 0);
+}
+
+TEST_CASE("every zone of a step sounds, not only the first", "[waveseq]") {
+    // multisound 0: two zones on the key (C4 and its third harmonic);
+    // multisound 1: one zone (the second harmonic)
+    auto two = std::make_shared<m100::Instrument>();
+    two->samples.emplace_back(tone(kC4, true));
+    two->samples.emplace_back(tone(kC4 * 3, true));
+    m100::Zone z;
+    two->zones.push_back(z);
+    z.sample = 1;
+    two->zones.push_back(z);
+    m100::Engine e;
+    e.prepare(kRate, 256);
+    e.setLibrary({two, single(tone(kC4 * 2, true))});
+    auto p = seq(2, 4, 0);
+    p.seq.step[1].multisound = 1;
+    p.seq.sync = true;
+    e.setProgram(p);
+    e.tempo(120.0);
+    e.noteOn(60, 100);
+    const auto x = render(e, 72000);
+    const auto at = [&](double seconds, int harmonic) {
+        const auto mid = static_cast<std::ptrdiff_t>(seconds * kRate);
+        const std::vector<float> w(x.begin() + mid - 1024, x.begin() + mid + 1024);
+        return toneLevel(w, kC4 * harmonic, kRate);
+    };
+    // step 1: both zones; step 2: its one zone, once; then both again
+    CHECK(at(0.25, 1) > 0.1);
+    CHECK(at(0.25, 3) > 0.1);
+    CHECK(at(0.75, 2) > 0.1);
+    CHECK(at(0.75, 2) < 1.5 * at(0.25, 1));
+    CHECK(at(0.75, 3) < 0.01);
+    CHECK(at(1.25, 3) > 0.1);
+    e.noteOff(60);
+    render(e, 48000);
+    CHECK(e.activeVoices() == 0);
+}

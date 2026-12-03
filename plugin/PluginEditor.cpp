@@ -154,7 +154,8 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     about_.setMouseCursor(juce::MouseCursor::PointingHandCursor);
     about_.onClick = [this] { showAbout(); };
     plate_.addAndMakeVisible(about_);
-    for (auto* gph : std::initializer_list<juce::Component*>{&pitchEg_, &vdfEg_, &vdaEg_, &filter_, &mg_}) plate_.addChildComponent(gph);
+    for (auto* gph : std::initializer_list<juce::Component*>{&pitchEg_, &vdfEg_, &vdaEg_, &filter_, &mg_, &seqLane_})
+        plate_.addChildComponent(gph);
     // the names are the headings the graphs show
     pitchEg_.setName("Pitch EG");
     filter_.setName("VDF response");
@@ -506,6 +507,7 @@ void KongM100Editor::showPage(Page p) {
     vdfEg_.setVisible(prog && section_ == Section::Filter);
     vdaEg_.setVisible(prog && section_ == Section::Amp);
     mg_.setVisible(prog && section_ == Section::Amp);
+    seqLane_.setVisible(prog && section_ == Section::Seq);
     for (auto& row : rows_) {
         row.on.setVisible(p == Page::Combi);
         row.program.setVisible(p == Page::Combi);
@@ -668,6 +670,13 @@ void KongM100Editor::layout() {
         vdfEg_.setBounds(right);
         vdaEg_.setBounds(left);
         mg_.setBounds(right);
+        // the step lane: beside the controls of the sequence's own row
+        const int gi = groups_.indexOf("Wave Seq");
+        if (gi >= 0 && rowOf[static_cast<std::size_t>(gi)] >= 0) {
+            const int x = kGroupLabel + used[static_cast<std::size_t>(gi)] * kCell + 10;
+            seqLane_.setBounds(x, rowsTop() + rowOf[static_cast<std::size_t>(gi)] * rowHeight() + 8, kDesignWidth - 18 - x,
+                               rowHeight() - 16);
+        }
     }
 }
 
@@ -779,6 +788,7 @@ void KongM100Editor::updateGraphs() {
     vdaEg_.set(p.ampEg, false);
     filter_.set(p.filterMode, p.cutoff, p.resonance);
     mg_.set(p.mg.wave, p.mg.frequency);
+    seqLane_.set(p.seq);
 }
 
 void KongM100Editor::updateLcd() {

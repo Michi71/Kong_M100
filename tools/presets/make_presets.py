@@ -499,6 +499,16 @@ PROGRAMS += [
     prog("Wheel Rotor", "Organ", osc1_ms="Organ Jazz", vdf_cutoff=85, shp_drive=25, a=eg("vda_eg", rt=10),
          m1=mod(1, "Mod Wheel", "FX 1 A", 99), m2=mod(2, "Aftertouch", "Drive", 50),
          f=fx(1, "Rotary Speaker", 0, 40, 50, 75), g=fx(2, "Room", 25, 5, 50, 15)),
+    # sequences on the triplet clock and locked to the bar
+    prog("Triplet Bells", "Bell",
+         s=seq([("Bell Harm", 2, 15, 0, 99), ("Bell Harm", 2, 15, 7, 70), ("Bell Harm", 2, 15, 12, 80)],
+               sync="Tempo 1/16 T"),
+         vdf_cutoff=80, a=eg("vda_eg", rt=40), f=fx(1, "Ping-Pong Delay", 50, 45, 60, 25), g=fx(2, "Hall", 50, 8, 40, 20)),
+    prog("Bar Lock Pulse", "Synth",
+         s=seq([("Saw", 4, 20, 0, 99), ("Square", 2, 20, 0, 70), ("Saw", 2, 20, 12, 80), ("Pulse 25%", 4, 20, 0, 85),
+                ("Square", 4, 20, 7, 75)], sync="Tempo 1/16") | {"seq_lock": "On"},
+         vdf_mode="LP 24", vdf_cutoff=60, vdf_res=25, a=eg("vda_eg", rt=20),
+         f=fx(1, "Stereo Delay", 40, 35, 40, 20), g=NO_FX2),
 ]
 
 

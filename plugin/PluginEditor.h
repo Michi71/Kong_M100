@@ -127,6 +127,7 @@ private:
     m100plug::EgGraph pitchEg_, vdfEg_, vdaEg_;
     m100plug::FilterGraph filter_;
     m100plug::MgGraph mg_;
+    m100plug::SeqLane seqLane_;
     m100plug::Wheel pitchWheel_{true}, modWheel_{false};
     m100plug::ProgramReader reader_;
     std::vector<int> lastValues_;

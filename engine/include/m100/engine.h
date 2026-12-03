@@ -27,6 +27,7 @@ namespace m100 {
 class Engine {
 public:
     static constexpr int kMaxVoices = 64;            // polyphony (oscillators)
+    static constexpr int kSeqLayers = 4;  // zones of a key a wave sequence plays at once
     static constexpr int kPool = kMaxVoices + 16;    // room for stolen voices to fade
 
     void prepare(double sampleRate, int maxBlock) noexcept {
@@ -164,6 +165,10 @@ public:
 
     // 0..1
     void tempo(double bpm) noexcept { controls_.bpm = std::isfinite(bpm) && bpm > 0.0 ? bpm : 120.0; }
+    // The song position in quarter notes at the next render (bar lock of the
+    // wave sequence); negative when the transport is stopped. It runs on
+    // with the tempo until it is set again.
+    void transport(double beat) noexcept { controls_.beat = std::isfinite(beat) ? beat : -1.0; }
     void modWheel(double v) noexcept { controls_.modWheel = std::clamp(v, 0.0, 1.0); }
 
     void allNotesOff() noexcept {
@@ -177,6 +182,7 @@ public:
         for (auto& v : voices_) v.render(left, right, frames, controls_);
         modulateEffects();
         effects_.process(left, right, frames);
+        if (controls_.beat >= 0.0) controls_.beat += frames * controls_.bpm / (60.0 * sampleRate_);
     }
 
     const fx::Effects& effects() const noexcept { return effects_; }
@@ -219,13 +225,17 @@ private:
 
     // The first zone of a multisound that plays the note (sample and zone
     // null when there is none).
-    XmodStart firstZone(int ms, int note, int velocity) const noexcept {
+    XmodStart firstZone(int ms, int note, int velocity) const noexcept { return nthZone(ms, note, velocity, 0); }
+
+    // The n-th zone (from 0) of a multisound that plays the note.
+    XmodStart nthZone(int ms, int note, int velocity, int n) const noexcept {
         XmodStart x;
         const Instrument* inst = multisound(ms);
         if (!inst) return x;
         for (const Zone& z : inst->zones) {
             if (!z.matches(note, velocity)) continue;
             if (z.sample < 0 || z.sample >= static_cast<int>(inst->samples.size())) continue;
+            if (n-- > 0) continue;
             x.sample = &inst->samples[static_cast<std::size_t>(z.sample)];
             x.zone = &z;
             break;
@@ -237,14 +247,24 @@ private:
                   const XmodStart* x = nullptr, const WaveSeq* seq = nullptr) noexcept {
         if (seq) {
             // a wave sequence: one voice that reads the steps' samples in turn
-            SeqStart q;
-            for (int k = 0; k < std::clamp(seq->steps, 1, WaveSeq::kSteps); ++k) {
-                const XmodStart z = firstZone(seq->step[static_cast<std::size_t>(k)].multisound, note, velocity);
-                if (z.sample) q.step[static_cast<std::size_t>(q.count++)] = {z.sample, z.zone, k};
+            // A multisound with several zones on the key (layers) gets a
+            // voice per layer; a step with fewer zones is silent in the rest.
+            for (int layer = 0; layer < kSeqLayers; ++layer) {
+                SeqStart q;
+                bool any = false;
+                for (int k = 0; k < std::clamp(seq->steps, 1, WaveSeq::kSteps); ++k) {
+                    const int ms = seq->step[static_cast<std::size_t>(k)].multisound;
+                    XmodStart z = nthZone(ms, note, velocity, layer);
+                    const bool mute = !z.sample;
+                    if (mute) z = firstZone(ms, note, velocity);
+                    if (!z.sample) continue;  // nothing on this key: the step is left out
+                    any = any || !mute;
+                    q.step[static_cast<std::size_t>(q.count++)] = {z.sample, z.zone, k, mute};
+                }
+                if (!any) break;
+                allocate().start(*q.step[0].sample, *q.step[0].zone, t.program, os, note, velocity, sampleRate_,
+                                 ++order_, x, &q);
             }
-            if (q.count == 0) return;
-            allocate().start(*q.step[0].sample, *q.step[0].zone, t.program, os, note, velocity, sampleRate_, ++order_,
-                             x, &q);
             return;
         }
         const Instrument* inst = multisound(o.multisound);

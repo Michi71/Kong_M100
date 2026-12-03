@@ -62,7 +62,9 @@ std::vector<ParamSpec> build() {
     v.push_back({"seq_steps", "Steps", "Wave Seq", 1, m100::WaveSeq::kSteps, d.seq.steps, {}});
     v.push_back({"seq_mode", "Direction", "Wave Seq", 0, 2, static_cast<int>(d.seq.mode),
                  juce::StringArray{"Forward", "Ping-Pong", "Once"}});
-    v.push_back({"seq_sync", "Time", "Wave Seq", 0, 1, static_cast<int>(d.seq.sync), juce::StringArray{"Free", "Tempo 1/16"}});
+    v.push_back({"seq_sync", "Time", "Wave Seq", 0, 2, static_cast<int>(d.seq.sync) * (1 + static_cast<int>(d.seq.triplet)),
+                 juce::StringArray{"Free", "Tempo 1/16", "Tempo 1/16 T"}});
+    v.push_back({"seq_lock", "Bar Lock", "Wave Seq", 0, 1, static_cast<int>(d.seq.lock), juce::StringArray{"Off", "On"}});
     for (int k = 1; k <= m100::WaveSeq::kSteps; ++k) {
         const juce::String pre = "seq" + juce::String(k) + "_", n = juce::String(k) + " ";
         const int first = (k - 1) / 2 * 2 + 1;
@@ -247,7 +249,10 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
     p.seq.on = next() == 1;
     p.seq.steps = next();
     p.seq.mode = static_cast<m100::SeqMode>(next());
-    p.seq.sync = next() == 1;
+    const int seqTime = next();
+    p.seq.sync = seqTime >= 1;
+    p.seq.triplet = seqTime == 2;
+    p.seq.lock = next() == 1;
     for (auto& st : p.seq.step) {
         st.multisound = next();
         st.duration = next();
