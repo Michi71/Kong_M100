@@ -1,4 +1,4 @@
-# Kong M100 1.2.1
+# Kong M100 1.2.2
 
 A ROM-free sample-and-synthesis workstation synthesizer in the spirit of the
 late-80s classics, as VST3, AU (macOS), CLAP and a standalone app (macOS,
@@ -17,9 +17,16 @@ Linux; Windows standalone opt-in).
 - 21 factory programs that use both (P101 to P121, filed under their
   categories).
 
-## Fixed in 1.2.1
+## Fixed in 1.2.2
 - Page and section buttons: after a click only that button is lit. Before,
   the button of the page or section left behind could stay lit as well.
+- The timer that applies learned MIDI controllers only runs while a
+  controller is armed or assigned. Before, it ran all the time and kept the
+  plugin's event queue busy; on Linux, hosts built with a JUCE from before
+  September 2026 could then crash when they unloaded the plugin.
+
+1.2.1 was tagged but never published: its Linux build failed the plugin
+validator with that crash.
 
 Sessions and presets of 1.0.x, 1.1.0 and 1.2.0 load unchanged; those from
 before 1.2 have X-Mod and the sequence off.
@@ -52,9 +59,9 @@ Kong M100 is not affiliated with or endorsed by Korg Inc.
 ## Download and install
 | Platform | File | Formats |
 |---|---|---|
-| macOS (Apple silicon + Intel) | KongM100-1.1.0-macOS.zip | VST3, AU, CLAP, Standalone |
-| Windows | KongM100-1.1.0-Windows.zip | VST3, CLAP |
-| Linux | KongM100-1.1.0-Linux.zip | VST3, CLAP, Standalone |
+| macOS (Apple silicon + Intel) | KongM100-1.2.2-macOS.zip | VST3, AU, CLAP, Standalone |
+| Windows | KongM100-1.2.2-Windows.zip | VST3, CLAP |
+| Linux | KongM100-1.2.2-Linux.zip | VST3, CLAP, Standalone |
 
 Unzip and copy the plugins into your plug-in folders:
 - macOS: `~/Library/Audio/Plug-Ins/VST3`, `.../Components` (AU), `.../CLAP`;
