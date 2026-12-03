@@ -77,7 +77,7 @@ TEST_CASE("the Program page shows one section at a time", "[plugin][editor]") {
     for (const auto& s : m100plug::paramSpecs()) {
         if (s.group.startsWith("FX") || s.group == "Master" || s.group.startsWith("Mod")) continue;
         int shown = 0;
-        for (auto sec : {Section::Osc, Section::Filter, Section::Amp}) {
+        for (auto sec : {Section::Osc, Section::Filter, Section::Amp, Section::Seq}) {
             k->showSection(sec);
             if (k->showsParameter(s.id)) ++shown;
         }
@@ -351,11 +351,11 @@ TEST_CASE("editor snapshot", "[.snapshot]") {
     // M100_SNAPSHOT_ABOUT set: the about box is open; M100_SNAPSHOT_LEARN=<id>
     // (above): that parameter is armed for MIDI learn
     if (juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT_ABOUT", {}).isNotEmpty()) k->showAbout();
-    // the Program page three times, once per section, then the other pages
-    const char* names[6] = {"program", "filter", "amp", "effects", "combi", "mod"};
-    for (int i = 0; i < 6; ++i) {
-        k->showPage(static_cast<KongM100Editor::Page>(std::max(0, i - 2)));
-        if (i < 3) k->showSection(static_cast<KongM100Editor::Section>(i));
+    // the Program page once per section, then the other pages
+    const char* names[7] = {"program", "filter", "amp", "seq", "effects", "combi", "mod"};
+    for (int i = 0; i < 7; ++i) {
+        k->showPage(static_cast<KongM100Editor::Page>(std::max(0, i - 3)));
+        if (i < 4) k->showSection(static_cast<KongM100Editor::Section>(i));
         const auto img = ed->createComponentSnapshot(ed->getLocalBounds());
         const auto out = base.getSiblingFile(base.getFileNameWithoutExtension() + "_" + names[i] + ".png");
         out.deleteFile();
@@ -421,4 +421,39 @@ TEST_CASE("panel colours are initialised (no static-order surprise)", "[plugin][
     CHECK(KongLook::kAccent.getARGB() == m100plug::theme::accent);
     CHECK(KongLook::kAccent.getAlpha() == 255);
     CHECK(KongLook::kBack.getAlpha() == 255);
+}
+
+TEST_CASE("X-Mod and the wave sequence reach the program from their parameters", "[plugin][params]") {
+    auto v = m100plug::defaultValues();
+    auto set = [&](const char* id, int value) {
+        const int i = m100plug::indexOfSpec(id);
+        REQUIRE(i >= 0);
+        v[static_cast<std::size_t>(i)] = value;
+    };
+    // off by default: programs saved before keep their sound
+    const auto d = m100plug::programFromValues(v);
+    CHECK(d.xmodMode == m100::XmodMode::Mix);
+    CHECK_FALSE(d.seq.on);
+
+    set("osc_xmod", 2);
+    set("osc_xmod_depth", 70);
+    set("seq_on", 1);
+    set("seq_steps", 6);
+    set("seq_mode", 1);
+    set("seq_sync", 1);
+    set("seq1_ms", 3);
+    set("seq8_dur", 12);
+    set("seq8_xf", 99);
+    set("mod8_dst", static_cast<int>(m100::ModDest::SeqRate));
+    const auto p = m100plug::programFromValues(v);
+    CHECK(p.xmodMode == m100::XmodMode::PM);
+    CHECK(p.xmodDepth == 70);
+    CHECK(p.seq.on);
+    CHECK(p.seq.steps == 6);
+    CHECK(p.seq.mode == m100::SeqMode::PingPong);
+    CHECK(p.seq.sync);
+    CHECK(p.seq.step[0].multisound == 3);
+    CHECK(p.seq.step[7].duration == 12);
+    CHECK(p.seq.step[7].xfade == 99);
+    CHECK(p.mod.slot[7].dest == m100::ModDest::SeqRate);
 }

@@ -20,6 +20,10 @@ inline double egSeconds(double t) {
     return t <= 0.0 ? 0.0 : 0.001 * std::pow(30000.0, (t - 1.0) / 98.0);
 }
 
+// Wave sequence step time 0..99 -> seconds: 20 ms .. 10 s, exponential
+// (50 is ~0.46 s).
+inline double seqSeconds(double t) { return 0.02 * std::pow(500.0, clamp99(t) / 99.0); }
+
 // Filter cutoff 0..99 -> Hz: 10 octaves from 20 Hz (99 is ~20.5 kHz).
 inline double cutoffHz(double c) { return 20.0 * std::pow(2.0, clamp99(c) / 99.0 * 10.0); }
 

@@ -19,6 +19,8 @@
 #include "m100/mg.h"
 #include "m100/modmatrix.h"
 
+#include <array>
+
 namespace m100 {
 
 enum class OscMode : std::uint8_t { Single, Double, Drum };
@@ -27,6 +29,27 @@ enum class OscMode : std::uint8_t { Single, Double, Drum };
 // with its own filter and amplifier. Ring and PM: OSC 2 modulates OSC 1
 // inside one voice (amplitude or read phase) and is not heard itself.
 enum class XmodMode : std::uint8_t { Mix, Ring, PM };
+
+// Wave sequence: OSC 1 steps through up to eight multisounds, fading from
+// one into the next. A step lasts `duration` (free: the seqSeconds curve;
+// tempo: so many sixteenth notes) and the fade into the next step takes the
+// last `xfade` / 99 of it.
+enum class SeqMode : std::uint8_t { Forward, PingPong, Once };
+
+struct WaveSeqStep {
+    int multisound = 0;  // index into the engine's library
+    int duration = 50;   // 0..99
+    int xfade = 30;      // 0..99
+};
+
+struct WaveSeq {
+    static constexpr int kSteps = 8;
+    bool on = false;
+    int steps = 4;  // 1..8
+    SeqMode mode = SeqMode::Forward;
+    bool sync = false;  // step times in sixteenth notes of the host tempo
+    std::array<WaveSeqStep, kSteps> step{};
+};
 
 struct Osc {
     int multisound = 0;  // index into the engine's library
@@ -44,6 +67,7 @@ struct Program {
     int osc2Delay = 0;        // 0..99 (EG time curve): OSC 2 starts later
     XmodMode xmodMode = XmodMode::Mix;
     int xmodDepth = 0;        // 0..99: ring dry..product, PM phase swing
+    WaveSeq seq;              // replaces the multisound of OSC 1 when on
 
     // Pitch EG: intensity -99..99 (99 = one octave at a full EG level)
     EgParams pitchEg{0, 0, 0, 0, 0, 0, 0, 0, 0};

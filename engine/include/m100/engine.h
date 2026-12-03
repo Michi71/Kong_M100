@@ -85,9 +85,11 @@ public:
                 return OscStart{semis, curves::ampGain(oscLevel) * level, delay, drum, note,
                                 std::clamp(channel, 0, 15), pan};
             };
+            const WaveSeq* seq = p.seq.on ? &p.seq : nullptr;
             switch (p.mode) {
                 case OscMode::Single:
-                    startOsc(t, p.osc1, os(12.0 * p.osc1.octave + tune, p.osc1.level, 0, false), n, velocity);
+                    startOsc(t, p.osc1, os(12.0 * p.osc1.octave + tune, p.osc1.level, 0, false), n, velocity, nullptr,
+                             seq);
                     break;
                 case OscMode::Double: {
                     const OscStart o1 = os(12.0 * p.osc1.octave + tune, p.osc1.level, 0, false);
@@ -96,16 +98,16 @@ public:
                                      p.osc2.level, delay, false);
                     o2.osc2 = true;
                     if (p.xmodMode == XmodMode::Mix) {
-                        startOsc(t, p.osc1, o1, n, velocity);
+                        startOsc(t, p.osc1, o1, n, velocity, nullptr, seq);
                         startOsc(t, p.osc2, o2, n, velocity);
                     } else {
                         // OSC 2 modulates inside the voices of OSC 1: its first
                         // matching zone, at its own level (not the timbre's)
-                        XmodStart x = modulator(p.osc2, n, velocity);
+                        XmodStart x = firstZone(p.osc2.multisound, n, velocity);
                         x.semitones = o2.semitones;
                         x.gain = curves::ampGain(p.osc2.level);
                         x.delaySamples = delay;
-                        startOsc(t, p.osc1, o1, n, velocity, &x);
+                        startOsc(t, p.osc1, o1, n, velocity, &x, seq);
                     }
                     break;
                 }
@@ -153,6 +155,7 @@ public:
     void pitchBend(double semitones) noexcept { controls_.bend = std::pow(2.0, semitones / 12.0); }
 
     // 0..1
+    void tempo(double bpm) noexcept { controls_.bpm = std::isfinite(bpm) && bpm > 0.0 ? bpm : 120.0; }
     void modWheel(double v) noexcept { controls_.modWheel = std::clamp(v, 0.0, 1.0); }
 
     void allNotesOff() noexcept {
@@ -181,9 +184,11 @@ public:
     const Voice& voice(int i) const noexcept { return voices_[static_cast<std::size_t>(i)]; }
 
 private:
-    XmodStart modulator(const Osc& o, int note, int velocity) const noexcept {
+    // The first zone of a multisound that plays the note (sample and zone
+    // null when there is none).
+    XmodStart firstZone(int ms, int note, int velocity) const noexcept {
         XmodStart x;
-        const Instrument* inst = multisound(o.multisound);
+        const Instrument* inst = multisound(ms);
         if (!inst) return x;
         for (const Zone& z : inst->zones) {
             if (!z.matches(note, velocity)) continue;
@@ -196,7 +201,19 @@ private:
     }
 
     void startOsc(const Timbre& t, const Osc& o, const OscStart& os, int note, int velocity,
-                  const XmodStart* x = nullptr) noexcept {
+                  const XmodStart* x = nullptr, const WaveSeq* seq = nullptr) noexcept {
+        if (seq) {
+            // a wave sequence: one voice that reads the steps' samples in turn
+            SeqStart q;
+            for (int k = 0; k < std::clamp(seq->steps, 1, WaveSeq::kSteps); ++k) {
+                const XmodStart z = firstZone(seq->step[static_cast<std::size_t>(k)].multisound, note, velocity);
+                if (z.sample) q.step[static_cast<std::size_t>(q.count++)] = {z.sample, z.zone, k};
+            }
+            if (q.count == 0) return;
+            allocate().start(*q.step[0].sample, *q.step[0].zone, t.program, os, note, velocity, sampleRate_, ++order_,
+                             x, &q);
+            return;
+        }
         const Instrument* inst = multisound(o.multisound);
         if (!inst) return;
         for (const Zone& z : inst->zones) {

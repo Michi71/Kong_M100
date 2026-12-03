@@ -41,7 +41,7 @@ public:
     enum class Page { Program, Effects, Combi, Mod };
     void showPage(Page p);  // public for the snapshot test
     // The Program page shows one section at a time, each with its graphs.
-    enum class Section { Osc, Filter, Amp };
+    enum class Section { Osc, Filter, Amp, Seq };
     void showSection(Section s);
     Section section() const noexcept { return section_; }
     // Whether the control of this parameter is on the page shown now.
@@ -91,7 +91,7 @@ private:
     m100plug::Faceplate plate_;  // holds every control; scaled to the window
     Page page_ = Page::Program;
     Section section_ = Section::Osc;
-    std::array<juce::TextButton, 3> sectionButtons_;
+    std::array<juce::TextButton, 4> sectionButtons_;
     static Section sectionOf(const juce::String& group);
     // where the rows of the current page start: under the section buttons on the Program page
     int rowsTop() const { return kHeader + (page_ == Page::Program ? kSub : 0); }
