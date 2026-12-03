@@ -235,6 +235,81 @@ void FilterGraph::paint(juce::Graphics& g) {
 
 // ---- MG
 
+std::vector<double> SeqLane::widths(const m100::WaveSeq& s) {
+    const int n = std::clamp(s.steps, 1, m100::WaveSeq::kSteps);
+    std::vector<double> w;
+    double total = 0;
+    for (int k = 0; k < n; ++k) {
+        const int d = s.step[static_cast<std::size_t>(k)].duration;
+        // tempo: so many units; free: the square root keeps short steps visible
+        w.push_back(s.sync ? std::max(1, d) : std::sqrt(m100::curves::seqSeconds(d)) + 0.05);
+        total += w.back();
+    }
+    for (double& x : w) x /= total;
+    return w;
+}
+
+void SeqLane::set(const m100::WaveSeq& s) {
+    bool same = valid_ && s.on == seq_.on && s.steps == seq_.steps && s.mode == seq_.mode && s.sync == seq_.sync &&
+                s.triplet == seq_.triplet && s.lock == seq_.lock;
+    for (std::size_t k = 0; same && k < s.step.size(); ++k) {
+        const auto &a = s.step[k], &b = seq_.step[k];
+        same = a.multisound == b.multisound && a.duration == b.duration && a.xfade == b.xfade &&
+               a.transpose == b.transpose && a.level == b.level;
+    }
+    if (same) return;
+    seq_ = s;
+    valid_ = true;
+    repaint();
+}
+
+void SeqLane::paint(juce::Graphics& g) {
+    auto r = getLocalBounds().toFloat().reduced(1.0f);
+    g.setColour(kGraphBack);
+    g.fillRoundedRectangle(r, 4.0f);
+    g.setColour(juce::Colours::black.withAlpha(0.6f));
+    g.drawRoundedRectangle(r, 4.0f, 1.0f);
+    const auto a = r.reduced(5.0f, 4.0f);
+    const auto w = widths(seq_);
+    const int n = static_cast<int>(w.size());
+    const juce::Colour trace = seq_.on ? kTrace : kDim;
+    float x = a.getX();
+    for (int k = 0; k < n; ++k) {
+        const auto& st = seq_.step[static_cast<std::size_t>(k)];
+        const float width = static_cast<float>(w[static_cast<std::size_t>(k)]) * a.getWidth();
+        const float top = a.getBottom() - std::max(0.04f, static_cast<float>(st.level) / 99.0f) * (a.getHeight() - 12.0f);
+        // the fade into the next step: the block's right edge leans over it
+        const bool last = k == n - 1 && seq_.mode == m100::SeqMode::Once;
+        const float fade = last ? 0.0f : width * static_cast<float>(std::clamp(st.xfade, 0, 99)) / 99.0f;
+        juce::Path block;
+        block.startNewSubPath(x + 1.0f, a.getBottom());
+        block.lineTo(x + 1.0f, top);
+        block.lineTo(x + width - fade - 1.0f, top);
+        block.lineTo(x + width - 1.0f, a.getBottom());
+        block.closeSubPath();
+        g.setColour(trace.withAlpha(k % 2 ? 0.22f : 0.32f));
+        g.fillPath(block);
+        g.setColour(trace);
+        g.strokePath(block, juce::PathStrokeType(1.2f));
+        // the wave's number in the block, the transpose above it
+        g.setFont(m100plug::uiFont(10.0f, true));
+        g.setColour(seq_.on ? juce::Colours::white.withAlpha(0.85f) : kDim);
+        juce::String label(st.multisound + 1);
+        if (st.transpose != 0 && width > 34.0f) label << "  " << (st.transpose > 0 ? "+" : "") << st.transpose;
+        if (width > 14.0f)
+            g.drawText(label, juce::Rectangle<float>(x + 3.0f, a.getBottom() - 13.0f, width - 6.0f, 12.0f),
+                       juce::Justification::left);
+        x += width;
+    }
+    // how the lane is read: the mode and the clock, top right
+    g.setColour(kDim);
+    g.setFont(m100plug::uiFont(10.0f, true));
+    const char* modes[] = {"FORWARD", "PING-PONG", "ONCE"};
+    juce::String info = modes[std::clamp(static_cast<int>(seq_.mode), 0, 2)];
+    if (seq_.sync) info << (seq_.triplet ? "  1/16 T" : "  1/16") << (seq_.lock ? "  LOCK" : "");
+    g.drawText(info, r.reduced(8.0f, 3.0f).removeFromTop(12.0f), juce::Justification::right);
+}
+
 void MgGraph::set(m100::MgWave w, int frequency) {
     if (w == wave_ && frequency == freq_) return;
     wave_ = w;

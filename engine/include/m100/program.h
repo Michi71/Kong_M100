@@ -42,6 +42,8 @@ struct WaveSeqStep {
     int multisound = 0;  // index into the engine's library
     int duration = 50;   // 0..99
     int xfade = 30;      // 0..99
+    int transpose = 0;   // -24..24 semitones against the note
+    int level = 99;      // 0..99
 };
 
 struct WaveSeq {
@@ -50,7 +52,47 @@ struct WaveSeq {
     int steps = 4;  // 1..8
     SeqMode mode = SeqMode::Forward;
     bool sync = false;  // step times in sixteenth notes of the host tempo
+    bool triplet = false;  // with sync: in triplet sixteenths (a sixth of a beat)
+    bool lock = false;     // with sync, Forward: a note joins where the song is
     std::array<WaveSeqStep, kSteps> step{};
+};
+
+// OSC 2's own filter and amplifier envelope (Double, Mix). Off: OSC 2 shares
+// OSC 1's. Keyboard tracking, velocity and the level stay common.
+struct Osc2Tone {
+    bool own = false;
+    FilterMode filterMode = FilterMode::Classic;
+    int cutoff = 99;
+    int resonance = 0;
+    int filterEgIntensity = 0;
+    EgParams filterEg{0, 0, 99, 0, 99, 0, 99, 10, 0};
+    EgParams ampEg{0, 0, 99, 0, 99, 0, 99, 20, 0};
+};
+
+// The "vintage" converter of a voice, in front of the filter: fewer bits, a
+// lower sample rate (sample and hold) and converter noise. All 0: off.
+struct Vintage {
+    int bits = 0;   // 0: off, else 4..16
+    int rate = 0;   // 0: off, 1..99 (curves::vintageHz)
+    int noise = 0;  // 0..99
+};
+
+// Granular playback of OSC 1: two overlapping grains read the multisound at
+// `position`, at the note's pitch. Not with a wave sequence, X-Mod or drums.
+struct Grain {
+    bool on = false;
+    int position = 0;  // 0..99 through the sample (destination Grain Pos)
+    int size = 50;     // 0..99 (curves::grainSeconds)
+    int spray = 10;    // 0..99: random scatter around the position
+};
+
+// The shaper of a voice, in front of its filter (m100/shaper.h). All 0: off.
+struct ShaperParams {
+    int drive = 0;     // 0..99: saturation
+    int comb = 0;      // -99..99: feedback of a comb tuned to the note
+    int combTune = 0;  // -24..24 semitones against the note
+    int formant = 0;   // 0..99: how much of the vowel filter
+    int vowel = 0;     // 0..99: A E I O U
 };
 
 struct Osc {
@@ -63,6 +105,15 @@ struct Program {
     OscMode mode = OscMode::Single;
     Osc osc1;
     Osc osc2;
+    Osc2Tone osc2Tone;
+    Vintage vintage;
+    ShaperParams shaper;
+    Grain grain;
+    MgParams mg2{MgWave::Triangle, 40, 0};  // a source of the matrix only
+    int drift = 0;          // 0..99: slow random pitch wander, up to +-20 cents
+    int unison = 1;         // 1..4 voices per oscillator and key
+    int unisonDetune = 20;  // 0..99: the outer voices up to +-25 cents
+    int unisonSpread = 50;  // 0..99: the voices across the stereo field
     int tuneCents = 0;        // -50..50, both oscillators
     int osc2Interval = 0;     // -12..12 semitones
     int osc2Detune = 0;       // -50..50 cents

@@ -1,0 +1,32 @@
+{
+ "category": "Choir",
+ "format": 1,
+ "name": "Grain Choir",
+ "params": {
+  "fx1_a": 65,
+  "fx1_b": 10,
+  "fx1_bal": 35,
+  "fx1_c": 40,
+  "fx1_type": "Hall",
+  "fx2_type": "Off",
+  "grain_on": "On",
+  "grain_pos": 40,
+  "grain_size": 45,
+  "grain_spray": 60,
+  "mg_freq": 18,
+  "mod1_amt": 25,
+  "mod1_dst": "Grain Pos",
+  "mod1_src": "MG",
+  "osc1_ms": "Choir Aah",
+  "vda_eg_al": 99,
+  "vda_eg_at": 40,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 55,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 72,
+  "vdf_mode": "LP 24"
+ },
+ "type": "program"
+}

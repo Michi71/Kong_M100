@@ -1,0 +1,50 @@
+{
+ "category": "Layer",
+ "format": 1,
+ "fx": {
+  "fx1_a": 50,
+  "fx1_b": 45,
+  "fx1_bal": 22,
+  "fx1_c": 60,
+  "fx1_type": "Ping-Pong Delay",
+  "fx2_a": 50,
+  "fx2_b": 8,
+  "fx2_bal": 20,
+  "fx2_c": 40,
+  "fx2_type": "Hall"
+ },
+ "name": "Clockwork",
+ "timbres": [
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": -30,
+   "program": "Bar Lock Pulse",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 70,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 30,
+   "program": "Accent Pulse",
+   "transpose": 12
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 60,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Twin Wobble",
+   "transpose": 0
+  }
+ ],
+ "type": "combi"
+}

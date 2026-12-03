@@ -264,3 +264,168 @@ TEST_CASE("Drum programs ignore the sequence", "[waveseq]") {
     const auto x = render(e, static_cast<int>(d * kRate));
     CHECK(waveAt(x, 0.03) == 4);
 }
+
+TEST_CASE("a step has its own transpose", "[waveseq]") {
+    // every step the same sine; the transpose alone tells them apart
+    auto p = seq(3, 30, 0);
+    for (auto& st : p.seq.step) st.multisound = 0;
+    p.seq.step[1].transpose = 12;
+    p.seq.step[2].transpose = -5;
+    const double d = m100::curves::seqSeconds(30);
+    auto e = engine(p);
+    e.noteOn(60, 100);
+    const auto x = render(e, static_cast<int>(3 * d * kRate) + 4096);
+    const auto at = [&](double seconds, double semis) {
+        const auto mid = static_cast<std::ptrdiff_t>(seconds * kRate);
+        const std::vector<float> w(x.begin() + mid - 1024, x.begin() + mid + 1024);
+        return toneLevel(w, kC4 * std::pow(2.0, semis / 12.0), kRate);
+    };
+    CHECK(at(0.5 * d, 0) > 10 * at(0.5 * d, 12));
+    CHECK(at(1.5 * d, 12) > 10 * at(1.5 * d, 0));
+    CHECK(at(2.5 * d, -5) > 10 * at(2.5 * d, 12));
+
+    // the first step too: it sounds transposed from the start
+    p.seq.step[0].transpose = 7;
+    auto f = engine(p);
+    f.noteOn(60, 100);
+    const auto y = render(f, 8192);
+    const std::vector<float> w(y.begin() + 2048, y.begin() + 6144);
+    CHECK(toneLevel(w, kC4 * std::pow(2.0, 7 / 12.0), kRate) > 10 * toneLevel(w, kC4, kRate));
+}
+
+TEST_CASE("a step has its own level", "[waveseq]") {
+    auto p = seq(3, 30, 0);
+    for (auto& st : p.seq.step) st.multisound = 0;
+    p.seq.step[1].level = 50;
+    p.seq.step[2].level = 0;
+    const double d = m100::curves::seqSeconds(30);
+    auto e = engine(p);
+    e.noteOn(60, 100);
+    const auto x = render(e, static_cast<int>(3 * d * kRate) + 4096);
+    const auto level = [&](double seconds) {
+        const auto mid = static_cast<std::ptrdiff_t>(seconds * kRate);
+        return rms(std::vector<float>(x.begin() + mid - 1024, x.begin() + mid + 1024), 0);
+    };
+    const double full = level(0.5 * d);
+    CHECK(full > 0.01);
+    CHECK(std::fabs(level(1.5 * d) / full - m100::curves::ampGain(50)) < 0.02);
+    CHECK(level(2.5 * d) < 1e-4);
+    CHECK(e.activeVoices() == 1);  // a silent step does not end the note
+
+    // the first step at half level
+    p.seq.step[0].level = 50;
+    auto f = engine(p);
+    f.noteOn(60, 100);
+    const auto y = render(f, 8192);
+    CHECK(std::fabs(rms(std::vector<float>(y.begin() + 2048, y.begin() + 6144), 0) / full - m100::curves::ampGain(50)) < 0.02);
+}
+
+TEST_CASE("transposed steps under PM and Sync stay finite and bounded", "[waveseq]") {
+    for (auto mode : {m100::XmodMode::PM, m100::XmodMode::Sync}) {
+        auto p = seq(4, 15, 50);
+        p.mode = m100::OscMode::Double;
+        p.xmodMode = mode;
+        p.xmodDepth = 70;
+        const int tr[4] = {0, 24, -24, 7};
+        for (int k = 0; k < 4; ++k) p.seq.step[static_cast<std::size_t>(k)].transpose = tr[k];
+        auto e = engine(p);
+        for (int note : {24, 60, 108}) e.noteOn(note, 110);
+        const auto x = render(e, 48000);
+        CHECK(finite(x));
+        float peak = 0;
+        for (float v : x) peak = std::max(peak, std::fabs(v));
+        CHECK(peak < 4.0f);
+        CHECK(rms(x, 4800) > 0.01);
+    }
+}
+
+TEST_CASE("tempo in triplets: three steps where two sixteenths were", "[waveseq]") {
+    auto p = seq(2, 3, 0);  // three triplet sixteenths: an eighth note each
+    p.seq.sync = true;
+    p.seq.triplet = true;
+    auto e = engine(p);
+    e.tempo(120.0);
+    e.noteOn(60, 100);
+    const auto x = render(e, 48000);
+    CHECK(waveAt(x, 0.25 - 0.04) == 0);
+    CHECK(waveAt(x, 0.25 + 0.04) == 1);
+    CHECK(waveAt(x, 0.50 + 0.04) == 0);
+}
+
+TEST_CASE("bar lock: a note joins the sequence where the song is", "[waveseq]") {
+    auto p = seq(4, 4, 0);  // four quarter notes: one bar
+    p.seq.sync = true;
+    p.seq.lock = true;
+    const auto first = [&](double beat) {
+        auto e = engine(p);
+        e.tempo(120.0);
+        e.transport(beat);
+        e.noteOn(60, 100);
+        return render(e, 48000);
+    };
+    // on the bar line: step 1; a quarter note before the next one: step 4,
+    // and step 1 follows on the line
+    CHECK(waveAt(first(8.0), 0.1) == 0);
+    const auto late = first(7.0);
+    CHECK(waveAt(late, 0.1) == 3);
+    CHECK(waveAt(late, 0.5 + 0.06) == 0);
+    // in the middle of step 2: it changes when the song does
+    const auto mid = first(5.5);
+    CHECK(waveAt(mid, 0.1) == 1);
+    CHECK(waveAt(mid, 0.25 + 0.06) == 2);
+
+    // two notes struck apart are in step
+    auto e = engine(p);
+    e.tempo(120.0);
+    e.transport(0.0);
+    e.noteOn(60, 100);
+    render(e, 36000);  // a beat and a half
+    e.noteOff(60);
+    render(e, 2400);
+    e.noteOn(60, 100);
+    const auto x = render(e, 24000);
+    CHECK(waveAt(x, 0.05) == 1);
+    CHECK(waveAt(x, 0.2 + 0.06) == 2);  // beat 2 comes 0.2 s after the second note
+
+    // the transport stopped, or the lock off: from the first step as before
+    CHECK(waveAt(first(-1.0), 0.1) == 0);
+    p.seq.lock = false;
+    CHECK(waveAt(first(7.0), 0.1) == 0);
+}
+
+TEST_CASE("every zone of a step sounds, not only the first", "[waveseq]") {
+    // multisound 0: two zones on the key (C4 and its third harmonic);
+    // multisound 1: one zone (the second harmonic)
+    auto two = std::make_shared<m100::Instrument>();
+    two->samples.emplace_back(tone(kC4, true));
+    two->samples.emplace_back(tone(kC4 * 3, true));
+    m100::Zone z;
+    two->zones.push_back(z);
+    z.sample = 1;
+    two->zones.push_back(z);
+    m100::Engine e;
+    e.prepare(kRate, 256);
+    e.setLibrary({two, single(tone(kC4 * 2, true))});
+    auto p = seq(2, 4, 0);
+    p.seq.step[1].multisound = 1;
+    p.seq.sync = true;
+    e.setProgram(p);
+    e.tempo(120.0);
+    e.noteOn(60, 100);
+    const auto x = render(e, 72000);
+    const auto at = [&](double seconds, int harmonic) {
+        const auto mid = static_cast<std::ptrdiff_t>(seconds * kRate);
+        const std::vector<float> w(x.begin() + mid - 1024, x.begin() + mid + 1024);
+        return toneLevel(w, kC4 * harmonic, kRate);
+    };
+    // step 1: both zones; step 2: its one zone, once; then both again
+    CHECK(at(0.25, 1) > 0.1);
+    CHECK(at(0.25, 3) > 0.1);
+    CHECK(at(0.75, 2) > 0.1);
+    CHECK(at(0.75, 2) < 1.5 * at(0.25, 1));
+    CHECK(at(0.75, 3) < 0.01);
+    CHECK(at(1.25, 3) > 0.1);
+    e.noteOff(60);
+    render(e, 48000);
+    CHECK(e.activeVoices() == 0);
+}

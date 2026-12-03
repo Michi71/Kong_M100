@@ -1,0 +1,40 @@
+{
+ "category": "Split",
+ "format": 1,
+ "fx": {
+  "fx1_a": 45,
+  "fx1_b": 40,
+  "fx1_bal": 20,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Delay",
+  "fx2_a": 50,
+  "fx2_b": 8,
+  "fx2_bal": 18,
+  "fx2_c": 40,
+  "fx2_type": "Hall"
+ },
+ "name": "Pulse | Scanner",
+ "timbres": [
+  {
+   "hikey": 59,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Loop Pulse",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 60,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Hit Scanner",
+   "transpose": 0
+  }
+ ],
+ "type": "combi"
+}

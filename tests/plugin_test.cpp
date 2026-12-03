@@ -77,7 +77,7 @@ TEST_CASE("the Program page shows one section at a time", "[plugin][editor]") {
     for (const auto& s : m100plug::paramSpecs()) {
         if (s.group.startsWith("FX") || s.group == "Master" || s.group.startsWith("Mod")) continue;
         int shown = 0;
-        for (auto sec : {Section::Osc, Section::Filter, Section::Amp, Section::Seq}) {
+        for (auto sec : {Section::Osc, Section::Filter, Section::Amp, Section::Seq, Section::Osc2, Section::Tone}) {
             k->showSection(sec);
             if (k->showsParameter(s.id)) ++shown;
         }
@@ -402,12 +402,15 @@ TEST_CASE("editor snapshot", "[.snapshot]") {
     // (above): that parameter is armed for MIDI learn
     if (juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT_ABOUT", {}).isNotEmpty()) k->showAbout();
     // the Program page once per section, then the other pages
-    const char* names[7] = {"program", "filter", "amp", "seq", "effects", "combi", "mod"};
-    for (int i = 0; i < 7; ++i) {
-        k->showPage(static_cast<KongM100Editor::Page>(std::max(0, i - 3)));
-        if (i < 4) k->showSection(static_cast<KongM100Editor::Section>(i));
+    const int sections = KongM100Editor::kSections;
+    std::vector<juce::String> names{"program", "filter", "amp", "seq", "osc2", "tone"};
+    for (const char* n : {"effects", "combi", "mod"}) names.push_back(n);
+    REQUIRE(static_cast<int>(names.size()) == sections + 3);
+    for (int i = 0; i < sections + 3; ++i) {
+        k->showPage(static_cast<KongM100Editor::Page>(std::max(0, i - sections + 1)));
+        if (i < sections) k->showSection(static_cast<KongM100Editor::Section>(i));
         const auto img = ed->createComponentSnapshot(ed->getLocalBounds());
-        const auto out = base.getSiblingFile(base.getFileNameWithoutExtension() + "_" + names[i] + ".png");
+        const auto out = base.getSiblingFile(base.getFileNameWithoutExtension() + "_" + names[static_cast<std::size_t>(i)] + ".png");
         out.deleteFile();
         juce::FileOutputStream os(out);
         juce::PNGImageFormat().writeImageToStream(img, os);
@@ -506,6 +509,83 @@ TEST_CASE("X-Mod and the wave sequence reach the program from their parameters",
     CHECK(p.seq.step[7].duration == 12);
     CHECK(p.seq.step[7].xfade == 99);
     CHECK(p.mod.slot[7].dest == m100::ModDest::SeqRate);
+    CHECK_FALSE(p.seq.triplet);
+    CHECK_FALSE(p.seq.lock);
+
+    // the triplet feel and the bar lock are switches of their own
+    set("seq_triplet", 1);
+    set("seq_lock", 1);
+    const auto t = m100plug::programFromValues(v);
+    CHECK(t.seq.sync);
+    CHECK(t.seq.triplet);
+    CHECK(t.seq.lock);
+}
+
+TEST_CASE("the tone page's parameters reach the program", "[plugin][params]") {
+    auto v = m100plug::defaultValues();
+    auto set = [&](const char* id, int value) {
+        const int i = m100plug::indexOfSpec(id);
+        REQUIRE(i >= 0);
+        v[static_cast<std::size_t>(i)] = value;
+    };
+    const auto d = m100plug::programFromValues(v);
+    CHECK_FALSE(d.grain.on);
+    CHECK(d.unison == 1);
+    CHECK(d.drift == 0);
+    CHECK_FALSE(d.filterEg.loop);
+
+    set("grain_on", 1);
+    set("grain_pos", 33);
+    set("grain_size", 44);
+    set("grain_spray", 55);
+    set("uni_voices", 3);
+    set("uni_detune", 66);
+    set("uni_spread", 77);
+    set("drift", 88);
+    set("mg2_wave", 4);
+    set("mg2_freq", 12);
+    set("mg2_delay", 34);
+    set("vdf_eg_loop", 1);
+    set("vda2_eg_loop", 1);
+    set("mod1_src", static_cast<int>(m100::ModSource::Mg2));
+    set("mod1_dst", static_cast<int>(m100::ModDest::Fx2A));
+    const auto p = m100plug::programFromValues(v);
+    CHECK(p.grain.on);
+    CHECK(p.grain.position == 33);
+    CHECK(p.grain.size == 44);
+    CHECK(p.grain.spray == 55);
+    CHECK(p.unison == 3);
+    CHECK(p.unisonDetune == 66);
+    CHECK(p.unisonSpread == 77);
+    CHECK(p.drift == 88);
+    CHECK(p.mg2.wave == m100::MgWave::Sine);
+    CHECK(p.mg2.frequency == 12);
+    CHECK(p.mg2.delay == 34);
+    CHECK(p.filterEg.loop);
+    CHECK_FALSE(p.ampEg.loop);
+    CHECK(p.osc2Tone.ampEg.loop);
+    CHECK(p.mod.slot[0].source == m100::ModSource::Mg2);
+    CHECK(p.mod.slot[0].dest == m100::ModDest::Fx2A);
+}
+
+TEST_CASE("the step lane gives each step its share of the width", "[plugin][editor]") {
+    m100::WaveSeq s;
+    s.steps = 3;
+    s.sync = true;
+    s.step[0].duration = 4;
+    s.step[1].duration = 2;
+    s.step[2].duration = 2;
+    const auto w = m100plug::SeqLane::widths(s);
+    REQUIRE(w.size() == 3);
+    CHECK(std::abs(w[0] - 0.5) < 1e-9);
+    CHECK(std::abs(w[1] - 0.25) < 1e-9);
+    // free time: longer steps are wider, and the widths fill the lane
+    s.sync = false;
+    s.step[0].duration = 90;
+    s.step[1].duration = 10;
+    const auto f = m100plug::SeqLane::widths(s);
+    CHECK(f[0] > f[1]);
+    CHECK(std::abs(f[0] + f[1] + f[2] - 1.0) < 1e-9);
 }
 
 TEST_CASE("loading a preset without X-Mod or a sequence switches both off", "[plugin][presets]") {
@@ -565,7 +645,7 @@ TEST_CASE("a session saved before 1.2 switches X-Mod and the sequence off", "[pl
                 ++removed;
             }
         }
-        REQUIRE(removed == 30);
+        REQUIRE(removed == 48);  // X-Mod 2, sequence 6 + 8 steps of 5
         juce::AudioProcessor::copyXmlToBinary(*xml, old);
     }
     KongM100Processor p;
@@ -606,8 +686,8 @@ TEST_CASE("page and section buttons: exactly one of a row is lit after a click",
     for (int id : {43, 42}) {  // sections first: they are on the Program page
         INFO("group " << id);
         const auto buttons = group(id);
-        REQUIRE(buttons.size() == 4);
-        for (int i : {3, 0, 3, 1, 3, 2, 3, 3, 0}) {
+        REQUIRE(buttons.size() == (id == 43 ? static_cast<std::size_t>(KongM100Editor::kSections) : 4u));
+        for (int i : {3, 0, 3, 1, 3, 2, 3, 3, 0, static_cast<int>(buttons.size()) - 1, 0}) {
             INFO("click " << i);
             click(buttons[static_cast<std::size_t>(i)]);
             for (int j = 0; j < 4; ++j) CHECK(buttons[static_cast<std::size_t>(j)]->getToggleState() == (j == i));

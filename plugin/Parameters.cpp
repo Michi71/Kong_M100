@@ -36,6 +36,7 @@ void addEg(std::vector<ParamSpec>& v, const char* p, const char* group, bool bip
     v.push_back({id("sus"), "Sustain Level", group, lo, 99, d.sustainLevel, {}});
     v.push_back({id("rt"), "Release Time", group, 0, 99, d.releaseTime, {}});
     if (bipolar) v.push_back({id("rl"), "Release Level", group, lo, 99, d.releaseLevel, {}});
+    v.push_back({id("loop"), "Loop", group, 0, 1, static_cast<int>(d.loop), juce::StringArray{"Off", "On"}});
 }
 
 std::vector<ParamSpec> build() {
@@ -62,14 +63,18 @@ std::vector<ParamSpec> build() {
     v.push_back({"seq_mode", "Direction", "Wave Seq", 0, 2, static_cast<int>(d.seq.mode),
                  juce::StringArray{"Forward", "Ping-Pong", "Once"}});
     v.push_back({"seq_sync", "Time", "Wave Seq", 0, 1, static_cast<int>(d.seq.sync), juce::StringArray{"Free", "Tempo 1/16"}});
+    v.push_back({"seq_triplet", "Feel", "Wave Seq", 0, 1, static_cast<int>(d.seq.triplet), juce::StringArray{"Straight", "Triplet"}});
+    v.push_back({"seq_lock", "Bar Lock", "Wave Seq", 0, 1, static_cast<int>(d.seq.lock), juce::StringArray{"Off", "On"}});
     for (int k = 1; k <= m100::WaveSeq::kSteps; ++k) {
         const juce::String pre = "seq" + juce::String(k) + "_", n = juce::String(k) + " ";
-        const int first = (k - 1) / 3 * 3 + 1;
-        const juce::String grp = "Seq " + juce::String(first) + "-" + juce::String(juce::jmin(first + 2, m100::WaveSeq::kSteps));
+        const int first = (k - 1) / 2 * 2 + 1;
+        const juce::String grp = "Seq " + juce::String(first) + "-" + juce::String(first + 1);
         const auto& st = d.seq.step[static_cast<std::size_t>(k - 1)];
         v.push_back({pre + "ms", n + "Wave", grp, 0, msMax, juce::jmin(k, msMax), ms});  // a different wave each
         v.push_back({pre + "dur", n + "Time", grp, 0, 99, st.duration, {}});
         v.push_back({pre + "xf", n + "X-Fade", grp, 0, 99, st.xfade, {}});
+        v.push_back({pre + "tr", n + "Transp", grp, -24, 24, st.transpose, {}});
+        v.push_back({pre + "lvl", n + "Level", grp, 0, 99, st.level, {}});
     }
     v.push_back({"pitch_eg_int", "EG Intensity", "Pitch EG", -99, 99, d.pitchEgIntensity, {}});
     addEg(v, "pitch_eg", "Pitch EG", true, d.pitchEg);
@@ -84,6 +89,35 @@ std::vector<ParamSpec> build() {
     v.push_back({"vda_vel", "Velocity", "VDA", 0, 99, d.ampVelocity, {}});
     v.push_back({"vda_kbd", "Kbd Track", "VDA", -99, 99, d.ampKbdTrack, {}});
     addEg(v, "vda_eg", "VDA EG", false, d.ampEg);
+    // OSC 2's own filter and amp EG (the section "Osc 2")
+    v.push_back({"osc2_own", "VDF / VDA", "VDF 2", 0, 1, static_cast<int>(d.osc2Tone.own), juce::StringArray{"As OSC 1", "Own"}});
+    v.push_back({"vdf2_mode", "Mode", "VDF 2", 0, 4, static_cast<int>(d.osc2Tone.filterMode), kModes});
+    v.push_back({"vdf2_cutoff", "Cutoff", "VDF 2", 0, 99, d.osc2Tone.cutoff, {}});
+    v.push_back({"vdf2_res", "Resonance", "VDF 2", 0, 99, d.osc2Tone.resonance, {}});
+    v.push_back({"vdf2_eg_int", "EG Intensity", "VDF 2", -99, 99, d.osc2Tone.filterEgIntensity, {}});
+    addEg(v, "vdf2_eg", "VDF 2 EG", true, d.osc2Tone.filterEg);
+    addEg(v, "vda2_eg", "VDA 2 EG", false, d.osc2Tone.ampEg);
+    // the section "Tone"
+    v.push_back({"vint_bits", "Bits", "Vintage", 0, 7, 0,
+                 juce::StringArray{"Off", "16", "14", "12", "10", "8", "6", "4"}});
+    v.push_back({"vint_rate", "Rate", "Vintage", 0, 99, d.vintage.rate, {}});
+    v.push_back({"vint_noise", "Noise", "Vintage", 0, 99, d.vintage.noise, {}});
+    v.push_back({"shp_drive", "Drive", "Shaper", 0, 99, d.shaper.drive, {}});
+    v.push_back({"shp_comb", "Comb", "Shaper", -99, 99, d.shaper.comb, {}});
+    v.push_back({"shp_comb_tune", "Comb Tune", "Shaper", -24, 24, d.shaper.combTune, {}});
+    v.push_back({"shp_formant", "Formant", "Shaper", 0, 99, d.shaper.formant, {}});
+    v.push_back({"shp_vowel", "Vowel", "Shaper", 0, 99, d.shaper.vowel, {}});
+    v.push_back({"grain_on", "Grains", "Grain", 0, 1, static_cast<int>(d.grain.on), juce::StringArray{"Off", "On"}});
+    v.push_back({"grain_pos", "Position", "Grain", 0, 99, d.grain.position, {}});
+    v.push_back({"grain_size", "Size", "Grain", 0, 99, d.grain.size, {}});
+    v.push_back({"grain_spray", "Spray", "Grain", 0, 99, d.grain.spray, {}});
+    v.push_back({"uni_voices", "Voices", "Unison", 1, 4, d.unison, {}});
+    v.push_back({"uni_detune", "Detune", "Unison", 0, 99, d.unisonDetune, {}});
+    v.push_back({"uni_spread", "Spread", "Unison", 0, 99, d.unisonSpread, {}});
+    v.push_back({"drift", "Drift", "Unison", 0, 99, d.drift, {}});
+    v.push_back({"mg2_wave", "Wave", "MG 2", 0, 5, static_cast<int>(d.mg2.wave), kWaves});
+    v.push_back({"mg2_freq", "Frequency", "MG 2", 0, 99, d.mg2.frequency, {}});
+    v.push_back({"mg2_delay", "Delay", "MG 2", 0, 99, d.mg2.delay, {}});
     v.push_back({"mg_wave", "Wave", "MG", 0, 5, static_cast<int>(d.mg.wave), kWaves});
     v.push_back({"mg_freq", "Frequency", "MG", 0, 99, d.mg.frequency, {}});
     v.push_back({"mg_delay", "Delay", "MG", 0, 99, d.mg.delay, {}});
@@ -91,9 +125,10 @@ std::vector<ParamSpec> build() {
     v.push_back({"mg_vdf", "VDF Int", "MG", 0, 99, d.mgFilter, {}});
     v.push_back({"mg_wheel", "Wheel > Pitch", "MG", 0, 99, d.modWheelPitch, {}});
     const juce::StringArray sources{"-", "Pitch EG", "VDF EG", "VDA EG", "MG", "Velocity", "Key",
-                                    "Mod Wheel", "Aftertouch", "Pressure", "Slide", "Random"};
+                                    "Mod Wheel", "Aftertouch", "Pressure", "Slide", "Random", "MG 2"};
     const juce::StringArray dests{"-", "Pitch", "Cutoff", "Resonance", "Level", "Pan", "MG Rate",
-                                  "X-Mod Depth", "OSC 2 Level", "Seq Rate"};
+                                  "X-Mod Depth", "OSC 2 Level", "Seq Rate", "Grain Pos", "Drive", "Vowel",
+                                  "FX 1 Balance", "FX 2 Balance", "FX 1 A", "FX 2 A"};
     for (int k = 1; k <= m100::ModMatrix::kSlots; ++k) {
         const juce::String pre = "mod" + juce::String(k) + "_";
         const int first = (k - 1) / 2 * 2 + 1;  // two slots per row
@@ -196,6 +231,7 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
         e.releaseTime = next();
         if (bipolar) e.releaseLevel = next();
         else { e.startLevel = 0; e.releaseLevel = 0; }
+        e.loop = next() != 0;
     };
     p.mode = static_cast<m100::OscMode>(next());
     p.osc1.multisound = next();
@@ -214,10 +250,14 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
     p.seq.steps = next();
     p.seq.mode = static_cast<m100::SeqMode>(next());
     p.seq.sync = next() == 1;
+    p.seq.triplet = next() == 1;
+    p.seq.lock = next() == 1;
     for (auto& st : p.seq.step) {
         st.multisound = next();
         st.duration = next();
         st.xfade = next();
+        st.transpose = next();
+        st.level = next();
     }
     p.pitchEgIntensity = next();
     eg(p.pitchEg, true);
@@ -232,6 +272,35 @@ m100::Program programFromValues(const std::vector<int>& values) noexcept {
     p.ampVelocity = next();
     p.ampKbdTrack = next();
     eg(p.ampEg, false);
+    p.osc2Tone.own = next() == 1;
+    p.osc2Tone.filterMode = static_cast<m100::FilterMode>(next());
+    p.osc2Tone.cutoff = next();
+    p.osc2Tone.resonance = next();
+    p.osc2Tone.filterEgIntensity = next();
+    eg(p.osc2Tone.filterEg, true);
+    eg(p.osc2Tone.ampEg, false);
+    {
+        const int bits[8] = {0, 16, 14, 12, 10, 8, 6, 4};
+        p.vintage.bits = bits[juce::jlimit(0, 7, next())];
+    }
+    p.vintage.rate = next();
+    p.vintage.noise = next();
+    p.shaper.drive = next();
+    p.shaper.comb = next();
+    p.shaper.combTune = next();
+    p.shaper.formant = next();
+    p.shaper.vowel = next();
+    p.grain.on = next() != 0;
+    p.grain.position = next();
+    p.grain.size = next();
+    p.grain.spray = next();
+    p.unison = next();
+    p.unisonDetune = next();
+    p.unisonSpread = next();
+    p.drift = next();
+    p.mg2.wave = static_cast<m100::MgWave>(next());
+    p.mg2.frequency = next();
+    p.mg2.delay = next();
     p.mg.wave = static_cast<m100::MgWave>(next());
     p.mg.frequency = next();
     p.mg.delay = next();

@@ -1,0 +1,40 @@
+{
+ "category": "Split",
+ "format": 1,
+ "fx": {
+  "fx1_a": 40,
+  "fx1_b": 35,
+  "fx1_bal": 15,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Delay",
+  "fx2_a": 30,
+  "fx2_b": 5,
+  "fx2_bal": 15,
+  "fx2_c": 40,
+  "fx2_type": "Room"
+ },
+ "name": "Dust & Drift",
+ "timbres": [
+  {
+   "hikey": 54,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 0,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Dusty Bass",
+   "transpose": 0
+  },
+  {
+   "hikey": 127,
+   "hivel": 127,
+   "level": 99,
+   "lokey": 55,
+   "lovel": 1,
+   "pan": 0,
+   "program": "Analog Drift",
+   "transpose": 0
+  }
+ ],
+ "type": "combi"
+}

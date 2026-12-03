@@ -1,0 +1,33 @@
+{
+ "category": "Bass",
+ "format": 1,
+ "name": "Bass & Click",
+ "params": {
+  "fx1_type": "Off",
+  "fx2_type": "Off",
+  "osc1_ms": "Sine",
+  "osc1_octave": "16'",
+  "osc2_interval": 12,
+  "osc2_level": 70,
+  "osc2_ms": "Square",
+  "osc2_own": "Own",
+  "osc_mode": "Double",
+  "vda2_eg_al": 99,
+  "vda2_eg_at": 0,
+  "vda2_eg_bl": 0,
+  "vda2_eg_dt": 25,
+  "vda2_eg_rt": 15,
+  "vda2_eg_st": 0,
+  "vda2_eg_sus": 0,
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 18,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf2_cutoff": 75,
+  "vdf2_mode": "LP 24"
+ },
+ "type": "program"
+}

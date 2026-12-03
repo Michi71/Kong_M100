@@ -1,0 +1,31 @@
+{
+ "category": "Choir",
+ "format": 1,
+ "name": "Lo-Fi Choir",
+ "params": {
+  "fx1_a": 20,
+  "fx1_b": 30,
+  "fx1_bal": 25,
+  "fx1_c": 40,
+  "fx1_type": "Stereo Chorus",
+  "fx2_a": 60,
+  "fx2_b": 8,
+  "fx2_bal": 30,
+  "fx2_c": 40,
+  "fx2_type": "Hall",
+  "osc1_ms": "Vox Ah",
+  "vda_eg_al": 99,
+  "vda_eg_at": 30,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 45,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 70,
+  "vdf_mode": "LP 24",
+  "vint_bits": "8",
+  "vint_noise": 35,
+  "vint_rate": 45
+ },
+ "type": "program"
+}

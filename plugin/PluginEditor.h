@@ -41,7 +41,8 @@ public:
     enum class Page { Program, Effects, Combi, Mod };
     void showPage(Page p);  // public for the snapshot test
     // The Program page shows one section at a time, each with its graphs.
-    enum class Section { Osc, Filter, Amp, Seq };
+    enum class Section { Osc, Filter, Amp, Seq, Osc2, Tone };
+    static constexpr int kSections = 6;
     void showSection(Section s);
     Section section() const noexcept { return section_; }
     // Whether the control of this parameter is on the page shown now.
@@ -91,10 +92,13 @@ private:
     m100plug::Faceplate plate_;  // holds every control; scaled to the window
     Page page_ = Page::Program;
     Section section_ = Section::Osc;
-    std::array<juce::TextButton, 4> sectionButtons_;
+    std::array<juce::TextButton, kSections> sectionButtons_;
     static Section sectionOf(const juce::String& group);
     // where the rows of the current page start: under the section buttons on the Program page
     int rowsTop() const { return kHeader + (page_ == Page::Program ? kSub : 0); }
+    // The Seq section has five rows under the section buttons; they are a
+    // little lower so the last one clears the keyboard.
+    int rowHeight() const { return page_ == Page::Program && (section_ == Section::Seq || section_ == Section::Tone) ? 78 : kRow; }
 
     juce::TextButton modeProgram_{"PROGRAM"}, modeCombi_{"COMBI"};
     juce::ComboBox preset_;
@@ -123,6 +127,7 @@ private:
     m100plug::EgGraph pitchEg_, vdfEg_, vdaEg_;
     m100plug::FilterGraph filter_;
     m100plug::MgGraph mg_;
+    m100plug::SeqLane seqLane_;
     m100plug::Wheel pitchWheel_{true}, modWheel_{false};
     m100plug::ProgramReader reader_;
     std::vector<int> lastValues_;

@@ -318,10 +318,15 @@ PROGRAMS += [
 
 
 def seq(steps, mode="Forward", sync="Free"):
-    """A wave sequence for OSC 1: steps are (wave, time, crossfade)."""
+    """A wave sequence for OSC 1: steps are (wave, time, crossfade) and,
+    optionally, the step's transpose in semitones and its level."""
     d = {"seq_on": "On", "seq_steps": len(steps), "seq_mode": mode, "seq_sync": sync}
-    for k, (wave, dur, xf) in enumerate(steps, 1):
+    for k, (wave, dur, xf, *more) in enumerate(steps, 1):
         d.update({f"seq{k}_ms": wave, f"seq{k}_dur": dur, f"seq{k}_xf": xf})
+        if len(more) > 0:
+            d[f"seq{k}_tr"] = more[0]
+        if len(more) > 1:
+            d[f"seq{k}_lvl"] = more[1]
     return d
 
 
@@ -420,6 +425,90 @@ PROGRAMS += [
          osc_xmod_depth=22, m1=mod(1, "Velocity", "X-Mod Depth", 35), m2=mod(2, "VDF EG", "X-Mod Depth", 30),
          e=eg("vdf_eg", at=0, al=99, dt=35, bl=0, st=0, sus=0, rt=20),
          vdf_mode="LP 24", vdf_cutoff=70, vdf_res=15, vda_vel=60, a=eg("vda_eg", rt=15), f={"fx1_type": "Off"}, g=NO_FX2),
+    # wave sequences whose steps have their own transpose and level
+    prog("Octave Steps", "Bass", osc1_octave="16'",
+         s=seq([("Saw", 2, 6, 0, 99), ("Saw", 1, 6, 12, 70), ("Square", 1, 6, 0, 85), ("Saw", 2, 6, 7, 75),
+                ("Square", 1, 6, 12, 60), ("Saw", 1, 6, 0, 90)], sync="Tempo 1/16"),
+         vdf_mode="LP 24", vdf_cutoff=55, vdf_res=35, vdf_eg_int=30,
+         e=eg("vdf_eg", at=0, al=99, dt=40, bl=20, st=0, sus=20, rt=20), a=eg("vda_eg", rt=14),
+         f=fx(1, "Stereo Delay", 40, 30, 40, 15), g=NO_FX2),
+    prog("Fifth Cycle", "Pad",
+         s=seq([("Soft Saw", 60, 80, 0, 99), ("Hollow", 60, 80, 7, 80), ("Vox Ah", 60, 80, 12, 70),
+                ("Hollow", 60, 80, 7, 80)]),
+         vdf_cutoff=65, a=eg("vda_eg", at=45, rt=55),
+         f=fx(1, "Stereo Chorus", 20, 30, 40, 25), g=fx(2, "Hall", 60, 8, 40, 30)),
+    prog("Accent Pulse", "Pluck",
+         s=seq([("Digital", 1, 10, 0, 99), ("Digital", 1, 10, 0, 45), ("Digital", 1, 10, 12, 70),
+                ("Digital", 1, 10, 0, 45)], sync="Tempo 1/16"),
+         vdf_cutoff=70, a=eg("vda_eg", rt=18), f=fx(1, "Ping-Pong Delay", 50, 45, 60, 22), g=NO_FX2),
+    # OSC 2 with its own filter and amp EG
+    prog("Pluck & Pad", "Pad", osc_mode="Double", osc1_ms="Soft Saw", osc2_ms="Digital", osc2_interval=12,
+         vdf_cutoff=60, a=eg("vda_eg", at=50, rt=55), osc2_own="Own", vdf2_mode="LP 24", vdf2_cutoff=45,
+         vdf2_res=25, vdf2_eg_int=45, b=eg("vdf2_eg", at=0, al=99, dt=40, bl=0, st=0, sus=0, rt=25),
+         c=eg("vda2_eg", at=0, al=99, dt=55, bl=0, st=0, sus=0, rt=30),
+         f=fx(1, "Stereo Chorus", 20, 30, 40, 22), g=fx(2, "Hall", 60, 8, 40, 28)),
+    prog("Bass & Click", "Bass", osc_mode="Double", osc1_ms="Sine", osc1_octave="16'", osc2_ms="Square",
+         osc2_interval=12, osc2_level=70, a=eg("vda_eg", rt=18), osc2_own="Own", vdf2_mode="LP 24",
+         vdf2_cutoff=75, c=eg("vda2_eg", at=0, al=99, dt=25, bl=0, st=0, sus=0, rt=15),
+         f={"fx1_type": "Off"}, g=NO_FX2),
+    # the vintage converter: fewer bits, a lower rate, noise
+    prog("Lo-Fi Choir", "Choir", osc1_ms="Vox Ah", vint_bits="8", vint_rate=45, vint_noise=35,
+         vdf_mode="LP 24", vdf_cutoff=70, a=eg("vda_eg", at=30, rt=45),
+         f=fx(1, "Stereo Chorus", 20, 30, 40, 25), g=fx(2, "Hall", 60, 8, 40, 30)),
+    prog("8-Bit Lead", "Lead", osc1_ms="Square", vint_bits="6", vint_rate=62, mg_freq=58, mg_delay=40,
+         mg_pitch=10, a=eg("vda_eg", rt=15), f=fx(1, "Stereo Delay", 40, 35, 40, 18), g=NO_FX2),
+    prog("Dusty Bass", "Bass", osc1_ms="Saw", osc1_octave="16'", vint_bits="10", vint_rate=50, vint_noise=45,
+         vdf_mode="LP 24", vdf_cutoff=55, vdf_res=20, vdf_eg_int=30,
+         e=eg("vdf_eg", at=0, al=99, dt=40, bl=20, st=0, sus=20, rt=20), a=eg("vda_eg", rt=15),
+         f={"fx1_type": "Off"}, g=NO_FX2),
+    # the shaper: drive, a comb on the note, a vowel filter
+    prog("Vowel Pad", "Pad", osc1_ms="Saw", shp_formant=85, shp_vowel=20, vdf_cutoff=75,
+         a=eg("vda_eg", at=45, rt=55), f=fx(1, "Stereo Chorus", 20, 30, 40, 25), g=fx(2, "Hall", 60, 8, 40, 30)),
+    prog("Comb Pluck", "Pluck", osc1_ms="Digital", shp_comb=75, shp_comb_tune=12, vdf_mode="LP 24", vdf_cutoff=70,
+         vdf_eg_int=30, e=eg("vdf_eg", at=0, al=99, dt=45, bl=30, st=60, sus=0, rt=25),
+         a=eg("vda_eg", at=0, al=99, dt=55, bl=45, st=75, sus=0, rt=40),
+         f=fx(1, "Stereo Delay", 40, 35, 40, 20), g=NO_FX2),
+    prog("Overdrive Organ", "Organ", osc1_ms="Organ Full", shp_drive=70, vdf_cutoff=80, a=eg("vda_eg", rt=12),
+         f=fx(1, "Stereo Chorus", 20, 30, 40, 15), g=NO_FX2),
+    # granular: the position in the sample apart from the pitch
+    prog("Piano Freeze", "Pad", osc1_ms="Grand Piano", grain_on="On", grain_pos=12, grain_size=70, grain_spray=14,
+         vdf_cutoff=80, m1=mod(1, "Mod Wheel", "Grain Pos", 70), m2=mod(2, "Random", "Pan", 40),
+         a=eg("vda_eg", at=45, rt=60), f=fx(1, "Stereo Chorus", 20, 30, 40, 25), g=fx(2, "Hall", 70, 10, 40, 35)),
+    prog("Grain Choir", "Choir", osc1_ms="Choir Aah", grain_on="On", grain_pos=40, grain_size=45, grain_spray=60,
+         vdf_mode="LP 24", vdf_cutoff=72, mg_freq=18, m1=mod(1, "MG", "Grain Pos", 25),
+         a=eg("vda_eg", at=40, rt=55), f=fx(1, "Hall", 65, 10, 40, 35), g=NO_FX2),
+    prog("Hit Scanner", "Synth", osc1_ms="Orchestra Hit", grain_on="On", grain_pos=0, grain_size=25, grain_spray=4,
+         m1=mod(1, "VDF EG", "Grain Pos", 80),
+         e=eg("vdf_eg", at=0, al=0, dt=70, bl=99, st=0, sus=99, rt=30), a=eg("vda_eg", rt=30),
+         f=fx(1, "Stereo Delay", 40, 35, 40, 20), g=NO_FX2),
+    # unison, drift, the second MG, looping envelopes, the wheel on the effects
+    prog("Super Saw", "Synth", osc1_ms="Saw", uni_voices=4, uni_detune=55, uni_spread=80, drift=25,
+         vdf_mode="LP 24", vdf_cutoff=78, vdf_res=10, a=eg("vda_eg", at=5, rt=35),
+         f=fx(1, "Stereo Chorus", 20, 30, 40, 20), g=fx(2, "Hall", 55, 8, 40, 25)),
+    prog("Analog Drift", "Lead", osc_mode="Double", osc1_ms="Saw", osc2_ms="Square", osc2_detune=6, drift=70,
+         uni_voices=2, uni_detune=15, uni_spread=30, vdf_mode="LP 24", vdf_cutoff=62, vdf_res=25, vdf_eg_int=35,
+         e=eg("vdf_eg", at=0, al=99, dt=50, bl=40, st=40, sus=30, rt=25), a=eg("vda_eg", rt=20),
+         f=fx(1, "Stereo Delay", 40, 35, 40, 18), g=NO_FX2),
+    prog("Twin Wobble", "Pad", osc1_ms="Soft Saw", vdf_mode="LP 24", vdf_cutoff=55, vdf_res=30, uni_voices=2,
+         uni_detune=30, mg_freq=30, mg2_wave="Sine", mg2_freq=52, m1=mod(1, "MG", "Cutoff", 35),
+         m2=mod(2, "MG 2", "Pan", 60), m3=mod(3, "MG 2", "Cutoff", -20), a=eg("vda_eg", at=40, rt=50),
+         f=fx(1, "Hall", 60, 8, 40, 30), g=NO_FX2),
+    prog("Loop Pulse", "Synth", osc1_ms="Pulse 25%", vdf_mode="LP 24", vdf_cutoff=35, vdf_res=35, vdf_eg_int=70,
+         e=eg("vdf_eg", at=20, al=99, dt=35, bl=0, st=20, sus=0, rt=30) | {"vdf_eg_loop": "On"},
+         a=eg("vda_eg", rt=30), f=fx(1, "Stereo Delay", 45, 40, 40, 25), g=NO_FX2),
+    prog("Wheel Rotor", "Organ", osc1_ms="Organ Jazz", vdf_cutoff=85, shp_drive=25, a=eg("vda_eg", rt=10),
+         m1=mod(1, "Mod Wheel", "FX 1 A", 99), m2=mod(2, "Aftertouch", "Drive", 50),
+         f=fx(1, "Rotary Speaker", 0, 40, 50, 75), g=fx(2, "Room", 25, 5, 50, 15)),
+    # sequences on the triplet clock and locked to the bar
+    prog("Triplet Bells", "Bell",
+         s=seq([("Bell Harm", 2, 15, 0, 99), ("Bell Harm", 2, 15, 7, 70), ("Bell Harm", 2, 15, 12, 80)],
+               sync="Tempo 1/16") | {"seq_triplet": "Triplet"},
+         vdf_cutoff=80, a=eg("vda_eg", rt=40), f=fx(1, "Ping-Pong Delay", 50, 45, 60, 25), g=fx(2, "Hall", 50, 8, 40, 20)),
+    prog("Bar Lock Pulse", "Synth",
+         s=seq([("Saw", 4, 20, 0, 99), ("Square", 2, 20, 0, 70), ("Saw", 2, 20, 12, 80), ("Pulse 25%", 4, 20, 0, 85),
+                ("Square", 4, 20, 7, 75)], sync="Tempo 1/16") | {"seq_lock": "On"},
+         vdf_mode="LP 24", vdf_cutoff=60, vdf_res=25, a=eg("vda_eg", rt=20),
+         f=fx(1, "Stereo Delay", 40, 35, 40, 20), g=NO_FX2),
 ]
 
 
@@ -557,6 +646,35 @@ COMBIS += [
 
 def slug(name):
     return "".join(c if c.isalnum() else "_" for c in name).strip("_").lower()
+
+# 1.3: combinations of the programs with hard sync, the shaper, the vintage
+# converter, grains, unison and the sequence's clocks.
+COMBIS += [
+    combi("Frozen Grand", "Layer", [t("Grand Piano"), t("Piano Freeze", level=60)],
+          f=fx(1, "Stereo Chorus", 20, 25, 40, 15), g=fx(2, "Concert Hall", 75, 12, 40, 30)),
+    combi("Grain Cathedral", "Layer", [t("Grain Choir", pan=-25), t("Vowel Pad", level=70, pan=25),
+                                       t("Triplet Bells", transpose=12, level=45)],
+          f=fx(1, "Ensemble", 20, 40, 40, 25), g=fx(2, "Concert Hall", 80, 15, 40, 38)),
+    combi("Super Stack", "Layer", [t("Super Saw"), t("Hard Sync Lead", transpose=12, level=55),
+                                   t("Sub Bass", hikey=59, transpose=-12, level=80)],
+          f=fx(1, "Stereo Chorus", 20, 30, 40, 18), g=fx(2, "Hall", 55, 8, 40, 22)),
+    combi("Dust & Drift", "Split", [t("Dusty Bass", hikey=54), t("Analog Drift", lokey=55)],
+          f=fx(1, "Stereo Delay", 40, 35, 40, 15), g=fx(2, "Room", 30, 5, 40, 15)),
+    combi("Lo-Fi Chapel", "Layer", [t("Lo-Fi Choir"), t("Overdrive Organ", level=55, transpose=-12)],
+          f=fx(1, "Rotary Speaker", 0, 40, 50, 35), g=fx(2, "Hall", 65, 10, 40, 30)),
+    combi("Clockwork", "Layer", [t("Bar Lock Pulse", pan=-30), t("Accent Pulse", transpose=12, level=70, pan=30),
+                                 t("Twin Wobble", level=60)],
+          f=fx(1, "Ping-Pong Delay", 50, 45, 60, 22), g=fx(2, "Hall", 50, 8, 40, 20)),
+    combi("Pulse | Scanner", "Split", [t("Loop Pulse", hikey=59), t("Hit Scanner", lokey=60)],
+          f=fx(1, "Stereo Delay", 45, 40, 40, 20), g=fx(2, "Hall", 50, 8, 40, 18)),
+    combi("Comb Vowels", "Velocity", [t("Vowel Pad", level=85), t("Comb Pluck", lovel=85, level=90)],
+          f=fx(1, "Stereo Chorus", 25, 35, 40, 22), g=fx(2, "Hall", 60, 10, 40, 28)),
+    combi("8-Bit Arcade", "Split", [t("Sync Bass", hikey=47), t("8-Bit Lead", lokey=48),
+                                    t("Octave Steps", lokey=48, level=45, transpose=12)],
+          f=fx(1, "Stereo Delay", 40, 35, 40, 18), g=NO_FX2),
+    combi("Wheel Organ & Cycle", "Layer", [t("Wheel Rotor"), t("Fifth Cycle", level=55)],
+          f=fx(1, "Rotary Speaker", 0, 40, 50, 65), g=fx(2, "Hall", 55, 10, 50, 22)),
+]
 
 
 def main(out):

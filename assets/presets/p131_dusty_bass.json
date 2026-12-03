@@ -1,0 +1,33 @@
+{
+ "category": "Bass",
+ "format": 1,
+ "name": "Dusty Bass",
+ "params": {
+  "fx1_type": "Off",
+  "fx2_type": "Off",
+  "osc1_ms": "Saw",
+  "osc1_octave": "16'",
+  "vda_eg_al": 99,
+  "vda_eg_at": 0,
+  "vda_eg_bl": 99,
+  "vda_eg_dt": 0,
+  "vda_eg_rt": 15,
+  "vda_eg_st": 0,
+  "vda_eg_sus": 99,
+  "vdf_cutoff": 55,
+  "vdf_eg_al": 99,
+  "vdf_eg_at": 0,
+  "vdf_eg_bl": 20,
+  "vdf_eg_dt": 40,
+  "vdf_eg_int": 30,
+  "vdf_eg_rt": 20,
+  "vdf_eg_st": 0,
+  "vdf_eg_sus": 20,
+  "vdf_mode": "LP 24",
+  "vdf_res": 20,
+  "vint_bits": "10",
+  "vint_noise": 45,
+  "vint_rate": 50
+ },
+ "type": "program"
+}

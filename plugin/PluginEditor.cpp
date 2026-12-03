@@ -8,7 +8,8 @@
 
 namespace {
 const char* kPageNames[4] = {"Program", "Effects", "Combi", "Mod"};
-const char* kSectionNames[4] = {"Osc", "Filter", "Amp", "Seq"};
+const juce::StringArray kToneGroups{"Vintage", "Shaper", "Grain", "Unison", "MG 2"};
+const char* kSectionNames[6] = {"Osc", "Filter", "Amp", "Seq", "Osc 2", "Tone"};
 const char* kTimbreCols[7] = {"Lo Key", "Hi Key", "Lo Vel", "Hi Vel", "Transp", "Level", "Pan"};
 
 // Where "M100" starts after "KONG" in the wordmark (30 px bold).
@@ -153,7 +154,8 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     about_.setMouseCursor(juce::MouseCursor::PointingHandCursor);
     about_.onClick = [this] { showAbout(); };
     plate_.addAndMakeVisible(about_);
-    for (auto* gph : std::initializer_list<juce::Component*>{&pitchEg_, &vdfEg_, &vdaEg_, &filter_, &mg_}) plate_.addChildComponent(gph);
+    for (auto* gph : std::initializer_list<juce::Component*>{&pitchEg_, &vdfEg_, &vdaEg_, &filter_, &mg_, &seqLane_})
+        plate_.addChildComponent(gph);
     // the names are the headings the graphs show
     pitchEg_.setName("Pitch EG");
     filter_.setName("VDF response");
@@ -207,9 +209,11 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         };
         plate_.addAndMakeVisible(b);
     }
-    const char* sectionTips[4] = {"Oscillators and pitch EG", "VDF and its EG", "VDA, its EG and the MG",
-                                  "Wave sequence: OSC 1 steps through up to eight waves"};
-    for (int i = 0; i < 4; ++i) {
+    const char* sectionTips[kSections] = {"Oscillators and pitch EG", "VDF and its EG", "VDA, its EG and the MG",
+                                          "Wave sequence: OSC 1 steps through up to eight waves",
+                                          "OSC 2's own filter and amp EG (Double programs, X-Mod Mix)",
+                                          "The voice's character: vintage converter and more"};
+    for (int i = 0; i < kSections; ++i) {
         auto& b = sectionButtons_[static_cast<std::size_t>(i)];
         b.setButtonText(kSectionNames[i]);
         b.setRadioGroupId(43);
@@ -465,6 +469,8 @@ bool KongM100Editor::isGroupOnPage(const juce::String& group, Page p) const {
 }
 
 KongM100Editor::Section KongM100Editor::sectionOf(const juce::String& group) {
+    if (group.startsWith("VDF 2") || group.startsWith("VDA 2")) return Section::Osc2;
+    if (kToneGroups.contains(group)) return Section::Tone;
     if (group.startsWith("VDF")) return Section::Filter;
     if (group.startsWith("VDA") || group == "MG") return Section::Amp;
     if (group == "Wave Seq" || group.startsWith("Seq ")) return Section::Seq;
@@ -501,6 +507,7 @@ void KongM100Editor::showPage(Page p) {
     vdfEg_.setVisible(prog && section_ == Section::Filter);
     vdaEg_.setVisible(prog && section_ == Section::Amp);
     mg_.setVisible(prog && section_ == Section::Amp);
+    seqLane_.setVisible(prog && section_ == Section::Seq);
     for (auto& row : rows_) {
         row.on.setVisible(p == Page::Combi);
         row.program.setVisible(p == Page::Combi);
@@ -582,12 +589,13 @@ void KongM100Editor::paintPlate(juce::Graphics& g) {
     int row = 0;
     for (const auto& gname : groups_) {
         if (!isGroupOnPage(gname, page_)) continue;
-        const int y = rowsTop() + row * kRow;
-        m100plug::drawPanel(g, juce::Rectangle<float>(8.0f, static_cast<float>(y + 3), static_cast<float>(kDesignWidth - 16), kRow - 6.0f),
+        const int y = rowsTop() + row * rowHeight();
+        m100plug::drawPanel(g, juce::Rectangle<float>(8.0f, static_cast<float>(y + 3), static_cast<float>(kDesignWidth - 16),
+                                                      static_cast<float>(rowHeight()) - 6.0f),
                             KongLook::kPanel);
         g.setColour(KongLook::kAccent);
         g.setFont(m100plug::uiFont(12.0f, true));
-        g.drawText(gname.toUpperCase(), 16, y, kGroupLabel - 12, kRow, juce::Justification::centredLeft);
+        g.drawText(gname.toUpperCase(), 16, y, kGroupLabel - 12, rowHeight(), juce::Justification::centredLeft);
         ++row;
     }
 }
@@ -618,9 +626,9 @@ void KongM100Editor::layout() {
         if (rowOf[static_cast<std::size_t>(gi)] < 0) continue;
         const int col = used[static_cast<std::size_t>(gi)]++;
         const int x = kGroupLabel + col * kCell;
-        const int y = rowsTop() + rowOf[static_cast<std::size_t>(gi)] * kRow + 6;
+        const int y = rowsTop() + rowOf[static_cast<std::size_t>(gi)] * rowHeight() + 6;
         c.label->setBounds(x, y, c.wide ? 2 * kCell : kCell, 14);
-        if (c.slider) c.slider->setBounds(x + 6, y + 14, kCell - 12, kRow - 24);
+        if (c.slider) c.slider->setBounds(x + 6, y + 14, kCell - 12, rowHeight() - 24);
         if (c.combo) c.combo->setBounds(x + 4, y + 30, (c.wide ? 2 * kCell : kCell) - 8, 24);
         if (c.wide) ++used[static_cast<std::size_t>(gi)];
     }
@@ -648,7 +656,7 @@ void KongM100Editor::layout() {
     keyboard_.setBounds(8 + kWheels, kDesignHeight - kKeys - 8, kDesignWidth - 16 - kWheels, kKeys);
     keyboard_.setKeyWidth(static_cast<float>(keyboard_.getWidth()) / 50.0f);  // C1..C8: 50 white keys
 
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < kSections; ++i)
         sectionButtons_[static_cast<std::size_t>(i)].setBounds(8 + i * 96, kHeader + 2, 92, 24);
 
     // the graphs of the section fill the room under its rows
@@ -662,6 +670,13 @@ void KongM100Editor::layout() {
         vdfEg_.setBounds(right);
         vdaEg_.setBounds(left);
         mg_.setBounds(right);
+        // the step lane: beside the controls of the sequence's own row
+        const int gi = groups_.indexOf("Wave Seq");
+        if (gi >= 0 && rowOf[static_cast<std::size_t>(gi)] >= 0) {
+            const int x = kGroupLabel + used[static_cast<std::size_t>(gi)] * kCell + 10;
+            seqLane_.setBounds(x, rowsTop() + rowOf[static_cast<std::size_t>(gi)] * rowHeight() + 8, kDesignWidth - 18 - x,
+                               rowHeight() - 16);
+        }
     }
 }
 
@@ -773,6 +788,7 @@ void KongM100Editor::updateGraphs() {
     vdaEg_.set(p.ampEg, false);
     filter_.set(p.filterMode, p.cutoff, p.resonance);
     mg_.set(p.mg.wave, p.mg.frequency);
+    seqLane_.set(p.seq);
 }
 
 void KongM100Editor::updateLcd() {

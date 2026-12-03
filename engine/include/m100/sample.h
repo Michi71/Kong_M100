@@ -81,11 +81,27 @@ private:
 
     static void bakeCrossfade(std::vector<float>& d, int ls, int le, double rate) {
         const int xf = std::min({ls, (le - ls) / 2, static_cast<int>(rate * kMaxCrossfadeSeconds)});
+        if (xf <= 0) return;
+        // How alike the two sides are. Equal-power gains suit sides that
+        // have nothing in common; sides in phase (a loop that fits) would
+        // add up to 3 dB more in the middle, a swell once per loop. The
+        // gains are scaled so that the mix keeps the level for the
+        // correlation found.
+        double ab = 0.0, aa = 0.0, bb = 0.0;
+        for (int j = 0; j < xf; ++j) {
+            const double x = d[static_cast<std::size_t>(le - xf + j)], y = d[static_cast<std::size_t>(ls - xf + j)];
+            ab += x * y;
+            aa += x * x;
+            bb += y * y;
+        }
+        const double r = aa > 0.0 && bb > 0.0 ? std::clamp(ab / std::sqrt(aa * bb), 0.0, 1.0) : 0.0;
         for (int j = 0; j < xf; ++j) {
             const double t = (j + 0.5) / xf;
+            const double c = std::cos(t * Sinc::kPi / 2), sn = std::sin(t * Sinc::kPi / 2);
+            const double norm = 1.0 / std::sqrt(1.0 + 2.0 * r * c * sn);
             const auto a = static_cast<std::size_t>(le - xf + j);
             const auto b = static_cast<std::size_t>(ls - xf + j);
-            d[a] = static_cast<float>(d[a] * std::cos(t * Sinc::kPi / 2) + d[b] * std::sin(t * Sinc::kPi / 2));
+            d[a] = static_cast<float>((d[a] * c + d[b] * sn) * norm);
         }
     }
 

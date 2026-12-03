@@ -19,6 +19,7 @@
 #include "m100/mg.h"
 #include "m100/modmatrix.h"
 #include "m100/program.h"
+#include "m100/shaper.h"
 #include "m100/sinc.h"
 
 namespace m100 {
@@ -51,6 +52,7 @@ struct SeqStart {
         const PreparedSample* sample = nullptr;
         const Zone* zone = nullptr;
         int index = 0;  // the step in Program::seq
+        bool mute = false;  // this layer has no zone here: the step is silent
     };
     std::array<Step, WaveSeq::kSteps> step{};
     int count = 0;
@@ -152,6 +154,7 @@ struct Reader {
 struct Controls {
     double bend = 1.0;        // pitch factor, all notes
     double bpm = 120.0;       // host tempo, for tempo-synced wave sequences
+    double beat = -1.0;  // the song position in quarter notes; negative: no transport
     double modWheel = 0.0;    // 0..1
     double aftertouch = 0.0;  // 0..1, channel pressure without MPE
 
@@ -207,15 +210,26 @@ public:
                 const SeqStart::Step& st = q->step[static_cast<std::size_t>(k)];
                 double ss = static_cast<double>(note) - static_cast<double>(st.zone->rootKey) +
                             st.zone->tuneCents / 100.0 + osc.semitones;
-                ss = std::isfinite(ss) ? std::clamp(ss, -kMaxSemitones, kMaxSemitones) : 0.0;
-                slot_[static_cast<std::size_t>(k)] = {st.sample, st.zone->loop && st.sample->looped(),
-                                                      st.sample->rate() / outRate * std::pow(2.0, ss / 12.0),
-                                                      static_cast<float>(std::pow(10.0, st.zone->gainDb / 20.0) / first),
-                                                      st.index};
+                // the step's own transpose and level
+                const WaveSeqStep& sp = prog.seq.step[static_cast<std::size_t>(std::clamp(st.index, 0, WaveSeq::kSteps - 1))];
+                const double up = std::clamp(sp.transpose, -24, 24);
+                ss = std::isfinite(ss) ? std::clamp(ss + up, -kMaxSemitones, kMaxSemitones) : 0.0;
+                const double base = st.sample->rate() / outRate * std::pow(2.0, ss / 12.0);
+                slot_[static_cast<std::size_t>(k)] = {
+                    st.sample, st.zone->loop && st.sample->looped(), base,
+                    st.mute ? 0.0f
+                            : static_cast<float>(std::pow(10.0, st.zone->gainDb / 20.0) / first * curves::ampGain(sp.level)),
+                    st.index, base * outRate / (hz_ * std::pow(2.0, up / 12.0))};
             }
+            // the first step sounds from the start, at its own pitch and level
+            const SeqSlot& s0 = slot_[0];
+            a_.start(*s0.sample, s0.loop, s0.baseStep);
+            a_.gain = s0.gain;
+            a_.period0 = s0.period0;
             seqIndex_ = 0;
             seqDir_ = 1;
             seqT_ = 0.0;
+            seqLock_ = prog.seq.sync && prog.seq.lock && prog.seq.mode == SeqMode::Forward;
             xf_ = xfDone_ = false;
             gA_ = 1.0f;
             gB_ = gAInc_ = gBInc_ = 0.0f;
@@ -240,6 +254,20 @@ public:
             syncHold_ = 0.0f;
         }
         delay_ = std::max(0, osc.delaySamples);
+        vintage_ = false;
+        shaper_.reset();
+        // grains: OSC 1 alone, neither a wave sequence nor X-Mod nor a drum
+        grain_ = prog.grain.on && !osc2_ && !drum_ && seqCount_ == 0 && xmod_ == XmodMode::Mix;
+        if (grain_) {
+            b_ = a_;
+            grainFresh_ = true;
+            grainPhase_[0] = 0.0;
+            grainPhase_[1] = 0.5;
+            grainSeed_ = static_cast<std::uint32_t>(order) * 2654435761u + 12345u;
+        }
+        holdPhase_ = 1.0;  // the first sample is taken at once
+        held_ = 0.0f;
+        noiseState_ = static_cast<std::uint32_t>(order * 2654435761u) | 1u;
         fading_ = false;
         fadeGain_ = 1.0f;
         fadeDec_ = static_cast<float>(1.0 / std::max(1.0, kStealFadeSeconds * outRate));
@@ -254,9 +282,15 @@ public:
         kbdGainDb_ = curves::depth(prog.ampKbdTrack) * 6.0 * (note - 60) / 12.0;
 
         pitchEg_.start(prog.pitchEg, outRate);
-        filterEg_.start(prog.filterEg, outRate);
-        ampEg_.start(prog.ampEg, outRate);
+        const bool own = osc2_ && prog.osc2Tone.own;  // OSC 2 with its own VDF and VDA EG
+        filterEg_.start(own ? prog.osc2Tone.filterEg : prog.filterEg, outRate);
+        ampEg_.start(own ? prog.osc2Tone.ampEg : prog.ampEg, outRate);
         mg_.start(prog.mg, outRate, static_cast<std::uint32_t>(order));
+        mg2_.start(prog.mg2, outRate, static_cast<std::uint32_t>(order) + 77u);
+        lastMg2_ = 0.0;
+        driftSeed_ = static_cast<std::uint32_t>(order) * 747796405u + 2891336453u;
+        drift_ = driftTarget_ = 0.0;
+        driftWait_ = 0;
         vdf_.reset();
         gain_ = 0.0f;
         counter_ = 0;
@@ -333,7 +367,9 @@ public:
                 }
             }
             float x;
-            if (seqCount_ == 0) {
+            if (grain_) {
+                x = grains(sinc);
+            } else if (seqCount_ == 0) {
                 if (a_.ended()) {
                     // a one-shot shorter than OSC 2's cycle is silent until the restart
                     if (xmod_ != XmodMode::Sync) { active_ = false; return; }
@@ -365,6 +401,8 @@ public:
                 syncHold_ = x;
                 x = out;
             }
+            if (vintage_) x = vintage(x);
+            if (shaper_.active()) x = shaper_.process(x);
             x = vdf_.process(x) * gain_;
             gain_ += gainInc_;
             if (fading_) {
@@ -394,6 +432,47 @@ private:
         return m;
     }
 
+    // Puts a grain's read head at the grain position, scattered by the spray.
+    void place(Reader& r) noexcept {
+        grainSeed_ = grainSeed_ * 1664525u + 1013904223u;
+        const double rnd = static_cast<double>(grainSeed_ >> 8) / 8388608.0 - 1.0;  // -1..1
+        const double at = std::clamp(grainPos_ + 0.5 * grainSpray_ * rnd, 0.0, 1.0);
+        const double frames = static_cast<double>(r.lv->frames);
+        // a one-shot's grain starts early enough to fit in front of the end
+        const double room = r.loop ? frames - 1.0 : frames - 1.0 - r.step / std::max(1e-9, grainInc_);
+        r.pos = std::clamp(at * (frames - 1.0), 0.0, std::max(0.0, room));
+    }
+
+    // Two grains half a length apart under a raised-cosine window: their
+    // windows add up to one. `a_` is advanced by render, `b_` here.
+    float grains(const Sinc& sinc) noexcept {
+        if (grainFresh_) {
+            place(a_);
+            place(b_);
+            grainFresh_ = false;
+        }
+        Reader* const r[2] = {&a_, &b_};
+        float x = 0.0f;
+        for (int k = 0; k < 2; ++k) {
+            if (grainPhase_[k] >= 1.0) {
+                grainPhase_[k] -= std::floor(grainPhase_[k]);
+                place(*r[k]);
+            }
+            if (!r[k]->ended()) {
+                double w = std::sin(Sinc::kPi * grainPhase_[k]);
+                w *= w;
+                // a one-shot's end inside the window (the pitch rose, or the
+                // sample is shorter than a grain): faded over its last frames
+                if (!r[k]->loop)
+                    w *= std::min(1.0, (static_cast<double>(r[k]->lv->frames) - r[k]->pos) / (64.0 * std::max(1e-9, r[k]->step)));
+                x += r[k]->read(sinc) * static_cast<float>(w);
+            }
+            grainPhase_[k] += grainInc_;
+        }
+        b_.advance();
+        return x;
+    }
+
     // A reader of OSC 1 with OSC 2 as its modulator: ring (the product, mixed
     // in by the depth) or phase modulation (OSC 2 moves the read position).
     float carrier(const Reader& r, const Sinc& sinc, float m) const noexcept {
@@ -403,6 +482,24 @@ private:
     }
 
     // The step after the current one, -1 when the sequence stays where it is.
+    // The converter stage: noise, sample and hold, quantisation.
+    float vintage(float x) noexcept {
+        if (noiseGain_ > 0.0f) {
+            noiseState_ = noiseState_ * 1664525u + 1013904223u;
+            x += noiseGain_ * (static_cast<float>(noiseState_ >> 8) * (2.0f / 16777216.0f) - 1.0f);
+        }
+        if (holdInc_ < 1.0) {
+            holdPhase_ += holdInc_;
+            if (holdPhase_ >= 1.0) {
+                holdPhase_ -= 1.0;
+                held_ = x;
+            }
+            x = held_;
+        }
+        if (bitStep_ > 0.0f) x = std::round(x / bitStep_) * bitStep_;
+        return x;
+    }
+
     // Sync: what OSC 1 sounds like at this sample (as render() mixes it).
     float syncMix(const Sinc& sinc) const noexcept {
         if (seqCount_ == 0) return a_.ended() ? 0.0f : a_.read(sinc);
@@ -429,6 +526,37 @@ private:
     // False when the sequence has ended (its last sample played out).
     bool advanceSeq(const Controls& c, double rateMod) noexcept {
         const WaveSeq& w = prog_->seq;
+        // seconds of one tempo unit: a sixteenth note, or a triplet sixteenth
+        const double unit = (w.triplet ? 10.0 : 15.0) / std::clamp(c.bpm, 20.0, 999.0);
+        if (seqLock_) {
+            // bar lock, once at the start: the step the song is in, and how far
+            seqLock_ = false;
+            if (c.beat >= 0.0 && std::isfinite(c.beat)) {
+                // counted over all the program's steps, so every key is in
+                // the same place; a step this key has no sample for passes
+                // to the next one that has
+                const int steps = std::clamp(w.steps, 1, WaveSeq::kSteps);
+                double total = 0.0;
+                for (int i = 0; i < steps; ++i) total += std::max(1, w.step[static_cast<std::size_t>(i)].duration);
+                double at = std::fmod(c.beat * (w.triplet ? 6.0 : 4.0), total);  // in units
+                int step = 0;
+                for (; step < steps - 1; ++step) {
+                    const double d = std::max(1, w.step[static_cast<std::size_t>(step)].duration);
+                    if (at < d) break;
+                    at -= d;
+                }
+                int k = 0;
+                while (k < seqCount_ && slot_[static_cast<std::size_t>(k)].index < step) ++k;
+                if (k == seqCount_) k = 0;
+                if (slot_[static_cast<std::size_t>(k)].index != step) at = 0.0;
+                const SeqSlot& s = slot_[static_cast<std::size_t>(k)];
+                a_.start(*s.sample, s.loop, s.baseStep);
+                a_.gain = s.gain;
+                a_.period0 = s.period0;
+                seqIndex_ = k;
+                seqT_ = at * unit;
+            }
+        }
         if (xfDone_) {
             a_ = b_;
             seqIndex_ = seqNext_;
@@ -441,7 +569,7 @@ private:
         int dir = 1;
         const int next = nextStep(w.mode, dir);
         const WaveSeqStep& sp = w.step[static_cast<std::size_t>(slot_[static_cast<std::size_t>(seqIndex_)].index)];
-        const double dur = w.sync ? std::max(1, sp.duration) * 15.0 / std::clamp(c.bpm, 20.0, 999.0)
+        const double dur = w.sync ? std::max(1, sp.duration) * (w.triplet ? 10.0 : 15.0) / std::clamp(c.bpm, 20.0, 999.0)
                                   : curves::seqSeconds(sp.duration);
         const double fade = std::clamp(dur * std::clamp(sp.xfade, 0, 99) / 99.0, std::min(kMinSeqFade, dur), dur);
         seqDur_ = dur;
@@ -451,7 +579,7 @@ private:
             const SeqSlot& n = slot_[static_cast<std::size_t>(next)];
             b_.start(*n.sample, n.loop, n.baseStep);
             b_.gain = n.gain;
-            b_.period0 = b_.baseStep * rate_ / hz_;
+            b_.period0 = n.period0;
             seqNext_ = next;
             seqNextDir_ = dir;
             xf_ = true;
@@ -492,7 +620,9 @@ private:
                 case ModSource::Pressure: x = chn.pressure; break;
                 case ModSource::Slide: x = chn.slide; break;
                 case ModSource::Random: x = random_; break;
+                case ModSource::Mg2: x = lastMg2_; break;
             }
+            if (isFxDest(s.dest)) continue;  // the engine's
             mod[static_cast<std::size_t>(s.dest)] += curves::depth(s.amount) * x;
         }
         auto md = [&](ModDest d) { return mod[static_cast<std::size_t>(d)]; };
@@ -501,6 +631,20 @@ private:
         mg_.set(mgp);
         const double m = mg_.advance(kControlBlock, std::pow(8.0, std::clamp(md(ModDest::MgRate), -1.0, 1.0)));
         lastMg_ = m;
+        mg2_.set(p.mg2);
+        lastMg2_ = mg2_.advance(kControlBlock);
+        // drift: a new random target a few times a second, approached slowly
+        double drift = 0.0;
+        if (p.drift > 0) {
+            if (--driftWait_ <= 0) {
+                driftSeed_ = driftSeed_ * 1664525u + 1013904223u;
+                driftTarget_ = static_cast<double>(driftSeed_ >> 8) / 8388608.0 - 1.0;
+                driftSeed_ = driftSeed_ * 1664525u + 1013904223u;
+                driftWait_ = static_cast<int>(rate_ / kControlBlock * (0.15 + 0.35 * (driftSeed_ >> 8) / 16777216.0));
+            }
+            drift_ += (driftTarget_ - drift_) * std::min(1.0, kControlBlock * 6.0 / rate_);
+            drift = 0.2 * std::min(p.drift, 99) / 99.0 * drift_;  // semitones
+        }
 
         if (ampEg_.done() && gain_ <= 1e-6f) return false;
         if (seqCount_ > 0 && !advanceSeq(c, md(ModDest::SeqRate))) return false;
@@ -508,7 +652,7 @@ private:
         // pitch
         const double mgPitch = curves::depth(p.mgPitch) + c.modWheel * curves::depth(p.modWheelPitch);
         const double semis = 12.0 * curves::depth(p.pitchEgIntensity) * pe + 12.0 * std::min(1.0, mgPitch) * m +
-                             12.0 * md(ModDest::Pitch);
+                             12.0 * md(ModDest::Pitch) + drift;
         const double bent = std::pow(2.0, semis / 12.0);
         const double wanted = a_.baseStep * c.bend * chn.bend * bent;
         const double absolute = std::isfinite(wanted) ? std::clamp(wanted, 0.0, kMaxStep) : a_.baseStep;
@@ -544,7 +688,19 @@ private:
             m_.setStep(mAbsolute, xmod_ == XmodMode::Ring ? spread : 1.0);
         }
         a_.setStep(up == 1.0 ? absolute : std::min(absolute * up, kMaxStep), spread);
+        // the shaper's comb follows the pitch that is heard (in Sync, OSC 2's)
+        ShaperParams shp = p.shaper;
+        if (md(ModDest::Drive) != 0.0) shp.drive = std::clamp(shp.drive + static_cast<int>(99.0 * md(ModDest::Drive)), 0, 99);
+        if (md(ModDest::Vowel) != 0.0) shp.vowel = std::clamp(shp.vowel + static_cast<int>(99.0 * md(ModDest::Vowel)), 0, 99);
+        shaper_.set(shp, hz_ * (xmod_ == XmodMode::Sync ? ratio_ : 1.0) * absolute / std::max(1e-9, a_.baseStep),
+                    rate_);
         a_.pmFrames = kPmPeriods * std::ldexp(a_.period0, -a_.level);
+        if (grain_) {
+            b_.setStep(up == 1.0 ? absolute : std::min(absolute * up, kMaxStep), spread);
+            grainPos_ = std::clamp(std::clamp(p.grain.position, 0, 99) / 99.0 + md(ModDest::GrainPos), 0.0, 1.0);
+            grainSpray_ = std::clamp(p.grain.spray, 0, 99) / 99.0;
+            grainInc_ = 1.0 / std::max(8.0, curves::grainSeconds(p.grain.size) * rate_);
+        }
         if (seqCount_ > 0 && xf_) {
             const double bWanted = b_.baseStep * c.bend * chn.bend * bent;
             b_.setStep(std::isfinite(bWanted) ? std::clamp(bWanted * up, 0.0, kMaxStep) : b_.baseStep, spread);
@@ -552,13 +708,23 @@ private:
         }
 
         // filter: octaves above the panel cutoff
+        // the converter stage
+        const Vintage& vt = p.vintage;
+        bitStep_ = vt.bits > 0 ? std::ldexp(1.0f, 1 - std::clamp(vt.bits, 4, 16)) : 0.0f;
+        holdInc_ = vt.rate > 0 ? std::min(1.0, curves::vintageHz(vt.rate) / rate_) : 1.0;
+        // -80 dB at 1, -30 dB at 99
+        noiseGain_ = vt.noise > 0 ? static_cast<float>(std::pow(10.0, (-80.0 + 50.0 * std::min(vt.noise, 99) / 99.0) / 20.0)) : 0.0f;
+        vintage_ = bitStep_ > 0.0f || holdInc_ < 1.0 || noiseGain_ > 0.0f;
+
+        const bool own = osc2_ && p.osc2Tone.own;
         const double oct = curves::depth(p.filterKbdTrack) * (note_ - 60) / 12.0 +
-                           8.0 * curves::depth(p.filterEgIntensity) * fe +
+                           8.0 * curves::depth(own ? p.osc2Tone.filterEgIntensity : p.filterEgIntensity) * fe +
                            4.0 * curves::depth(p.filterVelocity) * curves::velocityBipolar(velocity_) / 2.0 +
                            4.0 * curves::depth(p.mgFilter) * m + 4.0 * md(ModDest::Cutoff);
-        cutoffHz_ = curves::cutoffHz(p.cutoff) * std::pow(2.0, oct);
-        const double res = std::clamp(p.resonance + 99.0 * md(ModDest::Resonance), 0.0, 99.0);
-        vdf_.set(p.filterMode, cutoffHz_, curves::resonanceQ(res), rate_);
+        cutoffHz_ = curves::cutoffHz(own ? p.osc2Tone.cutoff : p.cutoff) * std::pow(2.0, oct);
+        const double res =
+            std::clamp((own ? p.osc2Tone.resonance : p.resonance) + 99.0 * md(ModDest::Resonance), 0.0, 99.0);
+        vdf_.set(own ? p.osc2Tone.filterMode : p.filterMode, cutoffHz_, curves::resonanceQ(res), rate_);
 
         // pan
         if (md(ModDest::Pan) != 0.0 || panMoved_) {
@@ -590,9 +756,11 @@ private:
         double baseStep = 1.0;
         float gain = 1.0f;
         int index = 0;
+        double period0 = 0.0;  // level-0 frames in one period of the step's pitch
     };
     std::array<SeqSlot, WaveSeq::kSteps> slot_{};
     int seqCount_ = 0;  // 0: no wave sequence
+    bool seqLock_ = false;
     int seqIndex_ = 0, seqNext_ = 0, seqDir_ = 1, seqNextDir_ = 1;
     double seqT_ = 0.0, seqDur_ = 0.0;  // seconds into the step, its length
     bool xf_ = false, xfDone_ = false;
@@ -602,6 +770,10 @@ private:
     int mDelay_ = 0;
     double mBaseGain_ = 1.0, ratio_ = 1.0, hz_ = 440.0;
     float mGain_ = 0.0f, mGainInc_ = 0.0f, depth_ = 0.0f, depthInc_ = 0.0f;
+    bool vintage_ = false;
+    float bitStep_ = 0.0f, noiseGain_ = 0.0f, held_ = 0.0f;
+    double holdPhase_ = 1.0, holdInc_ = 1.0;  // the converter's clock, in samples of its rate
+    std::uint32_t noiseState_ = 1;
     double syncPhase_ = 0.0, syncInc_ = 0.0;  // OSC 2's cycle, in cycles
     float syncHold_ = 0.0f;                   // the sample held back for the polyBLEP
     bool active_ = false;
@@ -626,8 +798,17 @@ private:
     float gain_ = 0.0f, gainInc_ = 0.0f;
     int counter_ = 0;
     Eg pitchEg_, filterEg_, ampEg_;
-    Mg mg_;
+    Mg mg_, mg2_;
+    double lastMg2_ = 0.0;
+    std::uint32_t driftSeed_ = 1;
+    double drift_ = 0.0, driftTarget_ = 0.0;
+    int driftWait_ = 0;
     Vdf vdf_;
+    Shaper shaper_;
+    bool grain_ = false, grainFresh_ = false;
+    double grainPhase_[2] = {0.0, 0.5};
+    double grainInc_ = 0.001, grainPos_ = 0.0, grainSpray_ = 0.0;
+    std::uint32_t grainSeed_ = 1;
 };
 
 }  // namespace m100
