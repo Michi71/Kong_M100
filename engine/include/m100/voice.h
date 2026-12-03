@@ -165,7 +165,7 @@ public:
     static constexpr double kMaxSemitones = 192.0;  // transposition of a zone, 16 octaves
     static constexpr double kMaxStep = 65536.0;     // source frames per output sample
     static constexpr double kPmPeriods = 2.0;       // PM at depth 99: a full-scale modulator moves the phase this far
-    static constexpr float kRingGain = 2.0f;        // makes up for the level a product loses
+    static constexpr float kRingGain = 3.0f;        // makes up for the level a product loses
     static constexpr double kMinSeqFade = 0.003;    // seconds: a step change never clicks
 
     void start(const PreparedSample& s, const Zone& z, const Program& prog, const OscStart& osc, int note,
