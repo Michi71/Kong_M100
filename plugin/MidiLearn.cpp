@@ -39,7 +39,11 @@ int MidiLearn::indexOf(const juce::String& parameterId) const {
     return -1;
 }
 
-void MidiLearn::learn(const juce::String& parameterId) { armed_.store(indexOf(parameterId)); }
+void MidiLearn::learn(const juce::String& parameterId) {
+    const int index = indexOf(parameterId);
+    armed_.store(index);
+    if (index >= 0 && onActive) onActive();
+}
 
 juce::String MidiLearn::learning() const {
     const int armed = armed_.load();
@@ -60,6 +64,7 @@ void MidiLearn::assign(int cc, const juce::String& parameterId) {
     for (auto& m : map_)
         if (m.load() == index) m.store(-1);
     map_[static_cast<std::size_t>(cc)].store(index);
+    if (onActive) onActive();
 }
 
 void MidiLearn::clear(const juce::String& parameterId) {

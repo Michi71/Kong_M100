@@ -180,6 +180,56 @@ TEST_CASE("MIDI learn: the next controller moves the armed parameter; kept with 
     CHECK_FALSE(q.midiLearn().any());
 }
 
+// An idle timer in the processor keeps the plugin's event queue busy for the
+// whole life of the instance. pluginval 1.0.4 on Linux (JUCE's VST3 host before
+// 2026-09) then crashes now and then when it unloads the plugin: release run
+// v1.2.1.
+TEST_CASE("MIDI learn: the processor's timer rests while no controller is armed or assigned", "[plugin][midilearn]") {
+    const auto pump = [] { juce::MessageManager::getInstance()->runDispatchLoopUntil(50); };
+    KongM100Processor p;
+    p.prepareToPlay(44100.0, 256);
+    auto& learn = p.midiLearn();
+    CHECK_FALSE(p.learnTimerRunning());
+    pump();
+    CHECK_FALSE(p.learnTimerRunning());
+
+    // armed: the timer runs, and stops again when the parameter is disarmed
+    learn.learn("vdf_cutoff");
+    CHECK(p.learnTimerRunning());
+    pump();
+    CHECK(p.learnTimerRunning());
+    learn.learn({});
+    pump();
+    CHECK_FALSE(p.learnTimerRunning());
+
+    // learned: it keeps running and moves the parameter by itself
+    learn.learn("vdf_cutoff");
+    juce::AudioBuffer<float> buf(2, 256);
+    juce::MidiBuffer midi;
+    midi.addEvent(juce::MidiMessage::controllerEvent(1, 74, 127), 0);
+    p.processBlock(buf, midi);
+    pump();
+    CHECK(learn.controllerOf("vdf_cutoff") == 74);
+    CHECK(p.parameters().getParameter("vdf_cutoff")->getValue() == 1.0f);
+    CHECK(p.learnTimerRunning());
+
+    // a session with a controller starts the timer, one without stops it
+    juce::MemoryBlock state;
+    p.getStateInformation(state);
+    KongM100Processor q;
+    CHECK_FALSE(q.learnTimerRunning());
+    q.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
+    CHECK(q.learnTimerRunning());
+    learn.clear("vdf_cutoff");
+    pump();
+    CHECK_FALSE(p.learnTimerRunning());
+    juce::MemoryBlock plain;
+    p.getStateInformation(plain);
+    q.setStateInformation(plain.getData(), static_cast<int>(plain.getSize()));
+    pump();
+    CHECK_FALSE(q.learnTimerRunning());
+}
+
 namespace {
 // Writes a looped sine WAV (smpl chunk) and an .sfz using it into dir.
 juce::File writeTestSfz(const juce::File& dir) {
@@ -562,6 +612,89 @@ TEST_CASE("page and section buttons: exactly one of a row is lit after a click",
             click(buttons[static_cast<std::size_t>(i)]);
             for (int j = 0; j < 4; ++j) CHECK(buttons[static_cast<std::size_t>(j)]->getToggleState() == (j == i));
             if (id == 43) CHECK(static_cast<int>(k->section()) == i);
+        }
+    }
+}
+
+// What a host's validation does to a plugin, in one loop: every parameter
+// jumps to random values (and is asked for its texts) while notes and
+// controllers play, at several sample rates and block sizes, with blocks
+// shorter than announced and a state save and restore now and then. Run it
+// under the address sanitizer to see what a crash touches.
+TEST_CASE("fuzz: random parameter values while notes play", "[plugin][fuzz]") {
+    const int seeds = juce::SystemStats::getEnvironmentVariable("M100_FUZZ_SEEDS", "6").getIntValue();
+    const double rates[] = {44100.0, 48000.0, 96000.0, 22050.0};
+    for (int seed = 1; seed <= seeds; ++seed) {
+        INFO("seed " << seed);
+        juce::Random r(seed * 7919 + 0x5f193);
+        KongM100Processor p;
+        bool finite = true;
+        for (int setup = 0; setup < 3; ++setup) {
+            const int block = 64 << r.nextInt(5);  // 64..1024
+            const double rate = rates[r.nextInt(4)];
+            p.setRateAndBufferSizeDetails(rate, block);
+            p.prepareToPlay(rate, block);
+            for (int round = 0; round < 50; ++round) {
+                for (auto* par : p.getParameters()) {
+                    if (r.nextFloat() > 0.25f) continue;
+                    const float value = r.nextFloat();
+                    par->setValueNotifyingHost(value);
+                    const auto text = par->getText(value, 1024);
+                    juce::ignoreUnused(par->getValue(), par->getCurrentValueAsText(), par->getValueForText(text));
+                }
+                if (r.nextInt(25) == 0) {
+                    juce::MemoryBlock state;
+                    p.getStateInformation(state);
+                    p.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
+                }
+                for (int b = 0; b < 4; ++b) {
+                    const int n = r.nextInt(4) == 0 ? 1 + r.nextInt(block) : block;
+                    juce::AudioBuffer<float> buf(2, n);
+                    juce::MidiBuffer midi;
+                    for (int e = r.nextInt(6); --e >= 0;) {
+                        const int ch = 1 + r.nextInt(16), at = r.nextInt(n);
+                        switch (r.nextInt(6)) {
+                            case 0: case 1: midi.addEvent(juce::MidiMessage::noteOn(ch, r.nextInt(128), r.nextFloat()), at); break;
+                            case 2: midi.addEvent(juce::MidiMessage::noteOff(ch, r.nextInt(128)), at); break;
+                            case 3: midi.addEvent(juce::MidiMessage::controllerEvent(ch, r.nextInt(128), r.nextInt(128)), at); break;
+                            case 4: midi.addEvent(juce::MidiMessage::pitchWheel(ch, r.nextInt(16384)), at); break;
+                            default: midi.addEvent(juce::MidiMessage::channelPressureChange(ch, r.nextInt(128)), at); break;
+                        }
+                    }
+                    p.processBlock(buf, midi);
+                    for (int c = 0; c < 2; ++c)
+                        for (int i = 0; i < n; ++i) finite = finite && std::isfinite(buf.getSample(c, i));
+                }
+            }
+            p.releaseResources();
+        }
+        CHECK(finite);
+    }
+}
+
+// The same with the editor open: its timers run, every page and section is
+// shown and painted while the parameters jump.
+TEST_CASE("fuzz: the editor follows random parameter values", "[plugin][fuzz][editor]") {
+    const int seeds = juce::SystemStats::getEnvironmentVariable("M100_FUZZ_SEEDS", "2").getIntValue();
+    for (int seed = 1; seed <= seeds; ++seed) {
+        juce::Random r(seed * 104729 + 0x5f193);
+        KongM100Processor p;
+        p.prepareToPlay(48000.0, 256);
+        std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+        auto* k = dynamic_cast<KongM100Editor*>(ed.get());
+        REQUIRE(k != nullptr);
+        juce::AudioBuffer<float> buf(2, 256);
+        for (int round = 0; round < 40; ++round) {
+            for (auto* par : p.getParameters())
+                if (r.nextFloat() < 0.3f) par->setValueNotifyingHost(r.nextFloat());
+            k->showPage(static_cast<KongM100Editor::Page>(r.nextInt(4)));
+            k->showSection(static_cast<KongM100Editor::Section>(r.nextInt(4)));
+            juce::MidiBuffer midi;
+            midi.addEvent(juce::MidiMessage::noteOn(1, r.nextInt(128), r.nextFloat()), 0);
+            p.processBlock(buf, midi);
+            juce::MessageManager::getInstance()->runDispatchLoopUntil(15);
+            const auto img = ed->createComponentSnapshot(ed->getLocalBounds());
+            CHECK(img.isValid());
         }
     }
 }
