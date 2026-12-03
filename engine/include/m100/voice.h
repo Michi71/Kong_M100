@@ -139,6 +139,13 @@ struct Reader {
         pos += step;
         if (loop) pos = wrapped(pos, *lv);
     }
+
+    // Hard sync: back to the start of the cycle (the loop start, or the
+    // sample start of a one-shot), `since` output samples ago.
+    void sync(double since) noexcept {
+        pos = (loop ? lv->loopStart : 0.0) + since * step;
+        if (loop) pos = wrapped(pos, *lv);
+    }
 };
 
 // Performance controls shared by all voices.
@@ -166,6 +173,7 @@ public:
     static constexpr double kMaxStep = 65536.0;     // source frames per output sample
     static constexpr double kPmPeriods = 2.0;       // PM at depth 99: a full-scale modulator moves the phase this far
     static constexpr float kRingGain = 3.0f;        // makes up for the level a product loses
+    static constexpr double kSyncOctaves = 3.0;     // Sync at depth 99: OSC 1 this far above its pitch
     static constexpr double kMinSeqFade = 0.003;    // seconds: a step change never clicks
 
     void start(const PreparedSample& s, const Zone& z, const Program& prog, const OscStart& osc, int note,
@@ -227,6 +235,9 @@ public:
             depth_ = static_cast<float>(std::clamp(curves::depth(prog.xmodDepth), 0.0, 1.0));
             mGainInc_ = depthInc_ = 0.0f;
             ratio_ = std::pow(2.0, std::clamp(x->semitones - osc.semitones, -48.0, 48.0) / 12.0);
+            syncPhase_ = 0.0;
+            syncInc_ = std::min(0.5, hz_ * ratio_ / outRate);
+            syncHold_ = 0.0f;
         }
         delay_ = std::max(0, osc.delaySamples);
         fading_ = false;
@@ -307,10 +318,29 @@ public:
                 counter_ = kControlBlock;
             }
             --counter_;
+            // Sync: OSC 2's cycle is over, OSC 1 starts again
+            bool synced = false;
+            float before = 0.0f, since = 0.0f;
+            if (xmod_ == XmodMode::Sync) {
+                syncPhase_ += syncInc_;
+                if (syncPhase_ >= 1.0) {
+                    syncPhase_ -= std::floor(syncPhase_);
+                    since = static_cast<float>(std::clamp(syncPhase_ / syncInc_, 0.0, 1.0));
+                    before = syncMix(sinc);
+                    a_.sync(since);
+                    if (seqCount_ > 0 && xf_) b_.sync(since);
+                    synced = true;
+                }
+            }
             float x;
             if (seqCount_ == 0) {
-                if (a_.ended()) { active_ = false; return; }
-                x = xmod_ == XmodMode::Mix ? a_.read(sinc) : carrier(a_, sinc, modulator(sinc));
+                if (a_.ended()) {
+                    // a one-shot shorter than OSC 2's cycle is silent until the restart
+                    if (xmod_ != XmodMode::Sync) { active_ = false; return; }
+                    x = 0.0f;
+                } else {
+                    x = xmod_ == XmodMode::Mix ? a_.read(sinc) : carrier(a_, sinc, modulator(sinc));
+                }
             } else {
                 // wave sequence: the step sounding and, in a fade, the next one
                 const bool mix = xmod_ == XmodMode::Mix;
@@ -322,6 +352,18 @@ public:
                 }
                 gA_ += gAInc_;
                 gB_ += gBInc_;
+            }
+            if (xmod_ == XmodMode::Sync) {
+                // The jump at the restart is rounded off over the two samples
+                // around it (polyBLEP), which costs one sample of delay.
+                float out = syncHold_;
+                if (synced) {
+                    const float jump = x - before;
+                    out += jump * 0.5f * since * since;
+                    x -= jump * 0.5f * (1.0f - since) * (1.0f - since);
+                }
+                syncHold_ = x;
+                x = out;
             }
             x = vdf_.process(x) * gain_;
             gain_ += gainInc_;
@@ -340,6 +382,7 @@ public:
 private:
     // The next sample of OSC 2 as modulator (X-Mod).
     float modulator(const Sinc& sinc) noexcept {
+        if (xmod_ == XmodMode::Sync) return 0.0f;  // OSC 2 only sets the period
         float m = 0.0f;
         if (mDelay_ > 0) --mDelay_;
         else if (!m_.ended()) {
@@ -354,11 +397,20 @@ private:
     // A reader of OSC 1 with OSC 2 as its modulator: ring (the product, mixed
     // in by the depth) or phase modulation (OSC 2 moves the read position).
     float carrier(const Reader& r, const Sinc& sinc, float m) const noexcept {
+        if (xmod_ == XmodMode::Sync) return r.read(sinc);
         if (xmod_ == XmodMode::Ring) return r.read(sinc) * (1.0f - depth_ + depth_ * kRingGain * m);
         return r.readAt(sinc, r.pmFrames * static_cast<double>(depth_ * m));
     }
 
     // The step after the current one, -1 when the sequence stays where it is.
+    // Sync: what OSC 1 sounds like at this sample (as render() mixes it).
+    float syncMix(const Sinc& sinc) const noexcept {
+        if (seqCount_ == 0) return a_.ended() ? 0.0f : a_.read(sinc);
+        float x = a_.ended() ? 0.0f : a_.read(sinc) * a_.gain * gA_;
+        if (xf_ && !b_.ended()) x += b_.read(sinc) * b_.gain * gB_;
+        return x;
+    }
+
     int nextStep(SeqMode mode, int& dir) const noexcept {
         dir = seqDir_;
         if (seqCount_ < 2) return -1;
@@ -461,7 +513,13 @@ private:
         const double wanted = a_.baseStep * c.bend * chn.bend * bent;
         const double absolute = std::isfinite(wanted) ? std::clamp(wanted, 0.0, kMaxStep) : a_.baseStep;
         double spread = 1.0;
-        if (xmod_ != XmodMode::Mix) {
+        double up = 1.0;  // Sync: OSC 1 above its pitch
+        if (xmod_ == XmodMode::Sync) {
+            const double depth = std::clamp(curves::depth(p.xmodDepth) + md(ModDest::XmodDepth), 0.0, 1.0);
+            up = std::pow(2.0, kSyncOctaves * depth);
+            // OSC 2's frequency with the same bends as OSC 1
+            syncInc_ = std::clamp(hz_ * ratio_ * absolute / std::max(1e-9, a_.baseStep) / rate_, 0.0, 0.5);
+        } else if (xmod_ != XmodMode::Mix) {
             // X-Mod: the side bands reach beyond the carrier's own band, so
             // both readers are band-limited for a larger step (Carson's rule
             // for PM, the sum frequency for ring)
@@ -485,11 +543,11 @@ private:
             spread = xmod_ == XmodMode::Ring ? 1.0 + depth : 1.0 + index * depth * ratio_;
             m_.setStep(mAbsolute, xmod_ == XmodMode::Ring ? spread : 1.0);
         }
-        a_.setStep(absolute, spread);
+        a_.setStep(up == 1.0 ? absolute : std::min(absolute * up, kMaxStep), spread);
         a_.pmFrames = kPmPeriods * std::ldexp(a_.period0, -a_.level);
         if (seqCount_ > 0 && xf_) {
             const double bWanted = b_.baseStep * c.bend * chn.bend * bent;
-            b_.setStep(std::isfinite(bWanted) ? std::clamp(bWanted, 0.0, kMaxStep) : b_.baseStep, spread);
+            b_.setStep(std::isfinite(bWanted) ? std::clamp(bWanted * up, 0.0, kMaxStep) : b_.baseStep, spread);
             b_.pmFrames = kPmPeriods * std::ldexp(b_.period0, -b_.level);
         }
 
@@ -544,6 +602,8 @@ private:
     int mDelay_ = 0;
     double mBaseGain_ = 1.0, ratio_ = 1.0, hz_ = 440.0;
     float mGain_ = 0.0f, mGainInc_ = 0.0f, depth_ = 0.0f, depthInc_ = 0.0f;
+    double syncPhase_ = 0.0, syncInc_ = 0.0;  // OSC 2's cycle, in cycles
+    float syncHold_ = 0.0f;                   // the sample held back for the polyBLEP
     bool active_ = false;
     int note_ = -1;
     int key_ = -1;

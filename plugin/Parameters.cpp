@@ -54,7 +54,7 @@ std::vector<ParamSpec> build() {
     v.push_back({"osc2_interval", "Interval", "OSC 2", -12, 12, d.osc2Interval, {}});
     v.push_back({"osc2_detune", "Detune", "OSC 2", -50, 50, d.osc2Detune, {}});
     v.push_back({"osc2_delay", "Delay", "OSC 2", 0, 99, d.osc2Delay, {}});
-    v.push_back({"osc_xmod", "X-Mod", "OSC 2", 0, 2, static_cast<int>(d.xmodMode), juce::StringArray{"Mix", "Ring", "PM"}});
+    v.push_back({"osc_xmod", "X-Mod", "OSC 2", 0, 3, static_cast<int>(d.xmodMode), juce::StringArray{"Mix", "Ring", "PM", "Sync"}});
     v.push_back({"osc_xmod_depth", "X-Mod Depth", "OSC 2", 0, 99, d.xmodDepth, {}});
     // wave sequence (its own section of the Program page): three steps a row
     v.push_back({"seq_on", "Sequence", "Wave Seq", 0, 1, static_cast<int>(d.seq.on), juce::StringArray{"Off", "On"}});
