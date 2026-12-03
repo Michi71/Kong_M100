@@ -1,4 +1,4 @@
-# Kong M100 1.2.0
+# Kong M100 1.2.1
 
 A ROM-free sample-and-synthesis workstation synthesizer in the spirit of the
 late-80s classics, as VST3, AU (macOS), CLAP and a standalone app (macOS,
@@ -17,8 +17,12 @@ Linux; Windows standalone opt-in).
 - 21 factory programs that use both (P101 to P121, filed under their
   categories).
 
-Sessions and presets of 1.0.x and 1.1.0 load unchanged, with X-Mod and the
-sequence off.
+## Fixed in 1.2.1
+- Page and section buttons: after a click only that button is lit. Before,
+  the button of the page or section left behind could stay lit as well.
+
+Sessions and presets of 1.0.x, 1.1.0 and 1.2.0 load unchanged; those from
+before 1.2 have X-Mod and the sequence off.
 
 ## Sound
 - 64 voices; Single, Double and Drum programs; combinations of up to eight
