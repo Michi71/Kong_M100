@@ -124,10 +124,36 @@ jobs:
           echo "ARTIFACT_NAME=KongM100-${{ env.VERSION }}-${{ runner.os }}" >> $GITHUB_ENV
 
       - name: Pluginval
+        if: runner.os != 'Linux'
         run: |
           curl -fL --retry 5 --retry-all-errors --retry-delay 10 -O "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_${{ runner.os }}.zip"
           7z x pluginval_${{ runner.os }}.zip
           ${{ matrix.pluginval-binary }} --strictness-level 10 --verbose --validate "${{ env.VST3_PATH }}"
+
+      # DIAGNOSIS, not for main: the release run v1.2.1 died twice on Linux
+      # with a segfault after the last pluginval test, while the plugin is
+      # torn down. The run is repeated until it crashes; the core then gives
+      # a backtrace of every thread.
+      - name: Pluginval (Linux, repeated, backtrace on a crash)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y gdb
+          curl -fL --retry 5 --retry-all-errors --retry-delay 10 -O "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip"
+          7z x pluginval_Linux.zip
+          ulimit -c unlimited
+          sudo sysctl -w kernel.core_pattern="$PWD/core.%p"
+          for i in $(seq 1 15); do
+            echo "=== pluginval run $i"
+            if ! ./pluginval --strictness-level 10 --verbose --validate "${{ env.VST3_PATH }}" > "pluginval_$i.log" 2>&1; then
+              tail -n 30 "pluginval_$i.log"
+              for core in core.*; do
+                echo "=== backtrace from $core"
+                gdb -batch -ex "bt" -ex "thread apply all bt" ./pluginval "$core" 2>&1 | grep -v "^warning: " || true
+              done
+              exit 1
+            fi
+            tail -n 3 "pluginval_$i.log"
+          done
 
       - name: Zip
         working-directory: ${{ env.ARTIFACTS_PATH }}
