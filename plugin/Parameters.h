@@ -19,6 +19,9 @@ struct ParamSpec {
     juce::String group;     // editor section
     int min, max, def;
     juce::StringArray choices;  // non-empty: a choice parameter (index = min..max)
+    // Shorter texts for the panel, where the choices' own would take two
+    // cells. Presets and hosts keep the choices' own.
+    juce::StringArray panel = {};
 };
 
 const std::vector<ParamSpec>& paramSpecs();

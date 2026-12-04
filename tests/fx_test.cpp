@@ -266,3 +266,33 @@ TEST_CASE("benchmark: hall + stereo chorus, one second", "[.bench]") {
     const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     WARN("hall + chorus: " << sec * 100.0 << " % of one core");
 }
+
+TEST_CASE("parameter A can be moved while a sound passes: no step in the output", "[fx]") {
+    // the types whose first parameter used to jump: the early reflections'
+    // length, the drive of exciter, overdrive and distortion, the EQ's low gain
+    const auto in = sine(100.0, kRate, 3 * 48000, 0.3);
+    auto jump = [](const std::vector<float>& x, std::size_t from, std::size_t to) {
+        float j = 0;
+        for (std::size_t i = from + 1; i < to; ++i) j = std::max(j, std::fabs(x[i] - x[i - 1]));
+        return j;
+    };
+    for (int type : {10, 11, 12, 13, 28, 29, 30, 31}) {
+        INFO(type);
+        Effects fx;
+        fx.prepare(kRate);
+        fx.configure(one(type, 10));
+        std::vector<float> l = in, r = in;
+        // the move comes at the sine's crest, one second in
+        const std::size_t at = 48000 + 120;
+        fx.process(l.data(), r.data(), static_cast<int>(at));
+        fx.configure(one(type, 90));
+        for (std::size_t done = at; done < l.size(); done += 256)
+            fx.process(l.data() + done, r.data() + done, static_cast<int>(std::min<std::size_t>(256, l.size() - done)));
+        const float before = jump(l, 24000, at - 1), after = jump(l, 96000, l.size());
+        const float during = jump(l, at - 1, at + 9600);
+        CHECK(during < 1.3f * std::max(before, after) + 0.002f);
+        // and it arrives: the sound after differs from the sound before
+        CHECK(std::fabs(rms(std::vector<float>(l.begin() + 96000, l.end())) -
+                        rms(std::vector<float>(l.begin() + 24000, l.begin() + 48000))) > 1e-4);
+    }
+}

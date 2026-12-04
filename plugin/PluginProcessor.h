@@ -26,7 +26,7 @@ public:
     ~KongM100Processor() override { stopTimer(); }
 
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
-    void releaseResources() override {}
+    void releaseResources() override;
     bool isBusesLayoutSupported(const BusesLayout& layouts) const override;
     void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     using AudioProcessor::processBlock;
@@ -118,7 +118,9 @@ private:
 
     juce::AudioProcessorValueTreeState apvts_;
     m100plug::MidiLearn midiLearn_{apvts_};
+    void updateLearnTimer();  // runs it while playing with a controller armed or assigned
     juce::CriticalSection learnTimerLock_;  // a state may arrive on any thread
+    bool playing_ = false;  // between prepareToPlay and releaseResources; under the lock
     int editorWidth_ = 0;  // message thread
     std::atomic<float>* volume_ = nullptr;
     std::atomic<float>* playMode_ = nullptr;

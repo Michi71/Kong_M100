@@ -43,20 +43,36 @@ KongM100Processor::KongM100Processor()
     }
     rebuildCombination();
     // A learned controller reaches its parameter within 10 ms. The timer only
-    // runs while a controller is armed or assigned: an idle one would wake the
-    // host's event loop a hundred times a second for nothing, and on Linux
-    // hosts built with JUCE before 2026-09 (pluginval 1.0.4) a busy plugin
-    // event queue can crash the host when it unloads the plugin.
-    midiLearn_.onActive = [this] {
-        const juce::ScopedLock lock(learnTimerLock_);
-        startTimerHz(100);
-    };
+    // runs while a controller is armed or assigned, and only between
+    // prepareToPlay and releaseResources, when controllers can arrive at all:
+    // an idle one would wake the host's event loop a hundred times a second
+    // for nothing, and on Linux hosts built with JUCE before 2026-09
+    // (pluginval 1.0.4) a busy plugin event queue can crash the host when it
+    // unloads the plugin. A host releases the plugin before it unloads it, so
+    // the queue is quiet by then, with or without a learned controller.
+    midiLearn_.onActive = [this] { updateLearnTimer(); };
+}
+
+void KongM100Processor::updateLearnTimer() {
+    const juce::ScopedLock lock(learnTimerLock_);
+    if (playing_ && midiLearn_.active()) {
+        if (!isTimerRunning()) startTimerHz(100);
+    } else {
+        stopTimer();
+    }
 }
 
 void KongM100Processor::timerCallback() {
     midiLearn_.apply();
-    const juce::ScopedLock lock(learnTimerLock_);
-    if (!midiLearn_.active()) stopTimer();
+    updateLearnTimer();
+}
+
+void KongM100Processor::releaseResources() {
+    {
+        const juce::ScopedLock lock(learnTimerLock_);
+        playing_ = false;
+    }
+    updateLearnTimer();
 }
 
 // ---- library
@@ -249,6 +265,11 @@ juce::String KongM100Processor::saveCombi(const juce::String& rawName) {
 
 void KongM100Processor::prepareToPlay(double sampleRate, int samplesPerBlock) {
     engine_.prepare(sampleRate, samplesPerBlock);
+    {
+        const juce::ScopedLock lock(learnTimerLock_);
+        playing_ = true;
+    }
+    updateLearnTimer();
 }
 
 bool KongM100Processor::isBusesLayoutSupported(const BusesLayout& layouts) const {

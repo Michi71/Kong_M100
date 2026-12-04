@@ -127,11 +127,19 @@ public:
     void prepare(double rate) {
         rate_ = rate;
         line_.prepare(static_cast<int>(0.6 * rate));
+        fadeStep_ = static_cast<float>(1.0 / (0.015 * rate));
         clear();
     }
-    void clear() noexcept { line_.clear(); dl_.clear(); dr_.clear(); }
+    void clear() noexcept { line_.clear(); dl_.clear(); dr_.clear(); snap(); }
+    // The taps are where they were set, without the crossfade.
+    void snap() noexcept {
+        tap_ = want_;
+        fade_ = 1.0f;
+    }
 
-    // length: seconds the pattern spans; preDelay seconds; damping Hz
+    // length: seconds the pattern spans; preDelay seconds; damping Hz. Taps
+    // that move are crossfaded to (15 ms a move), so the length can be
+    // changed while a sound passes.
     void configure(Pattern p, double length, double preDelay, double damping) noexcept {
         std::uint32_t seed = 0x1234567u + static_cast<std::uint32_t>(p) * 7919u;
         auto rnd = [&seed] {
@@ -149,7 +157,7 @@ public:
                 case Pattern::Gated: t = pos; g = 0.8; break;
                 case Pattern::Reverse: t = pos; g = 0.15 + 0.85 * pos; break;
             }
-            tap_[static_cast<std::size_t>(k)] = std::clamp(static_cast<int>((preDelay + t * length) * rate_), 1, maxTap);
+            want_[static_cast<std::size_t>(k)] = std::clamp(static_cast<int>((preDelay + t * length) * rate_), 1, maxTap);
             const double sign = rnd() < 0.5 ? -1.0 : 1.0;
             const bool left = (k % 2) == 0;
             gl_[static_cast<std::size_t>(k)] = static_cast<float>(left ? g * sign : 0.35 * g * sign);
@@ -169,11 +177,27 @@ public:
     void process(const float* inL, const float* inR, float* outL, float* outR, int n) noexcept {
         for (int i = 0; i < n; ++i) {
             line_.push(0.5f * (inL[i] + inR[i]));
+            if (fade_ >= 1.0f && tap_ != want_) {  // the next move
+                next_ = want_;
+                fade_ = 0.0f;
+            }
             float l = 0, r = 0;
             for (std::size_t k = 0; k < kTaps; ++k) {
                 const float x = line_.tap(tap_[k]);
                 l += gl_[k] * x;
                 r += gr_[k] * x;
+            }
+            if (fade_ < 1.0f) {
+                float nl = 0, nr = 0;
+                for (std::size_t k = 0; k < kTaps; ++k) {
+                    const float x = line_.tap(next_[k]);
+                    nl += gl_[k] * x;
+                    nr += gr_[k] * x;
+                }
+                fade_ = std::min(1.0f, fade_ + fadeStep_);
+                l += fade_ * (nl - l);
+                r += fade_ * (nr - r);
+                if (fade_ >= 1.0f) tap_ = next_;
             }
             outL[i] = dl_.lp(l);
             outR[i] = dr_.lp(r);
@@ -183,7 +207,8 @@ public:
 private:
     double rate_ = 48000.0;
     DelayLine line_;
-    std::array<int, kTaps> tap_{};
+    std::array<int, kTaps> tap_{}, next_{}, want_{};  // sounding, faded to, set
+    float fade_ = 1.0f, fadeStep_ = 1.0f;
     std::array<float, kTaps> gl_{}, gr_{};
     OnePole dl_, dr_;
 };
