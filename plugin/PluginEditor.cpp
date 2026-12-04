@@ -545,6 +545,17 @@ bool KongM100Editor::showsParameter(const juce::String& id) const {
     return false;
 }
 
+juce::Rectangle<int> KongM100Editor::parameterBounds(const juce::String& id) {
+    for (const auto& c : controls_) {
+        if (c.id != id || !isGroupOnPage(c.group, page_)) continue;
+        auto r = c.label->getBounds();
+        if (c.slider) r = r.getUnion(c.slider->getBounds());
+        if (c.combo) r = r.getUnion(c.combo->getBounds());
+        return getLocalArea(&plate_, r);
+    }
+    return {};
+}
+
 void KongM100Editor::showPage(Page p) {
     page_ = p;
     pageButtons_[static_cast<std::size_t>(p)].setToggleState(true, juce::dontSendNotification);

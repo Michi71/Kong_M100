@@ -47,6 +47,12 @@ public:
     Section section() const noexcept { return section_; }
     // Whether the control of this parameter is on the page shown now.
     bool showsParameter(const juce::String& id) const;
+    // Where that control is, with its label, in the editor's coordinates
+    // (empty when it is not on the page shown). For the feature video.
+    juce::Rectangle<int> parameterBounds(const juce::String& id);
+    // What the timer does, at once: graphs, LCD and keys follow the sound.
+    // For the feature video, which draws the editor frame by frame.
+    void refreshNow() { timerCallback(); }
 
     // The about box (a click on the wordmark): version, licence, credits.
     void showAbout();
