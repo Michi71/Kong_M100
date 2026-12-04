@@ -124,8 +124,8 @@ private:
     std::array<TimbreRow, m100::Combination::kTimbres> rows_;
     juce::MidiKeyboardComponent keyboard_;
     m100plug::Lcd lcd_;
-    m100plug::EgGraph pitchEg_, vdfEg_, vdaEg_;
-    m100plug::FilterGraph filter_;
+    m100plug::EgGraph pitchEg_, vdfEg_, vdaEg_, vdf2Eg_, vda2Eg_;
+    m100plug::FilterGraph filter_, filter2_;
     m100plug::MgGraph mg_;
     m100plug::SeqLane seqLane_;
     m100plug::Wheel pitchWheel_{true}, modWheel_{false};

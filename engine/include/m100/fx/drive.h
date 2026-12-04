@@ -36,16 +36,24 @@ class Drive {
 public:
     enum class Kind { Exciter, Overdrive, Distortion };
 
-    void prepare(double rate) { rate_ = rate; clear(); }
+    void prepare(double rate) {
+        rate_ = rate;
+        glide_ = 1.0 - std::exp(-1.0 / (0.02 * rate));
+        clear();
+    }
     void clear() noexcept {
         for (auto* c : {&cl_, &cr_}) c->clear();
         for (auto* b : {&pl_, &pr_, &tl_, &tr_, &dcl_, &dcr_}) b->clear();
+        snap();
     }
-    // amount 0..1, tone 0..1, level 0..1
+    // Amount and level are where they were set, without the glide.
+    void snap() noexcept { amount_ = amountTo_; level_ = levelTo_; }
+    // amount 0..1, tone 0..1, level 0..1. Amount and level glide to a new
+    // value (20 ms), so they can be moved while a sound passes.
     void configure(Kind k, double amount, double tone, double level) noexcept {
         kind_ = k;
-        amount_ = std::clamp(amount, 0.0, 1.0);
-        level_ = std::clamp(level, 0.0, 1.0);
+        amountTo_ = std::clamp(amount, 0.0, 1.0);
+        levelTo_ = std::clamp(level, 0.0, 1.0);
         switch (k) {
             case Kind::Exciter:
                 pl_.set(Biquad::Type::Highpass, expo(static_cast<int>(tone * 99), 1500, 8000), 0.7071, 0, rate_);
@@ -67,6 +75,8 @@ public:
 
     void process(const float* inL, const float* inR, float* outL, float* outR, int n) noexcept {
         for (int i = 0; i < n; ++i) {
+            amount_ += glide_ * (amountTo_ - amount_);
+            level_ += glide_ * (levelTo_ - level_);
             outL[i] = one(inL[i], cl_, pl_, tl_, dcl_);
             outR[i] = one(inR[i], cr_, pr_, tr_, dcr_);
         }
@@ -95,7 +105,7 @@ private:
         return x;
     }
 
-    double rate_ = 48000.0, amount_ = 0.5, level_ = 0.7;
+    double rate_ = 48000.0, glide_ = 1.0, amount_ = 0.5, level_ = 0.7, amountTo_ = 0.5, levelTo_ = 0.7;
     Kind kind_ = Kind::Overdrive;
     SoftClip cl_, cr_;
     Biquad pl_, pr_, tl_, tr_, dcl_, dcr_;
@@ -104,22 +114,49 @@ private:
 class ThreeBandEq {
 public:
     void prepare(double rate) { rate_ = rate; clear(); }
-    void clear() noexcept { for (auto* b : {&l1_, &l2_, &l3_, &r1_, &r2_, &r3_}) b->clear(); }
+    void clear() noexcept {
+        for (auto* b : {&l1_, &l2_, &l3_, &r1_, &r2_, &r3_}) b->clear();
+        snap();
+    }
+    // The gains are where they were set, without the glide.
+    void snap() noexcept {
+        db_ = to_;
+        count_ = 0;
+        update();
+    }
+    // The gains glide to a new value (400 dB a second, in steps every 16
+    // samples), so they can be moved while a sound passes.
     void configure(double lowDb, double midDb, double highDb, double midHz = 1500.0) noexcept {
-        l1_.set(Biquad::Type::LowShelf, 200.0, 0.7071, lowDb, rate_);
-        l2_.set(Biquad::Type::Peak, midHz, 0.8, midDb, rate_);
-        l3_.set(Biquad::Type::HighShelf, 6000.0, 0.7071, highDb, rate_);
-        r1_.copyCoefficients(l1_); r2_.copyCoefficients(l2_); r3_.copyCoefficients(l3_);
+        to_ = {lowDb, midDb, highDb};
+        if (std::fabs(midHz - midHz_) > 1e-9) { midHz_ = midHz; update(); }
     }
     void process(const float* inL, const float* inR, float* outL, float* outR, int n) noexcept {
         for (int i = 0; i < n; ++i) {
+            if (--count_ <= 0) {
+                count_ = kEvery;
+                if (db_ != to_) {
+                    const double step = 400.0 * kEvery / rate_;
+                    for (std::size_t k = 0; k < 3; ++k) db_[k] += std::clamp(to_[k] - db_[k], -step, step);
+                    update();
+                }
+            }
             outL[i] = l3_.process(l2_.process(l1_.process(inL[i])));
             outR[i] = r3_.process(r2_.process(r1_.process(inR[i])));
         }
     }
 
 private:
-    double rate_ = 48000.0;
+    static constexpr int kEvery = 16;
+    void update() noexcept {
+        l1_.set(Biquad::Type::LowShelf, 200.0, 0.7071, db_[0], rate_);
+        l2_.set(Biquad::Type::Peak, midHz_, 0.8, db_[1], rate_);
+        l3_.set(Biquad::Type::HighShelf, 6000.0, 0.7071, db_[2], rate_);
+        r1_.copyCoefficients(l1_); r2_.copyCoefficients(l2_); r3_.copyCoefficients(l3_);
+    }
+
+    double rate_ = 48000.0, midHz_ = 1500.0;
+    std::array<double, 3> db_{}, to_{};
+    int count_ = 0;
     Biquad l1_, l2_, l3_, r1_, r2_, r3_;
 };
 

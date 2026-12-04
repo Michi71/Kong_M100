@@ -154,13 +154,17 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     about_.setMouseCursor(juce::MouseCursor::PointingHandCursor);
     about_.onClick = [this] { showAbout(); };
     plate_.addAndMakeVisible(about_);
-    for (auto* gph : std::initializer_list<juce::Component*>{&pitchEg_, &vdfEg_, &vdaEg_, &filter_, &mg_, &seqLane_})
+    for (auto* gph : std::initializer_list<juce::Component*>{&pitchEg_, &vdfEg_, &vdaEg_, &vdf2Eg_, &vda2Eg_, &filter_, &filter2_,
+                                                              &mg_, &seqLane_})
         plate_.addChildComponent(gph);
     // the names are the headings the graphs show
     pitchEg_.setName("Pitch EG");
     filter_.setName("VDF response");
     vdfEg_.setName("VDF EG");
     vdaEg_.setName("VDA EG");
+    filter2_.setName("VDF 2 response");
+    vdf2Eg_.setName("VDF 2 EG");
+    vda2Eg_.setName("VDA 2 EG");
     mg_.setName("MG");
     // the step lane writes to the steps' parameters, as their knobs do
     const auto laneParam = [this](int step, m100plug::SeqLane::Param which) -> juce::RangedAudioParameter* {
@@ -197,15 +201,22 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     bindEg(pitchEg_, "pitch_eg");
     bindEg(vdfEg_, "vdf_eg");
     bindEg(vdaEg_, "vda_eg");
-    const auto filterParam = [this](m100plug::FilterGraph::Param which) {
-        return proc_.parameters().getParameter(which == m100plug::FilterGraph::Param::Cutoff ? "vdf_cutoff" : "vdf_res");
+    bindEg(vdf2Eg_, "vdf2_eg");
+    bindEg(vda2Eg_, "vda2_eg");
+    const auto bindFilter = [this, setParam, gesture](m100plug::FilterGraph& graph, const char* prefix) {
+        const auto filterParam = [this, prefix](m100plug::FilterGraph::Param which) {
+            return proc_.parameters().getParameter(juce::String(prefix) +
+                                                   (which == m100plug::FilterGraph::Param::Cutoff ? "_cutoff" : "_res"));
+        };
+        graph.onEdit = [filterParam, setParam](m100plug::FilterGraph::Param which, int value) {
+            setParam(filterParam(which), value);
+        };
+        graph.onGesture = [filterParam, gesture](m100plug::FilterGraph::Param which, bool begin) {
+            gesture(filterParam(which), begin);
+        };
     };
-    filter_.onEdit = [filterParam, setParam](m100plug::FilterGraph::Param which, int value) {
-        setParam(filterParam(which), value);
-    };
-    filter_.onGesture = [filterParam, gesture](m100plug::FilterGraph::Param which, bool begin) {
-        gesture(filterParam(which), begin);
-    };
+    bindFilter(filter_, "vdf");
+    bindFilter(filter2_, "vdf2");
     pitchWheel_.onChange = [this](double v) {
         proc_.addUiMidi(juce::MidiMessage::pitchWheel(1, juce::jlimit(0, 16383, juce::roundToInt(v * 16383.0))));
     };
@@ -288,9 +299,10 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
             c.combo = std::move(choice);
             // two cells when the list is long or a label would not fit one
             int longest = 0;
-            for (const auto& ch : s.choices) longest = std::max(longest, ch.length());
-            c.wide = s.choices.size() > 6 || longest > 4;
-            c.combo->addItemList(s.choices, 1);
+            const auto& texts = s.panel.isEmpty() ? s.choices : s.panel;
+            for (const auto& ch : texts) longest = std::max(longest, ch.length());
+            c.wide = texts.size() > 6 || longest > 4;
+            c.combo->addItemList(texts, 1);
             plate_.addChildComponent(*c.combo);
             c.cAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(p.parameters(), s.id, *c.combo);
         } else {
@@ -550,6 +562,8 @@ void KongM100Editor::showPage(Page p) {
     filter_.setVisible(prog && section_ == Section::Filter);
     vdfEg_.setVisible(prog && section_ == Section::Filter);
     vdaEg_.setVisible(prog && section_ == Section::Amp);
+    for (auto* g : std::initializer_list<juce::Component*>{&filter2_, &vdf2Eg_, &vda2Eg_})
+        g->setVisible(prog && section_ == Section::Osc2);
     mg_.setVisible(prog && section_ == Section::Amp);
     seqLane_.setVisible(prog && section_ == Section::Seq);
     for (auto& row : rows_) {
@@ -714,6 +728,11 @@ void KongM100Editor::layout() {
         vdfEg_.setBounds(right);
         vdaEg_.setBounds(left);
         mg_.setBounds(right);
+        // OSC 2: its filter and both its envelopes, a third each
+        const int third = (strip.getWidth() - 16) / 3;
+        filter2_.setBounds(strip.withWidth(third));
+        vdf2Eg_.setBounds(strip.withTrimmedLeft(third + 8).withWidth(third));
+        vda2Eg_.setBounds(strip.withTrimmedLeft(2 * (third + 8)));
         // the step lane: beside the controls of the sequence's own row
         const int gi = groups_.indexOf("Wave Seq");
         if (gi >= 0 && rowOf[static_cast<std::size_t>(gi)] >= 0) {
@@ -831,6 +850,12 @@ void KongM100Editor::updateGraphs() {
     vdfEg_.set(p.filterEg, true);
     vdaEg_.set(p.ampEg, false);
     filter_.set(p.filterMode, p.cutoff, p.resonance);
+    filter2_.set(p.osc2Tone.filterMode, p.osc2Tone.cutoff, p.osc2Tone.resonance);
+    vdf2Eg_.set(p.osc2Tone.filterEg, true);
+    vda2Eg_.set(p.osc2Tone.ampEg, false);
+    // dimmed while OSC 2 goes through OSC 1's filter and amplifier
+    for (auto* g : std::initializer_list<juce::Component*>{&filter2_, &vdf2Eg_, &vda2Eg_})
+        g->setAlpha(p.osc2Tone.own ? 1.0f : 0.35f);
     mg_.set(p.mg.wave, p.mg.frequency);
     seqLane_.set(p.seq);
 }

@@ -118,6 +118,7 @@ public:
     void configure(const SlotParams& p) noexcept {
         const TypeInfo& t = typeInfo(p.type);
         const float mix = t.algo == Algo::None ? 0.0f : static_cast<float>(std::clamp(p.balance, 0, 100) / 100.0);
+        const bool fresh = p.type != type_;
         if (p.type != type_) {
             // a new type starts from cleared state at its balance; only
             // balance changes within a type glide
@@ -173,6 +174,8 @@ public:
                 break;
             default: break;
         }
+        // a new type starts at its values; within a type they glide
+        if (fresh) { early_.snap(); drive_.snap(); eq_.snap(); }
     }
 
     // in place

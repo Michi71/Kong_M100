@@ -224,7 +224,18 @@ TEST_CASE("MIDI learn: the processor's timer rests while no controller is armed 
     p.getStateInformation(state);
     KongM100Processor q;
     CHECK_FALSE(q.learnTimerRunning());
+    // not before it plays: no controller can arrive
     q.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
+    CHECK_FALSE(q.learnTimerRunning());
+    q.prepareToPlay(44100.0, 256);
+    CHECK(q.learnTimerRunning());
+    // released, as a host does before it unloads the plugin: the timer rests,
+    // learned controller or not, and runs again when it plays again
+    q.releaseResources();
+    CHECK_FALSE(q.learnTimerRunning());
+    pump();
+    CHECK_FALSE(q.learnTimerRunning());
+    q.prepareToPlay(44100.0, 256);
     CHECK(q.learnTimerRunning());
     learn.clear("vdf_cutoff");
     CHECK(stopped(p));
@@ -980,15 +991,17 @@ TEST_CASE("the graphs' edits reach the parameters", "[plugin][editor]") {
     KongM100Processor p;
     std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
     std::vector<m100plug::EgGraph*> egs;
-    m100plug::FilterGraph* filter = nullptr;
+    m100plug::FilterGraph *filter = nullptr, *filter2 = nullptr;
     std::function<void(juce::Component*)> walk = [&](juce::Component* c) {
         if (auto* g = dynamic_cast<m100plug::EgGraph*>(c)) egs.push_back(g);
-        if (auto* f = dynamic_cast<m100plug::FilterGraph*>(c)) filter = f;
+        if (auto* f = dynamic_cast<m100plug::FilterGraph*>(c)) (f->getName() == "VDF 2 response" ? filter2 : filter) = f;
         for (auto* child : c->getChildren()) walk(child);
     };
     walk(ed.get());
-    REQUIRE(egs.size() == 3);
+    // OSC 1's three envelopes and OSC 2's two; a filter each
+    REQUIRE(egs.size() == 5);
     REQUIRE(filter != nullptr);
+    REQUIRE(filter2 != nullptr);
     auto plain = [&](const juce::String& id) {
         auto* par = p.parameters().getParameter(id);
         REQUIRE(par != nullptr);
@@ -998,7 +1011,10 @@ TEST_CASE("the graphs' edits reach the parameters", "[plugin][editor]") {
     int n = 0;
     for (auto* g : egs) {
         REQUIRE(g->onEdit);
-        const juce::String pre = g->getName() == "Pitch EG" ? "pitch_eg" : g->getName() == "VDF EG" ? "vdf_eg" : "vda_eg";
+        const juce::String name = g->getName();
+        const juce::String pre = name == "Pitch EG" ? "pitch_eg" : name == "VDF EG" ? "vdf_eg" : name == "VDA EG" ? "vda_eg"
+                                 : name == "VDF 2 EG" ? "vdf2_eg" : "vda2_eg";
+        REQUIRE((pre != "vda2_eg" || name == "VDA 2 EG"));
         g->onEdit(Param::DecayTime, 41 + n);
         g->onEdit(Param::SustainLevel, 61 + n);
         CHECK(plain(pre + "_dt") == 41 + n);
@@ -1010,4 +1026,57 @@ TEST_CASE("the graphs' edits reach the parameters", "[plugin][editor]") {
     filter->onEdit(m100plug::FilterGraph::Param::Resonance, 44);
     CHECK(plain("vdf_cutoff") == 33);
     CHECK(plain("vdf_res") == 44);
+    REQUIRE(filter2->onEdit);
+    filter2->onEdit(m100plug::FilterGraph::Param::Cutoff, 55);
+    filter2->onEdit(m100plug::FilterGraph::Param::Resonance, 66);
+    CHECK(plain("vdf2_cutoff") == 55);
+    CHECK(plain("vdf2_res") == 66);
+    CHECK(plain("vdf_cutoff") == 33);
+
+    // OSC 2's graphs show on its section only
+    auto* k = dynamic_cast<KongM100Editor*>(ed.get());
+    REQUIRE(k != nullptr);
+    k->showPage(KongM100Editor::Page::Program);
+    k->showSection(KongM100Editor::Section::Osc2);
+    CHECK(filter2->isVisible());
+    CHECK_FALSE(filter->isVisible());
+    CHECK(filter2->getWidth() > 300);
+    k->showSection(KongM100Editor::Section::Filter);
+    CHECK_FALSE(filter2->isVisible());
+    CHECK(filter->isVisible());
+
+    // dimmed while OSC 2 goes "As OSC 1", plain with its own filter and amplifier
+    auto pumpUi = [] { juce::MessageManager::getInstance()->runDispatchLoopUntil(200); };
+    pumpUi();
+    CHECK(filter2->getAlpha() < 0.5f);
+    CHECK(filter->getAlpha() == 1.0f);
+    auto* own = p.parameters().getParameter("osc2_own");
+    REQUIRE(own != nullptr);
+    own->setValueNotifyingHost(1.0f);
+    pumpUi();
+    CHECK(filter2->getAlpha() == 1.0f);
+    for (auto* g : egs)
+        if (g->getName().contains(" 2 ")) CHECK(g->getAlpha() == 1.0f);
+}
+
+TEST_CASE("the step lane has the room of six cells beside the sequence's controls", "[plugin][editor]") {
+    KongM100Processor p;
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+    auto* k = dynamic_cast<KongM100Editor*>(ed.get());
+    REQUIRE(k != nullptr);
+    k->showPage(KongM100Editor::Page::Program);
+    k->showSection(KongM100Editor::Section::Seq);
+    m100plug::SeqLane* lane = nullptr;
+    std::function<void(juce::Component*)> walk = [&](juce::Component* c) {
+        if (auto* l = dynamic_cast<m100plug::SeqLane*>(c)) lane = l;
+        for (auto* child : c->getChildren()) walk(child);
+    };
+    walk(ed.get());
+    REQUIRE(lane != nullptr);
+    CHECK(lane->isVisible());
+    CHECK(lane->getWidth() >= 430);
+    // presets and hosts keep the long names of the choices shortened on the panel
+    auto* feel = dynamic_cast<juce::AudioParameterChoice*>(p.parameters().getParameter("seq_triplet"));
+    REQUIRE(feel != nullptr);
+    CHECK(feel->choices == juce::StringArray{"Straight", "Triplet"});
 }
