@@ -1,8 +1,17 @@
-# Kong M100 1.3.1
+# Kong M100 1.3.2
 
 A ROM-free sample-and-synthesis workstation synthesizer in the spirit of the
 late-80s classics, as VST3, AU (macOS), CLAP and a standalone app (macOS,
-Linux; on Windows on trial).
+Linux).
+
+## Changed in 1.3.2
+- Windows: the standalone app is left out again. 1.3.1 had it on trial, and
+  Microsoft Defender takes the unsigned `Kong M100.exe` for an unwanted
+  program (`Program:Win32/Wacapew.C!ml`, a machine-learning heuristic; no
+  other scanner on VirusTotal objects). The VST3 and CLAP of the same build
+  pass every scanner and are unchanged. If you kept the app from 1.3.1, it is
+  the same program as the plugins; delete it if your scanner complains.
+- Nothing else changed: macOS and Linux are 1.3.1 with a new number.
 
 ## New in 1.3.1
 - The graphs are edited with the mouse:
@@ -18,7 +27,6 @@ Linux; on Windows on trial).
 - Modulation: the first parameter of an effect can be moved on every type.
   Early reflections, exciter, overdrive, distortion and EQ were left out
   in 1.3.0; they glide to a new value now.
-- Windows: the ZIP contains the standalone app, on trial (see below).
 
 ## Fixed in 1.3.1
 - The timer that applies learned MIDI controllers rests while the host has
@@ -57,9 +65,9 @@ Kong M100 is not affiliated with or endorsed by Korg Inc.
 ## Download and install
 | Platform | File | Formats |
 |---|---|---|
-| macOS (Apple silicon + Intel) | KongM100-1.3.1-macOS.zip | VST3, AU, CLAP, Standalone |
-| Windows | KongM100-1.3.1-Windows.zip | VST3, CLAP, Standalone (trial) |
-| Linux | KongM100-1.3.1-Linux.zip | VST3, CLAP, Standalone |
+| macOS (Apple silicon + Intel) | KongM100-1.3.2-macOS.zip | VST3, AU, CLAP, Standalone |
+| Windows | KongM100-1.3.2-Windows.zip | VST3, CLAP |
+| Linux | KongM100-1.3.2-Linux.zip | VST3, CLAP, Standalone |
 
 Unzip and copy the plugins into your plug-in folders:
 - macOS: `~/Library/Audio/Plug-Ins/VST3`, `.../Components` (AU), `.../CLAP`;
@@ -69,13 +77,8 @@ Unzip and copy the plugins into your plug-in folders:
 
 Then let the host rescan its plugins. The binaries are not code-signed: on
 macOS, if Gatekeeper blocks them, allow them under System Settings → Privacy &
-Security (or run `xattr -dr com.apple.quarantine` on the copied bundles).
-
-The Windows standalone app (`Kong M100.exe`) is included on trial. It is not
-code-signed, and the app of a sister project was taken for a threat by some
-virus scanners' heuristics. If yours objects, please open an issue naming the
-scanner and what it reports; the VST3 and CLAP work in any host without the
-app.
+Security (or run `xattr -dr com.apple.quarantine` on the copied bundles). There
+is no standalone app for Windows; the VST3 and CLAP work in any host.
 
 User presets are saved to `~/Music/Kong M100/Presets`.
 
