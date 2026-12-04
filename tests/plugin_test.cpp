@@ -782,3 +782,232 @@ TEST_CASE("fuzz: the editor follows random parameter values", "[plugin][fuzz][ed
         }
     }
 }
+
+TEST_CASE("the step lane: where the mouse takes hold of a step", "[plugin][editor]") {
+    using m100plug::SeqLane;
+    m100::WaveSeq s;
+    s.steps = 2;
+    s.sync = true;
+    s.step[0] = {0, 4, 0, 0, 99};
+    s.step[1] = {1, 4, 50, 0, 50};
+    const juce::Rectangle<float> a(0.0f, 0.0f, 400.0f, 60.0f);
+    const auto b = SeqLane::blocks(s, a);
+    REQUIRE(b.size() == 2);
+    CHECK(std::abs(b[1].x - 200.0f) < 0.01f);
+    CHECK(std::abs(b[1].width - 200.0f) < 0.01f);
+    CHECK(std::abs(b[1].fade - 200.0f * 50.0f / 99.0f) < 0.01f);  // crossfade 50 of 99
+    CHECK(b[0].top < b[1].top);  // the louder step is higher
+
+    // the body, and the room above it: the level
+    auto h = SeqLane::hit(s, a, {100.0f, 40.0f});
+    CHECK(h.step == 0);
+    CHECK(h.part == SeqLane::Part::Level);
+    h = SeqLane::hit(s, a, {260.0f, 14.0f});
+    CHECK(h.step == 1);
+    CHECK(h.part == SeqLane::Part::Level);
+    // the right edge: the time
+    h = SeqLane::hit(s, a, {198.0f, 50.0f});
+    CHECK(h.step == 0);
+    CHECK(h.part == SeqLane::Part::Time);
+    // the corner where the slope begins: the crossfade
+    h = SeqLane::hit(s, a, {b[1].x + b[1].width - b[1].fade, b[1].top});
+    CHECK(h.step == 1);
+    CHECK(h.part == SeqLane::Part::Fade);
+    // outside: nothing
+    CHECK(SeqLane::hit(s, a, {500.0f, 30.0f}).step == -1);
+}
+
+TEST_CASE("the step lane: what a drag sets", "[plugin][editor]") {
+    using m100plug::SeqLane;
+    using Param = SeqLane::Param;
+    m100::WaveSeq s;
+    s.steps = 2;
+    s.sync = true;
+    s.step[0] = {0, 4, 0, 0, 99};
+    s.step[1] = {1, 4, 50, 0, 50};
+    const juce::Rectangle<float> a(0.0f, 0.0f, 400.0f, 60.0f);
+
+    // level: where the mouse is, from the floor to the top of the lane's room
+    const SeqLane::Hit body{0, SeqLane::Part::Level};
+    auto e = SeqLane::drag(s, a, body, {100.0f, 40.0f}, {100.0f, 60.0f}, false);
+    CHECK(e.param == Param::Level);
+    CHECK(e.value == 0);
+    CHECK(SeqLane::drag(s, a, body, {100.0f, 40.0f}, {100.0f, -20.0f}, false).value == 99);
+    const int mid = SeqLane::drag(s, a, body, {100.0f, 40.0f}, {100.0f, 36.0f}, false).value;
+    CHECK(mid > 40);
+    CHECK(mid < 60);
+    // with shift: the transpose, a semitone every four pixels, upward is up
+    e = SeqLane::drag(s, a, body, {100.0f, 40.0f}, {100.0f, 12.0f}, true);
+    CHECK(e.param == Param::Transpose);
+    CHECK(e.value == 7);
+    CHECK(SeqLane::drag(s, a, body, {100.0f, 40.0f}, {100.0f, 400.0f}, true).value == -24);
+
+    // time: the edge follows the mouse (50 pixels a sixteenth here)
+    const SeqLane::Hit edge{0, SeqLane::Part::Time};
+    e = SeqLane::drag(s, a, edge, {198.0f, 50.0f}, {250.0f, 50.0f}, false);
+    CHECK(e.param == Param::Time);
+    CHECK(e.value == 5);
+    CHECK(SeqLane::drag(s, a, edge, {198.0f, 50.0f}, {-500.0f, 50.0f}, false).value == 1);  // a tempo step has a unit at least
+    // free time: any value down to 0
+    m100::WaveSeq f = s;
+    f.sync = false;
+    CHECK(SeqLane::drag(f, a, edge, {198.0f, 50.0f}, {-500.0f, 50.0f}, false).value == 0);
+    CHECK(SeqLane::drag(f, a, edge, {198.0f, 50.0f}, {218.0f, 50.0f}, false).value > 4);
+
+    // crossfade: how much of the block lies right of the mouse
+    const SeqLane::Hit corner{0, SeqLane::Part::Fade};
+    e = SeqLane::drag(s, a, corner, {199.0f, 12.0f}, {150.0f, 12.0f}, false);
+    CHECK(e.param == Param::Fade);
+    CHECK(e.value == 25);
+    CHECK(SeqLane::drag(s, a, corner, {199.0f, 12.0f}, {-50.0f, 12.0f}, false).value == 99);
+    CHECK(SeqLane::drag(s, a, corner, {199.0f, 12.0f}, {900.0f, 12.0f}, false).value == 0);
+}
+
+TEST_CASE("the step lane's edits reach the parameters", "[plugin][editor]") {
+    KongM100Processor p;
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+    m100plug::SeqLane* lane = nullptr;
+    std::function<void(juce::Component*)> walk = [&](juce::Component* c) {
+        if (auto* l = dynamic_cast<m100plug::SeqLane*>(c)) lane = l;
+        for (auto* child : c->getChildren()) walk(child);
+    };
+    walk(ed.get());
+    REQUIRE(lane != nullptr);
+    REQUIRE(lane->onEdit);
+    auto plain = [&](const char* id) {
+        auto* par = p.parameters().getParameter(id);
+        REQUIRE(par != nullptr);
+        return juce::roundToInt(par->convertFrom0to1(par->getValue()));
+    };
+    using Param = m100plug::SeqLane::Param;
+    lane->onEdit(2, Param::Level, 40);
+    lane->onEdit(2, Param::Time, 7);
+    lane->onEdit(0, Param::Fade, 66);
+    lane->onEdit(7, Param::Transpose, -12);
+    CHECK(plain("seq3_lvl") == 40);
+    CHECK(plain("seq3_dur") == 7);
+    CHECK(plain("seq1_xf") == 66);
+    CHECK(plain("seq8_tr") == -12);
+    // out of range: nothing happens
+    lane->onEdit(8, Param::Level, 1);
+    lane->onEdit(-1, Param::Level, 1);
+}
+
+TEST_CASE("the envelope graph: its points take the mouse", "[plugin][editor]") {
+    using m100plug::EgGraph;
+    using Param = EgGraph::Param;
+    const juce::Rectangle<float> a(0.0f, 0.0f, 400.0f, 100.0f);
+    m100::EgParams p{0, 30, 99, 40, 50, 40, 20, 30, 0};
+
+    // bipolar (pitch, filter): six points, the zero line in the middle
+    const auto pts = EgGraph::points(p, true, a);
+    REQUIRE(pts.size() == 6);
+    CHECK(std::abs(pts[0].y - 50.0f) < 0.01f);  // start level 0
+    CHECK(std::abs(pts[1].y - 0.0f) < 0.01f);   // attack level 99
+    CHECK(pts[1].x < pts[2].x);
+    CHECK(std::abs(pts[5].x - 400.0f) < 0.01f);
+    CHECK(EgGraph::hit(p, true, a, pts[2] + juce::Point<float>(3.0f, -3.0f)) == 2);
+    CHECK(EgGraph::hit(p, true, a, {200.0f, 95.0f}) == -1);
+
+    // the break point: sideways its time (two pixels a step), up and down its level
+    auto e = EgGraph::drag(p, true, a, 2, pts[2], {pts[2].x + 20.0f, 0.0f});
+    REQUIRE(e.hasTime);
+    REQUIRE(e.hasLevel);
+    CHECK(e.time == Param::DecayTime);
+    CHECK(e.timeValue == 50);
+    CHECK(e.level == Param::BreakLevel);
+    CHECK(e.levelValue == 99);
+    CHECK(EgGraph::drag(p, true, a, 2, pts[2], {-900.0f, 100.0f}).timeValue == 0);
+    CHECK(EgGraph::drag(p, true, a, 2, pts[2], {-900.0f, 100.0f}).levelValue == -99);
+    // the points and their parameters
+    CHECK(EgGraph::drag(p, true, a, 1, pts[1], pts[1]).time == Param::AttackTime);
+    CHECK(EgGraph::drag(p, true, a, 1, pts[1], pts[1]).level == Param::AttackLevel);
+    CHECK(EgGraph::drag(p, true, a, 3, pts[3], pts[3]).time == Param::SlopeTime);
+    CHECK(EgGraph::drag(p, true, a, 3, pts[3], pts[3]).level == Param::SustainLevel);
+    CHECK(EgGraph::drag(p, true, a, 5, pts[5], pts[5]).time == Param::ReleaseTime);
+    CHECK(EgGraph::drag(p, true, a, 5, pts[5], pts[5]).level == Param::ReleaseLevel);
+    // the start has a level and no time; the key-off point is the sustain level again
+    e = EgGraph::drag(p, true, a, 0, pts[0], {300.0f, 25.0f});
+    CHECK_FALSE(e.hasTime);
+    CHECK(e.level == Param::StartLevel);
+    CHECK(std::abs(e.levelValue - 50) <= 1);
+    e = EgGraph::drag(p, true, a, 4, pts[4], {300.0f, 25.0f});
+    CHECK_FALSE(e.hasTime);
+    CHECK(e.level == Param::SustainLevel);
+    // a drag that only goes sideways leaves the level alone
+    CHECK(EgGraph::drag(p, true, a, 2, pts[2], {pts[2].x + 20.0f, pts[2].y}).levelValue == 50);
+
+    // the amplifier's: levels from the floor, 0 to 99; start and end stay at 0
+    const auto up = EgGraph::points(p, false, a);
+    CHECK(std::abs(up[0].y - 100.0f) < 0.01f);
+    e = EgGraph::drag(p, false, a, 1, up[1], {up[1].x, 150.0f});
+    CHECK(e.levelValue == 0);
+    CHECK(EgGraph::drag(p, false, a, 1, up[1], {up[1].x, 50.0f}).levelValue == 50);
+    e = EgGraph::drag(p, false, a, 0, up[0], {10.0f, 10.0f});
+    CHECK_FALSE(e.hasTime);
+    CHECK_FALSE(e.hasLevel);
+    e = EgGraph::drag(p, false, a, 5, up[5], {up[5].x - 10.0f, 10.0f});
+    CHECK(e.hasTime);
+    CHECK(e.timeValue == 25);
+    CHECK_FALSE(e.hasLevel);
+}
+
+TEST_CASE("the filter graph: sideways the cutoff, up and down the resonance", "[plugin][editor]") {
+    using m100plug::FilterGraph;
+    const juce::Rectangle<float> a(0.0f, 0.0f, 300.0f, 100.0f);
+    // the cutoff's place: 20 Hz at the left, 20 kHz at the right, in octaves
+    const float x50 = FilterGraph::xOf(50, a);
+    CHECK(x50 > 0.0f);
+    CHECK(x50 < 300.0f);
+    CHECK(FilterGraph::xOf(70, a) > x50);
+
+    // the cutoff follows the mouse
+    auto e = FilterGraph::drag(m100::FilterMode::LP24, 20, 10, a, {50.0f, 50.0f}, {x50, 50.0f});
+    CHECK(e.cutoff == 50);
+    CHECK(e.hasResonance);
+    CHECK(e.resonance == 10);
+    CHECK(FilterGraph::drag(m100::FilterMode::LP24, 20, 10, a, {50.0f, 50.0f}, {-80.0f, 50.0f}).cutoff <
+          FilterGraph::drag(m100::FilterMode::LP24, 20, 10, a, {50.0f, 50.0f}, {40.0f, 50.0f}).cutoff);
+    // the graph's height is the whole resonance
+    CHECK(FilterGraph::drag(m100::FilterMode::LP24, 20, 10, a, {50.0f, 50.0f}, {50.0f, 0.0f}).resonance == 60);
+    CHECK(FilterGraph::drag(m100::FilterMode::LP24, 20, 10, a, {50.0f, 50.0f}, {50.0f, -400.0f}).resonance == 99);
+    CHECK(FilterGraph::drag(m100::FilterMode::LP24, 20, 10, a, {50.0f, 50.0f}, {50.0f, 400.0f}).resonance == 0);
+    // Classic has no resonance: it is left alone
+    CHECK_FALSE(FilterGraph::drag(m100::FilterMode::Classic, 20, 10, a, {50.0f, 50.0f}, {50.0f, 0.0f}).hasResonance);
+}
+
+TEST_CASE("the graphs' edits reach the parameters", "[plugin][editor]") {
+    KongM100Processor p;
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+    std::vector<m100plug::EgGraph*> egs;
+    m100plug::FilterGraph* filter = nullptr;
+    std::function<void(juce::Component*)> walk = [&](juce::Component* c) {
+        if (auto* g = dynamic_cast<m100plug::EgGraph*>(c)) egs.push_back(g);
+        if (auto* f = dynamic_cast<m100plug::FilterGraph*>(c)) filter = f;
+        for (auto* child : c->getChildren()) walk(child);
+    };
+    walk(ed.get());
+    REQUIRE(egs.size() == 3);
+    REQUIRE(filter != nullptr);
+    auto plain = [&](const juce::String& id) {
+        auto* par = p.parameters().getParameter(id);
+        REQUIRE(par != nullptr);
+        return juce::roundToInt(par->convertFrom0to1(par->getValue()));
+    };
+    using Param = m100plug::EgGraph::Param;
+    int n = 0;
+    for (auto* g : egs) {
+        REQUIRE(g->onEdit);
+        const juce::String pre = g->getName() == "Pitch EG" ? "pitch_eg" : g->getName() == "VDF EG" ? "vdf_eg" : "vda_eg";
+        g->onEdit(Param::DecayTime, 41 + n);
+        g->onEdit(Param::SustainLevel, 61 + n);
+        CHECK(plain(pre + "_dt") == 41 + n);
+        CHECK(plain(pre + "_sus") == 61 + n);
+        ++n;
+    }
+    REQUIRE(filter->onEdit);
+    filter->onEdit(m100plug::FilterGraph::Param::Cutoff, 33);
+    filter->onEdit(m100plug::FilterGraph::Param::Resonance, 44);
+    CHECK(plain("vdf_cutoff") == 33);
+    CHECK(plain("vdf_res") == 44);
+}
