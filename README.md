@@ -12,7 +12,7 @@ its own engine. The plan is in [KONZEPT.md](KONZEPT.md).
 Kong M100 is an independent project. It is not affiliated with or endorsed
 by Korg Inc.; "M1" is mentioned only to describe the inspiration.
 
-**Version 1.3.0** – a playable program in Single, Double or Drum mode. Each
+**Version 1.3.1** – a playable program in Single, Double or Drum mode. Each
 oscillator chooses a multisound: 16 built-in additive waves, a synthesized
 drum kit, 20 sampled multisounds (piano, choir, basses, acoustic kit,
 strings, brass, winds, mallets; from MuseScore_General, MIT), or the user's
@@ -50,32 +50,36 @@ both effects), MPE
 (lower zone, per-note bend, pressure and slide), and user programs and
 combinations saved as JSON in `~/Music/Kong M100/Presets` (usable in
 combinations). A resizable panel with Program (in six sections:
-Osc, Filter and Amp, each with its graphs, Seq with its step lane, OSC 2 and
-Tone), Effects, Combi and Mod pages;
+Osc, Filter and Amp, each with its graphs, Seq with its step lane, OSC 2
+with its graphs, and Tone; the envelopes, the filter curves and the step
+lane are edited with the mouse), Effects, Combi and Mod pages;
 MIDI learn (right click a knob or a choice box, kept with the session) and
 an about box (click the wordmark). See [KONZEPT.md](KONZEPT.md).
 
 ## Download
 
-[**Kong M100 1.3.0**](https://github.com/Michi71/Kong_M100/releases/tag/v1.3.0)
+[**Kong M100 1.3.1**](https://github.com/Michi71/Kong_M100/releases/tag/v1.3.1)
 – [latest release](https://github.com/Michi71/Kong_M100/releases/latest)
 
 | Platform | File | Formats |
 |---|---|---|
-| macOS (Apple silicon + Intel) | [KongM100-1.3.0-macOS.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.3.0/KongM100-1.3.0-macOS.zip) | VST3, AU, CLAP, Standalone |
-| Windows | [KongM100-1.3.0-Windows.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.3.0/KongM100-1.3.0-Windows.zip) | VST3, CLAP |
-| Linux | [KongM100-1.3.0-Linux.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.3.0/KongM100-1.3.0-Linux.zip) | VST3, CLAP, Standalone |
+| macOS (Apple silicon + Intel) | [KongM100-1.3.1-macOS.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.3.1/KongM100-1.3.1-macOS.zip) | VST3, AU, CLAP, Standalone |
+| Windows | [KongM100-1.3.1-Windows.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.3.1/KongM100-1.3.1-Windows.zip) | VST3, CLAP, Standalone (trial) |
+| Linux | [KongM100-1.3.1-Linux.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.3.1/KongM100-1.3.1-Linux.zip) | VST3, CLAP, Standalone |
 
 Copy the plugin into your plug-in folder (macOS: `~/Library/Audio/Plug-Ins/VST3`,
 `Components` for AU, `CLAP`; Windows: `C:\Program Files\Common Files\VST3` and `CLAP`;
 Linux: `~/.vst3`, `~/.clap`). The binaries are not code-signed: on macOS, allow
 them under System Settings → Privacy & Security if Gatekeeper blocks them.
+The Windows ZIP has the standalone `Kong M100.exe` on trial: if your virus
+scanner objects to it, please open an issue naming the scanner and what it
+reports; the VST3 and CLAP do not need the app.
 
 Check a download against `SHA256SUMS.txt` from the release, or verify where it
 was built:
 
 ```bash
-gh attestation verify KongM100-1.3.0-macOS.zip -R Michi71/Kong_M100
+gh attestation verify KongM100-1.3.1-macOS.zip -R Michi71/Kong_M100
 ```
 
 ## Building

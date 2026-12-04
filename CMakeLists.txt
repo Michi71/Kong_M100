@@ -29,7 +29,8 @@ set(BUNDLE_ID "de.michi71.kongm100")
 set(FORMATS AU VST3)
 
 # Same reason as in Donald D500: the unsigned Windows .exe trips a generic
-# virus-scanner heuristic, so the standalone is opt-in there.
+# virus-scanner heuristic, so the standalone is opt-in there. (The release
+# build opts in on trial since 1.3.1, see .github/workflows/build.yml.)
 if(WIN32)
     option(M100_STANDALONE "Build the standalone app" OFF)
 else()
