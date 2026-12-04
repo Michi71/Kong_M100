@@ -853,6 +853,9 @@ void KongM100Editor::updateGraphs() {
     filter2_.set(p.osc2Tone.filterMode, p.osc2Tone.cutoff, p.osc2Tone.resonance);
     vdf2Eg_.set(p.osc2Tone.filterEg, true);
     vda2Eg_.set(p.osc2Tone.ampEg, false);
+    // dimmed while OSC 2 goes through OSC 1's filter and amplifier
+    for (auto* g : std::initializer_list<juce::Component*>{&filter2_, &vdf2Eg_, &vda2Eg_})
+        g->setAlpha(p.osc2Tone.own ? 1.0f : 0.35f);
     mg_.set(p.mg.wave, p.mg.frequency);
     seqLane_.set(p.seq);
 }

@@ -1044,6 +1044,19 @@ TEST_CASE("the graphs' edits reach the parameters", "[plugin][editor]") {
     k->showSection(KongM100Editor::Section::Filter);
     CHECK_FALSE(filter2->isVisible());
     CHECK(filter->isVisible());
+
+    // dimmed while OSC 2 goes "As OSC 1", plain with its own filter and amplifier
+    auto pumpUi = [] { juce::MessageManager::getInstance()->runDispatchLoopUntil(200); };
+    pumpUi();
+    CHECK(filter2->getAlpha() < 0.5f);
+    CHECK(filter->getAlpha() == 1.0f);
+    auto* own = p.parameters().getParameter("osc2_own");
+    REQUIRE(own != nullptr);
+    own->setValueNotifyingHost(1.0f);
+    pumpUi();
+    CHECK(filter2->getAlpha() == 1.0f);
+    for (auto* g : egs)
+        if (g->getName().contains(" 2 ")) CHECK(g->getAlpha() == 1.0f);
 }
 
 TEST_CASE("the step lane has the room of six cells beside the sequence's controls", "[plugin][editor]") {
