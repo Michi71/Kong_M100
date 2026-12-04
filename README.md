@@ -94,6 +94,13 @@ ctest --test-dir Builds --output-on-failure
 Requires CMake 3.25+, Ninja and a C++20 compiler. `-DM100_LTO=OFF` for faster
 development builds. Plugins land in `Builds/KongM100_artefacts/Release/`.
 
+**Feature video** (built locally only; `video/` is ignored by git):
+`python3 tools/video/make_video_midi.py video/score.mid` writes the score, the
+hidden test `M100_VIDEO_MIDI=video/score.mid M100_VIDEO_AUTOMATION=video/score.automation.txt M100_VIDEO_DIR=video/frames Builds/Tests "[.video]"`
+plays it through the plugin and draws the editor frame by frame, and
+`python3 tools/video/make_video.py video/frames video/score.cues.json video/KongM100.mp4`
+puts it together (1920x1080; needs Pillow, numpy and ffmpeg).
+
 ## Layout
 
 | Folder | Contents |
@@ -101,7 +108,7 @@ development builds. Plugins land in `Builds/KongM100_artefacts/Release/`.
 | `engine/` | the engine (`namespace m100`), plain C++20, no JUCE |
 | `plugin/` | JUCE processor and editor |
 | `tests/` | Catch2 tests |
-| `tools/` | provenance check, preset generator (`tools/presets`) |
+| `tools/` | provenance check, preset generator (`tools/presets`), feature video (`tools/video`) |
 | `assets/samples/` | factory multisounds with manifest and licence (`tools/extract/sf2_multisound.py`) |
 | `assets/presets/` | factory presets (generated; CI checks they match the generator) |
 | `packaging/` | release notes and credits shipped with the binaries |
