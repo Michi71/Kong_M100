@@ -7,7 +7,7 @@
 Kong M100 is a ROM-free sample-and-synthesis synthesizer, as a plugin and
 standalone app, inspired by the late-80s workstation sound and extended
 beyond it. Sister project of Donald D500: same build, same provenance rules,
-its own engine. The plan is in [KONZEPT.md](KONZEPT.md).
+its own engine. The plan is in [CONCEPT.md](CONCEPT.md).
 
 Kong M100 is an independent project. It is not affiliated with or endorsed
 by Korg Inc.; "M1" is mentioned only to describe the inspiration.
@@ -54,7 +54,7 @@ Osc, Filter and Amp, each with its graphs, Seq with its step lane, OSC 2
 with its graphs, and Tone; the envelopes, the filter curves and the step
 lane are edited with the mouse), Effects, Combi and Mod pages;
 MIDI learn (right click a knob or a choice box, kept with the session) and
-an about box (click the wordmark). See [KONZEPT.md](KONZEPT.md).
+an about box (click the wordmark). See [CONCEPT.md](CONCEPT.md).
 
 ## Download
 

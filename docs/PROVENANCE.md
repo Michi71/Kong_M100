@@ -2,7 +2,7 @@
 
 Kong M100 contains no ROM data and no code derived from Korg firmware. This
 file lists where every table, curve and sample comes from. Policy and
-clean-room rules: [KONZEPT.md, section 2](../KONZEPT.md#2-clean-room-regeln).
+clean-room rules: [CONCEPT.md, section 2](../CONCEPT.md#2-clean-room-rules).
 
 `tools/check_provenance.sh` enforces the mechanical part (CI job "Repository
 checks"):
