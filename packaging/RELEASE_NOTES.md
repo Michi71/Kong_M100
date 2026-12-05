@@ -1,8 +1,18 @@
-# Kong M100 1.3.2
+# Kong M100 1.3.3
 
 A ROM-free sample-and-synthesis workstation synthesizer in the spirit of the
 late-80s classics, as VST3, AU (macOS), CLAP and a standalone app (macOS,
 Linux).
+
+## Fixed in 1.3.3
+- GarageBand: a preset can be chosen from the list of the LCD. The list
+  used to come up late or only on a second click, and no click on a preset
+  name did anything; only the arrows changed the preset. All menus (the
+  preset list, the lists of the choices, the MIDI learn menu) now open
+  inside the plugin window instead of in windows of their own. A menu no
+  longer reaches beyond the plugin window; a long list scrolls.
+- Nothing else changed: the sound, the presets and the sessions are those of
+  1.3.2.
 
 ## Changed in 1.3.2
 - Windows: the standalone app is left out again. 1.3.1 had it on trial, and
@@ -65,9 +75,9 @@ Kong M100 is not affiliated with or endorsed by Korg Inc.
 ## Download and install
 | Platform | File | Formats |
 |---|---|---|
-| macOS (Apple silicon + Intel) | KongM100-1.3.2-macOS.zip | VST3, AU, CLAP, Standalone |
-| Windows | KongM100-1.3.2-Windows.zip | VST3, CLAP |
-| Linux | KongM100-1.3.2-Linux.zip | VST3, CLAP, Standalone |
+| macOS (Apple silicon + Intel) | KongM100-1.3.3-macOS.zip | VST3, AU, CLAP, Standalone |
+| Windows | KongM100-1.3.3-Windows.zip | VST3, CLAP |
+| Linux | KongM100-1.3.3-Linux.zip | VST3, CLAP, Standalone |
 
 Unzip and copy the plugins into your plug-in folders:
 - macOS: `~/Library/Audio/Plug-Ins/VST3`, `.../Components` (AU), `.../CLAP`;
