@@ -62,6 +62,12 @@ juce::Font KongLook::getComboBoxFont(juce::ComboBox& box) {
     return m100plug::uiFont(juce::jmin(15.0f, static_cast<float>(box.getHeight()) * 0.85f));
 }
 juce::Font KongLook::getPopupMenuFont() { return m100plug::uiFont(15.0f); }
+juce::Component* KongLook::getParentComponentForMenuOptions(const juce::PopupMenu::Options& options) {
+    if (auto* parent = options.getParentComponent()) return parent;
+    auto* target = options.getTargetComponent();
+    if (auto* editor = dynamic_cast<juce::AudioProcessorEditor*>(target)) return editor;
+    return target != nullptr ? target->findParentComponentOfClass<juce::AudioProcessorEditor>() : nullptr;
+}
 juce::Font KongLook::getTextButtonFont(juce::TextButton&, int buttonHeight) {
     return m100plug::uiFont(juce::jmin(15.0f, static_cast<float>(buttonHeight) * 0.6f));
 }
@@ -916,6 +922,7 @@ void KongM100Editor::updateLcd() {
 void KongM100Editor::showPresetMenu() {
     const auto& bank = proc_.bank();
     juce::PopupMenu menu;
+    menu.setLookAndFeel(&look_);  // it places the menu inside the editor
     std::map<juce::String, juce::PopupMenu> cats;
     juce::StringArray order;
     const bool combi = proc_.combiMode();

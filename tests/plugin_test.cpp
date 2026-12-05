@@ -67,6 +67,55 @@ TEST_CASE("the about box opens inside the editor and goes with it", "[plugin][ed
     ed.reset();  // must not leave the box behind or crash
 }
 
+namespace {
+// The first component of a type below `root`, at any depth.
+template <typename T>
+T* firstOfType(juce::Component& root) {
+    for (auto* c : root.getChildren()) {
+        if (auto* t = dynamic_cast<T*>(c)) return t;
+        if (auto* t = firstOfType<T>(*c)) return t;
+    }
+    return nullptr;
+}
+}  // namespace
+
+// A menu in a window of its own fails in GarageBand, which runs the plugin in
+// another process: no click reaches the window of a submenu.
+TEST_CASE("menus open inside the editor, not as windows of their own", "[plugin][editor]") {
+    KongM100Processor p;
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+    auto* k = dynamic_cast<KongM100Editor*>(ed.get());
+    REQUIRE(k != nullptr);
+    const int windows = juce::Desktop::getInstance().getNumComponents();
+    const auto pump = [] { juce::MessageManager::getInstance()->runDispatchLoopUntil(20); };
+    const auto checkAndClose = [&] {
+        auto* menu = juce::Component::getCurrentlyModalComponent();
+        REQUIRE(menu != nullptr);
+        CHECK(menu->getParentComponent() == ed.get());
+        CHECK(juce::Desktop::getInstance().getNumComponents() == windows);
+        juce::PopupMenu::dismissAllActiveMenus();
+        pump();
+        REQUIRE(juce::Component::getCurrentlyModalComponent() == nullptr);
+    };
+
+    SECTION("the preset list of the LCD") {
+        auto* lcd = firstOfType<m100plug::Lcd>(*ed);
+        REQUIRE(lcd != nullptr);
+        lcd->onClick();
+        checkAndClose();
+    }
+    SECTION("the list of a choice") {
+        auto* box = firstOfType<m100plug::Choice>(*ed);
+        REQUIRE(box != nullptr);
+        box->showPopup();
+        checkAndClose();
+    }
+    SECTION("the MIDI learn menu") {
+        k->showMidiMenu("volume", *ed);
+        checkAndClose();
+    }
+}
+
 TEST_CASE("the Program page shows one section at a time", "[plugin][editor]") {
     KongM100Processor p;
     std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
