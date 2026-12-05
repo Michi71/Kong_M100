@@ -24,6 +24,10 @@ public:
     juce::Font getLabelFont(juce::Label&) override;
     juce::Font getComboBoxFont(juce::ComboBox&) override;
     juce::Font getPopupMenuFont() override;
+    // Menus open inside the editor, not as windows of their own: a host that
+    // runs the plugin in another process (GarageBand) shows such windows
+    // late or not at all and passes no click to a submenu's.
+    juce::Component* getParentComponentForMenuOptions(const juce::PopupMenu::Options&) override;
     juce::Font getTextButtonFont(juce::TextButton&, int buttonHeight) override;
     // the about box: an opaque panel with a thin edge
     void drawCallOutBoxBackground(juce::CallOutBox&, juce::Graphics&, const juce::Path&, juce::Image&) override;
