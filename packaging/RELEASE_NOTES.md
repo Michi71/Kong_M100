@@ -1,8 +1,21 @@
-# Kong M100 1.3.3
+# Kong M100 1.4.0
 
 A ROM-free sample-and-synthesis workstation synthesizer in the spirit of the
 late-80s classics, as VST3, AU (macOS), CLAP and a standalone app (macOS,
 Linux).
+
+## New in 1.4.0
+- The graphs follow the note that sounds (Program mode):
+  - Envelopes (pitch, VDF, VDA and those of OSC 2): a dot runs along the
+    curve, at the level the envelope really has. While the key is held it
+    rests at the key-off line; let go, it runs down the release.
+  - Filter curve: a dot at the cutoff the filter stands at, after envelope,
+    keyboard tracking and modulation.
+  - Step lane: the step that sounds is lit, and a play head runs through it.
+- With several notes the newest is followed. In Combi mode the graphs are
+  not what is heard, so nothing is shown there.
+- Nothing else changed: the sound, the presets and the sessions are those of
+  1.3.3.
 
 ## Fixed in 1.3.3
 - GarageBand: a preset can be chosen from the list of the LCD. The list
@@ -11,8 +24,6 @@ Linux).
   preset list, the lists of the choices, the MIDI learn menu) now open
   inside the plugin window instead of in windows of their own. A menu no
   longer reaches beyond the plugin window; a long list scrolls.
-- Nothing else changed: the sound, the presets and the sessions are those of
-  1.3.2.
 
 ## Changed in 1.3.2
 - Windows: the standalone app is left out again. 1.3.1 had it on trial, and
@@ -75,9 +86,9 @@ Kong M100 is not affiliated with or endorsed by Korg Inc.
 ## Download and install
 | Platform | File | Formats |
 |---|---|---|
-| macOS (Apple silicon + Intel) | KongM100-1.3.3-macOS.zip | VST3, AU, CLAP, Standalone |
-| Windows | KongM100-1.3.3-Windows.zip | VST3, CLAP |
-| Linux | KongM100-1.3.3-Linux.zip | VST3, CLAP, Standalone |
+| macOS (Apple silicon + Intel) | KongM100-1.4.0-macOS.zip | VST3, AU, CLAP, Standalone |
+| Windows | KongM100-1.4.0-Windows.zip | VST3, CLAP |
+| Linux | KongM100-1.4.0-Linux.zip | VST3, CLAP, Standalone |
 
 Unzip and copy the plugins into your plug-in folders:
 - macOS: `~/Library/Audio/Plug-Ins/VST3`, `.../Components` (AU), `.../CLAP`;
