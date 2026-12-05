@@ -12,6 +12,55 @@
 #include "PresetBank.h"
 #include "SfzLoader.h"
 
+// The engine's Follow on its way from the audio thread to the editor, a
+// field at a time and without a lock. A reader can get fields of two
+// blocks; for dots on a graph that is of no consequence.
+class FollowState {
+public:
+    void store(const m100::Follow& f) noexcept {
+        std::size_t i = 0;
+        const auto put = [&](float x) { v_[i++].store(x, std::memory_order_relaxed); };
+        const auto eg = [&](const m100::EgFollow& e) {
+            put(static_cast<float>(e.stage));
+            put(e.progress);
+            put(e.value);
+        };
+        put(f.active ? 1.0f : 0.0f);
+        eg(f.pitch); eg(f.filter); eg(f.amp);
+        put(f.cutoffHz);
+        put(static_cast<float>(f.seqStep));
+        put(f.seqProgress);
+        put(f.osc2 ? 1.0f : 0.0f);
+        eg(f.filter2); eg(f.amp2);
+        put(f.cutoffHz2);
+    }
+    m100::Follow load() const noexcept {
+        std::size_t i = 0;
+        const auto get = [&] { return v_[i++].load(std::memory_order_relaxed); };
+        const auto eg = [&] {
+            m100::EgFollow e;
+            e.stage = static_cast<m100::Eg::Stage>(static_cast<int>(get()));
+            e.progress = get();
+            e.value = get();
+            return e;
+        };
+        m100::Follow f;
+        f.active = get() > 0.5f;
+        f.pitch = eg(); f.filter = eg(); f.amp = eg();
+        f.cutoffHz = get();
+        f.seqStep = static_cast<int>(get());
+        f.seqProgress = get();
+        f.osc2 = get() > 0.5f;
+        f.filter2 = eg(); f.amp2 = eg();
+        f.cutoffHz2 = get();
+        return f;
+    }
+
+private:
+    static constexpr std::size_t kFields = 21;  // 5 envelopes of 3, and 6 more
+    std::array<std::atomic<float>, kFields> v_{};
+};
+
 // Two play modes, as on the workstations this follows:
 //  - Program: the host parameters are the program being played and edited.
 //  - Combi: up to eight timbres, each a factory program with its own key and
@@ -52,6 +101,9 @@ public:
 
     juce::AudioProcessorValueTreeState& parameters() noexcept { return apvts_; }
     const m100::Engine& engine() const noexcept { return engine_; }
+    // Where the newest note stands, for the editor's graphs: as of the last
+    // block. Nothing in Combi mode, where the graphs are not what is heard.
+    m100::Follow follow() const noexcept { return follow_.load(); }
     // Controllers assigned to parameters (right click on a control); kept
     // with the session, not with a preset.
     m100plug::MidiLearn& midiLearn() noexcept { return midiLearn_; }
@@ -129,6 +181,7 @@ private:
     std::atomic<float>* bendRange_ = nullptr;
     m100plug::ProgramReader programReader_;
     m100::Engine engine_;
+    FollowState follow_;
     juce::MidiKeyboardState keyboard_;
     juce::SpinLock uiLock_;
     juce::MidiBuffer uiMidi_;  // filled by the editor, emptied at the next block

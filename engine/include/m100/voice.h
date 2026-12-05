@@ -335,6 +335,17 @@ public:
     double step() const noexcept { return a_.step; }
     XmodMode xmod() const noexcept { return xmod_; }
     double cutoffHz() const noexcept { return cutoffHz_; }
+    // For a display that follows the voice.
+    bool osc2() const noexcept { return osc2_; }
+    const Eg& pitchEg() const noexcept { return pitchEg_; }
+    const Eg& filterEg() const noexcept { return filterEg_; }
+    const Eg& ampEg() const noexcept { return ampEg_; }
+    // The step of the program's wave sequence that sounds (-1: no sequence)
+    // and how far it has run, 0..1.
+    int seqStep() const noexcept {
+        return seqCount_ > 0 ? slot_[static_cast<std::size_t>(seqIndex_)].index : -1;
+    }
+    double seqProgress() const noexcept { return seqDur_ > 0.0 ? std::clamp(seqT_ / seqDur_, 0.0, 1.0) : 0.0; }
 
     // Adds n frames to left/right.
     void render(float* left, float* right, int n, const Controls& c) noexcept {

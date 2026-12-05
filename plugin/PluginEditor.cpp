@@ -377,6 +377,8 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     preset_.setVisible(false);  // the LCD opens the preset menu
     volume_.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
     startTimerHz(20);
+    followTimer_.tick = [this] { updateFollow(); };
+    followTimer_.startTimerHz(30);
     const float knobFrom = juce::MathConstants<float>::pi * 1.25f, knobTo = juce::MathConstants<float>::pi * 2.75f;
     for (auto* s : {static_cast<juce::Slider*>(&volume_), static_cast<juce::Slider*>(&mpeBend_), static_cast<juce::Slider*>(&bendRange_)})
         s->setRotaryParameters(knobFrom, knobTo, true);
@@ -875,6 +877,21 @@ void KongM100Editor::updateGraphs() {
         g->setAlpha(p.osc2Tone.own ? 1.0f : 0.35f);
     mg_.set(p.mg.wave, p.mg.frequency);
     seqLane_.set(p.seq);
+    osc2Own_ = p.osc2Tone.own;
+}
+
+void KongM100Editor::updateFollow() {
+    const auto f = proc_.follow();
+    pitchEg_.follow(f.active ? &f.pitch : nullptr);
+    vdfEg_.follow(f.active ? &f.filter : nullptr);
+    vdaEg_.follow(f.active ? &f.amp : nullptr);
+    filter_.follow(f.active ? f.cutoffHz : 0.0f);
+    seqLane_.follow(f.active ? f.seqStep : -1, f.seqProgress);
+    // OSC 2's graphs only while it has a filter and an amplifier of its own
+    const bool two = f.active && f.osc2 && osc2Own_;
+    vdf2Eg_.follow(two ? &f.filter2 : nullptr);
+    vda2Eg_.follow(two ? &f.amp2 : nullptr);
+    filter2_.follow(two ? f.cutoffHz2 : 0.0f);
 }
 
 void KongM100Editor::updateLcd() {

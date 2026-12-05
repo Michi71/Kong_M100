@@ -70,6 +70,11 @@ public:
 
     double value() const noexcept { return value_; }
     Stage stage() const noexcept { return stage_; }
+    // How far the current segment has run, 0..1 (1 where nothing runs: at
+    // the sustain level, idle, done). For a display that follows the envelope.
+    double progress() const noexcept {
+        return total_ > 0 ? 1.0 - static_cast<double>(remaining_) / total_ : 1.0;
+    }
     bool done() const noexcept { return stage_ == Stage::Done; }
     bool released() const noexcept { return stage_ == Stage::Release || stage_ == Stage::Done; }
 
@@ -95,19 +100,19 @@ private:
             case Stage::Decay: time = p_.decayTime; level = p_.breakLevel; break;
             case Stage::Slope: time = p_.slopeTime; level = p_.sustainLevel; break;
             case Stage::Release: time = p_.releaseTime; level = p_.releaseLevel; break;
-            case Stage::Sustain: value_ = p_.sustainLevel / 99.0; remaining_ = 0; return;
+            case Stage::Sustain: value_ = p_.sustainLevel / 99.0; remaining_ = total_ = 0; return;
             case Stage::Idle:
-            case Stage::Done: remaining_ = 0; return;
+            case Stage::Done: remaining_ = total_ = 0; return;
         }
         target_ = level / 99.0;
         const int samples = static_cast<int>(curves::egSeconds(time) * scale_ * rate_ + 0.5);
         if (samples <= 0) {
             value_ = target_;
-            remaining_ = 0;
+            remaining_ = total_ = 0;
             next();
             return;
         }
-        remaining_ = samples;
+        remaining_ = total_ = samples;
         inc_ = (target_ - value_) / samples;
     }
 
@@ -115,7 +120,7 @@ private:
     Stage stage_ = Stage::Idle;
     double rate_ = 48000.0, scale_ = 1.0;
     double value_ = 0.0, target_ = 0.0, inc_ = 0.0;
-    int remaining_ = 0;
+    int remaining_ = 0, total_ = 0;
     bool loop_ = false;
 };
 
