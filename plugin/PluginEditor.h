@@ -54,9 +54,13 @@ public:
     // Where that control is, with its label, in the editor's coordinates
     // (empty when it is not on the page shown). For the feature video.
     juce::Rectangle<int> parameterBounds(const juce::String& id);
-    // What the timer does, at once: graphs, LCD and keys follow the sound.
-    // For the feature video, which draws the editor frame by frame.
-    void refreshNow() { timerCallback(); }
+    // What the timers do, at once: graphs, LCD, keys and the follower dots
+    // follow the sound. For the feature video, which draws the editor frame
+    // by frame.
+    void refreshNow() {
+        timerCallback();
+        updateFollow();
+    }
 
     // The about box (a click on the wordmark): version, licence, credits.
     void showAbout();
@@ -87,6 +91,7 @@ private:
     void layout();                     // places the controls of the current page on the plate
     void updateLcd();
     void updateGraphs();
+    void updateFollow();  // the dots that follow the sounding note
     void showPresetMenu();
     void chooseMultisound();
     void updateLabel();
@@ -153,7 +158,17 @@ private:
     static constexpr int kDesignWidth = kGroupLabel + 10 * kCell + 8 + kGraph + 16,
                          kDesignHeight = kHeader + kRows * kRow + kKeys + 20, kMinWidth = 800, kMaxWidth = 2120;
     bool sized_ = false;
+    bool osc2Own_ = false;
     juce::TooltipWindow tooltips_{this, 700};
+    // The dots move faster than the panel's own timer runs. Declared last:
+    // it stops before the graphs it moves go.
+    struct FollowTimer final : juce::Timer {
+        ~FollowTimer() override { stopTimer(); }
+        std::function<void()> tick;
+        void timerCallback() override {
+            if (tick) tick();
+        }
+    } followTimer_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(KongM100Editor)
 };

@@ -16,6 +16,7 @@ namespace {
 const juce::Colour kLcdBack{theme::lcdBack}, kLcdDark{theme::lcdInk}, kLcdGlow{theme::lcdGlow};
 const juce::Colour kGraphBack{0xff101215}, kGrid{0xff2a2f37};
 const juce::Colour kTrace{theme::accent};
+const juce::Colour kFollow{0xffffffff};  // what follows the sounding note
 const juce::Colour kText{0xffe9e6df}, kDim{0xff8b9099};
 
 // Function-local statics: built at first use, not in static-initialisation order.
@@ -33,6 +34,15 @@ juce::Typeface::Ptr monoFace() {
     static const juce::Typeface::Ptr face =
         embedded(FontData::RobotoMonoRegular_ttf, FontData::RobotoMonoRegular_ttfSize);
     return face;
+}
+
+// The dot that follows the sounding note: white in a soft ring, so it reads
+// on the trace and on the fill.
+void followDot(juce::Graphics& g, juce::Point<float> at) {
+    g.setColour(kFollow.withAlpha(0.25f));
+    g.fillEllipse(at.x - 6.0f, at.y - 6.0f, 12.0f, 12.0f);
+    g.setColour(kFollow);
+    g.fillEllipse(at.x - 3.0f, at.y - 3.0f, 6.0f, 6.0f);
 }
 
 void graphFrame(juce::Graphics& g, juce::Rectangle<float> r) {
@@ -131,6 +141,41 @@ std::vector<juce::Point<float>> EgGraph::points(const m100::EgParams& p, bool bi
         pts.emplace_back(a.getX() + static_cast<float>(run / total) * a.getWidth(), yOf(lv[i + 1]));
     }
     return pts;
+}
+
+bool EgGraph::followPoint(const m100::EgParams& p, bool bipolar, juce::Rectangle<float> a, const m100::EgFollow& f,
+                          juce::Point<float>& at) {
+    using Stage = m100::Eg::Stage;
+    const auto pts = points(p, bipolar, a);
+    // the segment the stage runs along: from one of the graph's points to the next
+    int from = 0;
+    switch (f.stage) {
+        case Stage::Attack: from = 0; break;
+        case Stage::Decay: from = 1; break;
+        case Stage::Slope: from = 2; break;
+        case Stage::Sustain: from = 3; break;
+        case Stage::Release: from = 4; break;
+        case Stage::Idle:
+        case Stage::Done: return false;
+    }
+    // held at the sustain level, the dot waits at the key-off line
+    const float t = f.stage == Stage::Sustain ? 1.0f : std::clamp(f.progress, 0.0f, 1.0f);
+    const float x0 = pts[static_cast<std::size_t>(from)].x, x1 = pts[static_cast<std::size_t>(from) + 1].x;
+    // the height is the level the envelope has, not the drawn line: a key
+    // let go early releases from where the envelope stood
+    const float l = std::clamp(f.value, bipolar ? -1.0f : 0.0f, 1.0f);
+    at = {x0 + (x1 - x0) * t, bipolar ? a.getCentreY() - l * a.getHeight() / 2.0f : a.getBottom() - l * a.getHeight()};
+    return true;
+}
+
+void EgGraph::follow(const m100::EgFollow* f) {
+    const bool on = f != nullptr && f->stage != m100::Eg::Stage::Idle && f->stage != m100::Eg::Stage::Done;
+    if (!on && !following_) return;
+    if (on && following_ && f->stage == follow_.stage && f->progress == follow_.progress && f->value == follow_.value)
+        return;
+    following_ = on;
+    if (on) follow_ = *f;
+    repaint();
 }
 
 int EgGraph::hit(const m100::EgParams& p, bool bipolar, juce::Rectangle<float> a, juce::Point<float> at) {
@@ -263,6 +308,7 @@ void EgGraph::paint(juce::Graphics& g) {
     g.drawVerticalLine(static_cast<int>(off), a.getY(), a.getBottom());
     g.setFont(uiFont(9.0f));
     g.drawText("OFF", juce::Rectangle<float>(off + 2, a.getY(), 24, 10), juce::Justification::left);
+    if (juce::Point<float> at; following_ && followPoint(p_, bipolar_, a, follow_, at)) followDot(g, at);
 }
 
 // ---- filter
@@ -285,6 +331,16 @@ double FilterGraph::responseDb(m100::FilterMode mode, int cutoff, int resonance,
         case m100::FilterMode::HP: h = s * s / den(std::max(0.5, q)); break;
     }
     return 20.0 * std::log10(std::max(std::abs(h), 1e-9));
+}
+
+float FilterGraph::xOfHz(double hz, juce::Rectangle<float> a) {
+    return a.getX() + static_cast<float>(std::log10(std::max(1.0, hz) / 20.0) / 3.0) * a.getWidth();
+}
+
+void FilterGraph::follow(float hz) {
+    if (hz == followHz_) return;
+    followHz_ = hz;
+    repaint();
 }
 
 FilterGraph::FilterGraph() {
@@ -378,6 +434,9 @@ void FilterGraph::paint(juce::Graphics& g) {
     const float hd = isMouseButtonDown() ? 8.0f : 5.0f;
     g.setColour(isMouseButtonDown() ? kTrace.brighter(0.6f) : kText);
     g.fillEllipse(hx - hd / 2, hy - hd / 2, hd, hd);
+    // the follower: where the cutoff of the sounding note stands, at the
+    // height of the handle (the curve moves sideways with the cutoff)
+    if (followHz_ > 0.0f) followDot(g, {std::clamp(xOfHz(followHz_, a), a.getX(), a.getRight()), hy});
     g.setColour(kDim);
     g.setFont(uiFont(9.0f));
     g.drawText(hz >= 1000 ? juce::String(hz / 1000.0, 1) + " kHz" : juce::String(juce::roundToInt(hz)) + " Hz",
@@ -528,6 +587,21 @@ void SeqLane::mouseUp(const juce::MouseEvent&) {
     held_ = {};
 }
 
+float SeqLane::followX(const m100::WaveSeq& s, juce::Rectangle<float> a, int step, float progress) {
+    const auto bl = blocks(s, a);
+    if (step < 0 || step >= static_cast<int>(bl.size())) return -1.0f;
+    const Block& b = bl[static_cast<std::size_t>(step)];
+    return b.x + b.width * std::clamp(progress, 0.0f, 1.0f);
+}
+
+void SeqLane::follow(int step, float progress) {
+    if (step < 0 && followStep_ < 0) return;
+    if (step == followStep_ && progress == followProgress_) return;
+    followStep_ = step;
+    followProgress_ = progress;
+    repaint();
+}
+
 void SeqLane::paint(juce::Graphics& g) {
     auto r = getLocalBounds().toFloat().reduced(1.0f);
     g.setColour(kGraphBack);
@@ -546,7 +620,8 @@ void SeqLane::paint(juce::Graphics& g) {
         block.lineTo(b.x + b.width - b.fade - 1.0f, b.top);
         block.lineTo(b.x + b.width - 1.0f, a.getBottom());
         block.closeSubPath();
-        g.setColour(trace.withAlpha(k % 2 ? 0.22f : 0.32f));
+        // the step that sounds is lit
+        g.setColour(trace.withAlpha(k == followStep_ ? 0.6f : k % 2 ? 0.22f : 0.32f));
         g.fillPath(block);
         g.setColour(trace);
         g.strokePath(block, juce::PathStrokeType(1.2f));
@@ -560,6 +635,11 @@ void SeqLane::paint(juce::Graphics& g) {
         if (b.width > 14.0f)
             g.drawText(label, juce::Rectangle<float>(b.x + 3.0f, a.getBottom() - 13.0f, b.width - 6.0f, 12.0f),
                        juce::Justification::left);
+    }
+    // the play head
+    if (const float x = followX(seq_, a, followStep_, followProgress_); x >= 0.0f) {
+        g.setColour(kFollow);
+        g.fillRect(juce::Rectangle<float>(x - 1.0f, a.getY() + kLaneHead - 4.0f, 2.0f, a.getBottom() - a.getY() - kLaneHead + 4.0f));
     }
     // how the lane is read: the mode and the clock, top right
     g.setColour(kDim);

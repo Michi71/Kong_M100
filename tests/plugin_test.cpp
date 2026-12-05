@@ -465,6 +465,20 @@ TEST_CASE("editor snapshot", "[.snapshot]") {
     // M100_SNAPSHOT_ABOUT set: the about box is open; M100_SNAPSHOT_LEARN=<id>
     // (above): that parameter is armed for MIDI learn
     if (juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT_ABOUT", {}).isNotEmpty()) k->showAbout();
+    // M100_SNAPSHOT_NOTE=<blocks>: middle C held for that many blocks of 512
+    // samples, so that the follower dots stand somewhere
+    const int blocks = juce::SystemStats::getEnvironmentVariable("M100_SNAPSHOT_NOTE", "0").getIntValue();
+    if (blocks > 0) {
+        p.prepareToPlay(48000.0, 512);
+        juce::AudioBuffer<float> buf(2, 512);
+        juce::MidiBuffer midi;
+        midi.addEvent(juce::MidiMessage::noteOn(1, 60, 0.8f), 0);
+        for (int b = 0; b < blocks; ++b) {
+            p.processBlock(buf, midi);
+            midi.clear();
+        }
+        k->refreshNow();
+    }
     // the Program page once per section, then the other pages
     const int sections = KongM100Editor::kSections;
     std::vector<juce::String> names{"program", "filter", "amp", "seq", "osc2", "tone"};
@@ -1128,4 +1142,123 @@ TEST_CASE("the step lane has the room of six cells beside the sequence's control
     auto* feel = dynamic_cast<juce::AudioParameterChoice*>(p.parameters().getParameter("seq_triplet"));
     REQUIRE(feel != nullptr);
     CHECK(feel->choices == juce::StringArray{"Straight", "Triplet"});
+}
+
+// ---- the dots that follow the sounding note
+
+TEST_CASE("the envelope's follower: sideways by stage and progress, in height by the level", "[plugin][editor][follow]") {
+    using m100plug::EgGraph;
+    using Stage = m100::Eg::Stage;
+    const juce::Rectangle<float> a(0.0f, 0.0f, 400.0f, 100.0f);
+    const m100::EgParams p{0, 30, 99, 40, 50, 40, 20, 30, 0};
+    const auto pts = EgGraph::points(p, false, a);
+    juce::Point<float> at;
+
+    // halfway up the attack: between the first two points, on the line
+    REQUIRE(EgGraph::followPoint(p, false, a, {Stage::Attack, 0.5f, 0.5f}, at));
+    CHECK(std::abs(at.x - (pts[0].x + pts[1].x) / 2.0f) < 0.01f);
+    CHECK(std::abs(at.y - 50.0f) < 0.01f);
+    // each stage on its own segment
+    REQUIRE(EgGraph::followPoint(p, false, a, {Stage::Decay, 0.0f, 1.0f}, at));
+    CHECK(std::abs(at.x - pts[1].x) < 0.01f);
+    REQUIRE(EgGraph::followPoint(p, false, a, {Stage::Slope, 1.0f, 0.2f}, at));
+    CHECK(std::abs(at.x - pts[3].x) < 0.01f);
+    // held: at the key-off line, whatever the progress says
+    REQUIRE(EgGraph::followPoint(p, false, a, {Stage::Sustain, 0.0f, 0.2f}, at));
+    CHECK(std::abs(at.x - pts[4].x) < 0.01f);
+    // a key let go early: on the release segment, at the level it has
+    REQUIRE(EgGraph::followPoint(p, false, a, {Stage::Release, 0.25f, 0.8f}, at));
+    CHECK(std::abs(at.x - (pts[4].x + (pts[5].x - pts[4].x) * 0.25f)) < 0.01f);
+    CHECK(std::abs(at.y - 20.0f) < 0.01f);
+    // bipolar: zero in the middle, and the level stays inside the graph
+    REQUIRE(EgGraph::followPoint(p, true, a, {Stage::Attack, 0.0f, -0.5f}, at));
+    CHECK(std::abs(at.y - 75.0f) < 0.01f);
+    REQUIRE(EgGraph::followPoint(p, false, a, {Stage::Attack, 0.0f, -0.5f}, at));
+    CHECK(std::abs(at.y - 100.0f) < 0.01f);
+    // nothing to follow
+    CHECK_FALSE(EgGraph::followPoint(p, false, a, {Stage::Idle, 0.0f, 0.0f}, at));
+    CHECK_FALSE(EgGraph::followPoint(p, false, a, {Stage::Done, 1.0f, 0.0f}, at));
+}
+
+TEST_CASE("the filter's and the lane's followers stand where the engine says", "[plugin][editor][follow]") {
+    using m100plug::FilterGraph;
+    using m100plug::SeqLane;
+    const juce::Rectangle<float> a(0.0f, 0.0f, 300.0f, 60.0f);
+    // three decades from 20 Hz
+    CHECK(std::abs(FilterGraph::xOfHz(20.0, a) - 0.0f) < 0.01f);
+    CHECK(std::abs(FilterGraph::xOfHz(200.0, a) - 100.0f) < 0.01f);
+    CHECK(std::abs(FilterGraph::xOfHz(20000.0, a) - 300.0f) < 0.01f);
+    // the same axis as the handle's
+    CHECK(std::abs(FilterGraph::xOfHz(m100::curves::cutoffHz(50), a) - FilterGraph::xOf(50, a)) < 0.01f);
+
+    m100::WaveSeq s;
+    s.steps = 2;
+    s.sync = true;
+    s.step[0] = {0, 4, 0, 0, 99};
+    s.step[1] = {1, 4, 50, 0, 50};
+    const auto b = SeqLane::blocks(s, a);
+    REQUIRE(b.size() == 2);
+    CHECK(std::abs(SeqLane::followX(s, a, 0, 0.0f) - b[0].x) < 0.01f);
+    CHECK(std::abs(SeqLane::followX(s, a, 1, 0.5f) - (b[1].x + b[1].width / 2.0f)) < 0.01f);
+    CHECK(SeqLane::followX(s, a, -1, 0.5f) < 0.0f);  // no sequence
+    CHECK(SeqLane::followX(s, a, 2, 0.5f) < 0.0f);   // a step beyond the count
+}
+
+TEST_CASE("the follower state reaches the editor: every field, Program mode only", "[plugin][follow]") {
+    using Stage = m100::Eg::Stage;
+    // every field through the lock-free hand-over
+    m100::Follow f;
+    f.active = true;
+    f.pitch = {Stage::Attack, 0.1f, -0.2f};
+    f.filter = {Stage::Decay, 0.3f, 0.4f};
+    f.amp = {Stage::Release, 0.5f, 0.6f};
+    f.cutoffHz = 1234.5f;
+    f.seqStep = 5;
+    f.seqProgress = 0.7f;
+    f.osc2 = true;
+    f.filter2 = {Stage::Slope, 0.8f, 0.9f};
+    f.amp2 = {Stage::Sustain, 1.0f, 0.25f};
+    f.cutoffHz2 = 432.1f;
+    FollowState state;
+    CHECK_FALSE(state.load().active);
+    state.store(f);
+    const auto g = state.load();
+    CHECK(g.active);
+    CHECK(g.pitch.stage == Stage::Attack);
+    CHECK(g.pitch.value == -0.2f);
+    CHECK(g.filter.stage == Stage::Decay);
+    CHECK(g.filter.progress == 0.3f);
+    CHECK(g.amp.stage == Stage::Release);
+    CHECK(g.amp.value == 0.6f);
+    CHECK(g.cutoffHz == 1234.5f);
+    CHECK(g.seqStep == 5);
+    CHECK(g.seqProgress == 0.7f);
+    CHECK(g.osc2);
+    CHECK(g.filter2.stage == Stage::Slope);
+    CHECK(g.amp2.stage == Stage::Sustain);
+    CHECK(g.amp2.value == 0.25f);
+    CHECK(g.cutoffHz2 == 432.1f);
+    state.store({});
+    CHECK(state.load().seqStep == -1);
+
+    // the processor: a note in Program mode is followed, in Combi mode not
+    KongM100Processor p;
+    p.prepareToPlay(48000.0, 512);
+    juce::AudioBuffer<float> buf(2, 512);
+    juce::MidiBuffer midi;
+    CHECK_FALSE(p.follow().active);
+    midi.addEvent(juce::MidiMessage::noteOn(1, 60, 0.9f), 0);
+    p.processBlock(buf, midi);
+    CHECK(p.follow().active);
+    CHECK(p.follow().cutoffHz > 20.0f);
+    p.releaseResources();
+    CHECK_FALSE(p.follow().active);  // no block will tell that the note ended
+
+    p.setCombiMode(true);
+    p.prepareToPlay(48000.0, 512);
+    midi.clear();
+    midi.addEvent(juce::MidiMessage::noteOn(1, 64, 0.9f), 0);
+    p.processBlock(buf, midi);
+    CHECK(p.engine().activeVoices() > 0);
+    CHECK_FALSE(p.follow().active);
 }

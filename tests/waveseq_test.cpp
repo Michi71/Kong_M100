@@ -429,3 +429,110 @@ TEST_CASE("every zone of a step sounds, not only the first", "[waveseq]") {
     render(e, 48000);
     CHECK(e.activeVoices() == 0);
 }
+
+// ---- what a display follows
+
+TEST_CASE("follow: nothing while no note sounds, the envelope's stages while one does", "[waveseq][follow]") {
+    using Stage = m100::Eg::Stage;
+    m100::Program p;
+    p.ampEg.attackTime = 40;
+    p.ampEg.decayTime = 30;
+    p.ampEg.breakLevel = 60;
+    p.ampEg.slopeTime = 30;
+    p.ampEg.sustainLevel = 40;
+    p.ampEg.releaseTime = 40;
+    const double attack = m100::curves::egSeconds(40);
+    auto e = engine(p);
+    CHECK_FALSE(e.follow().active);
+
+    e.noteOn(60, 100);
+    render(e, static_cast<int>(attack * kRate * 0.5));
+    auto f = e.follow();
+    REQUIRE(f.active);
+    CHECK(f.amp.stage == Stage::Attack);
+    CHECK(f.amp.progress > 0.3f);
+    CHECK(f.amp.progress < 0.7f);
+    CHECK(f.amp.value > 0.3f);
+    CHECK(f.amp.value < 0.7f);
+    CHECK(f.cutoffHz > 20.0f);
+    CHECK(f.seqStep == -1);  // no wave sequence
+    CHECK_FALSE(f.osc2);
+
+    // the progress never runs backwards within a stage
+    float last = f.amp.progress;
+    for (int i = 0; i < 20 && e.follow().amp.stage == Stage::Attack; ++i) {
+        render(e, 256);
+        const auto g = e.follow();
+        if (g.amp.stage == Stage::Attack) CHECK(g.amp.progress >= last);
+        last = g.amp.progress;
+    }
+
+    render(e, static_cast<int>(5.0 * kRate));
+    f = e.follow();
+    CHECK(f.amp.stage == Stage::Sustain);
+    CHECK(f.amp.progress == 1.0f);
+    CHECK(std::fabs(f.amp.value - 40.0f / 99.0f) < 1e-3f);
+
+    e.noteOff(60);
+    render(e, 512);
+    f = e.follow();
+    REQUIRE(f.active);
+    CHECK(f.amp.stage == Stage::Release);
+    CHECK(f.amp.progress > 0.0f);
+    CHECK(f.amp.progress < 1.0f);
+
+    render(e, static_cast<int>(5.0 * kRate));
+    CHECK_FALSE(e.follow().active);  // the voice has ended
+}
+
+TEST_CASE("follow: the newest note, and its voice of OSC 2", "[waveseq][follow]") {
+    using Stage = m100::Eg::Stage;
+    m100::Program p;
+    p.ampEg.attackTime = 40;
+    auto e = engine(p);
+    e.noteOn(60, 100);
+    render(e, static_cast<int>(3.0 * kRate));
+    CHECK(e.follow().amp.stage == Stage::Sustain);
+    e.noteOn(72, 100);
+    render(e, 256);
+    CHECK(e.follow().amp.stage == Stage::Attack);  // the new note, not the held one
+    e.noteOff(72);
+    render(e, static_cast<int>(3.0 * kRate));
+    CHECK(e.follow().amp.stage == Stage::Sustain);  // back at the note still held
+
+    // Double mode: OSC 2 has a voice of its own on the same key
+    m100::Program d;
+    d.mode = m100::OscMode::Double;
+    d.osc2.multisound = 1;
+    d.osc2Tone.own = true;
+    d.osc2Tone.ampEg.attackTime = 60;
+    auto e2 = engine(d);
+    e2.noteOn(60, 100);
+    render(e2, 2048);
+    const auto f = e2.follow();
+    REQUIRE(f.active);
+    REQUIRE(f.osc2);
+    CHECK(f.amp.stage == Stage::Sustain);   // OSC 1: no attack time
+    CHECK(f.amp2.stage == Stage::Attack);   // OSC 2: its own envelope
+    CHECK(f.cutoffHz2 > 20.0f);
+}
+
+TEST_CASE("follow: the step of the wave sequence that sounds, and how far it has run", "[waveseq][follow]") {
+    const auto p = seq(3, 30, 0);
+    const double d = m100::curves::seqSeconds(30);
+    auto e = engine(p);
+    e.noteOn(60, 100);
+    render(e, static_cast<int>(d * 0.25 * kRate));
+    auto f = e.follow();
+    REQUIRE(f.active);
+    CHECK(f.seqStep == 0);
+    CHECK(f.seqProgress > 0.1f);
+    CHECK(f.seqProgress < 0.4f);
+    render(e, static_cast<int>(d * kRate));  // a quarter into step 1
+    f = e.follow();
+    CHECK(f.seqStep == 1);
+    CHECK(f.seqProgress > 0.1f);
+    CHECK(f.seqProgress < 0.4f);
+    render(e, static_cast<int>(2 * d * kRate));  // around again: step 0
+    CHECK(e.follow().seqStep == 0);
+}

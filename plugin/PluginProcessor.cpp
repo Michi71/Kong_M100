@@ -68,6 +68,7 @@ void KongM100Processor::timerCallback() {
 }
 
 void KongM100Processor::releaseResources() {
+    follow_.store({});  // no block will say that the note has ended
     {
         const juce::ScopedLock lock(learnTimerLock_);
         playing_ = false;
@@ -354,6 +355,7 @@ void KongM100Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
         handleMidi(meta.getMessage());
     }
     if (n > done) engine_.render(l + done, r + done, n - done);
+    follow_.store(combiMode() ? m100::Follow{} : engine_.follow());
     buffer.applyGain(volume_->load());
 }
 

@@ -12,6 +12,7 @@
 
 #include <functional>
 
+#include <m100/engine.h>
 #include <m100/program.h>
 
 namespace m100plug {
@@ -63,6 +64,8 @@ public:
 
     EgGraph();
     void set(const m100::EgParams& p, bool bipolar);
+    // The dot that follows the envelope of the sounding note; nullptr: none.
+    void follow(const m100::EgFollow* f);
     void paint(juce::Graphics&) override;
     void mouseMove(const juce::MouseEvent&) override;
     void mouseExit(const juce::MouseEvent&) override;
@@ -75,6 +78,11 @@ public:
 
     // The geometry, public for the tests. `area` is where the curve stands.
     static std::vector<juce::Point<float>> points(const m100::EgParams& p, bool bipolar, juce::Rectangle<float> area);
+    // Where the follower dot stands: sideways by the stage and how far it
+    // has run, in height by the level the envelope really has. False where
+    // there is nothing to follow (idle, done).
+    static bool followPoint(const m100::EgParams& p, bool bipolar, juce::Rectangle<float> area,
+                            const m100::EgFollow& f, juce::Point<float>& at);
     // The point at `at`, or -1.
     static int hit(const m100::EgParams& p, bool bipolar, juce::Rectangle<float> area, juce::Point<float> at);
     // What dragging point `index` from `down` to `now` sets, for the envelope
@@ -92,6 +100,8 @@ private:
     bool bipolar_ = false, valid_ = false;
     int held_ = -1, hover_ = -1;
     Edit begun_;  // the parameters whose gesture is open
+    m100::EgFollow follow_;
+    bool following_ = false;
 };
 
 // The filter's response. The mouse drags it: sideways the cutoff follows,
@@ -107,6 +117,9 @@ public:
 
     FilterGraph();
     void set(m100::FilterMode mode, int cutoff, int resonance);
+    // The dot at the cutoff the sounding note's filter stands at, after
+    // envelope, tracking and modulation; 0: none.
+    void follow(float hz);
     void paint(juce::Graphics&) override;
     void mouseDown(const juce::MouseEvent&) override;
     void mouseDrag(const juce::MouseEvent&) override;
@@ -117,6 +130,7 @@ public:
 
     // Where a cutoff stands on the frequency axis of `area` (20 Hz .. 20 kHz).
     static float xOf(int cutoff, juce::Rectangle<float> area);
+    static float xOfHz(double hz, juce::Rectangle<float> area);
     // What dragging from `down` to `now` sets, for the filter as it was when
     // the mouse went down: the cutoff under the mouse, the resonance by the
     // way up or down (the height is its whole range).
@@ -134,6 +148,7 @@ private:
     m100::FilterMode mode_ = m100::FilterMode::Classic, modeAtDown_ = m100::FilterMode::Classic;
     int cutoff_ = 99, res_ = 0, cutoffAtDown_ = 0, resAtDown_ = 0;
     bool gesture_ = false, resGesture_ = false;
+    float followHz_ = 0.0f;
 };
 
 class MgGraph final : public juce::Component {
@@ -171,6 +186,9 @@ public:
 
     SeqLane();
     void set(const m100::WaveSeq& s);
+    // The play head in the step that sounds, `progress` 0..1 through it;
+    // step -1: none.
+    void follow(int step, float progress);
     void paint(juce::Graphics&) override;
     void mouseMove(const juce::MouseEvent&) override;
     void mouseDown(const juce::MouseEvent&) override;
@@ -185,6 +203,8 @@ public:
     // The geometry, public for the tests. `area` is where the blocks stand.
     static std::vector<double> widths(const m100::WaveSeq& s);
     static std::vector<Block> blocks(const m100::WaveSeq& s, juce::Rectangle<float> area);
+    // Where the play head stands; negative where the step is not on the lane.
+    static float followX(const m100::WaveSeq& s, juce::Rectangle<float> area, int step, float progress);
     static Hit hit(const m100::WaveSeq& s, juce::Rectangle<float> area, juce::Point<float> at);
     // What dragging from `down` to `now` sets, for the sequence as it was
     // when the mouse went down.
@@ -199,6 +219,8 @@ private:
     Hit held_;
     Param heldParam_ = Param::Level;
     bool gesture_ = false;
+    int followStep_ = -1;
+    float followProgress_ = 0.0f;
 };
 
 class Wheel final : public juce::Component {

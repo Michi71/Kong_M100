@@ -24,6 +24,25 @@
 
 namespace m100 {
 
+// What a display follows: the newest note that sounds. An envelope by its
+// stage, how far that stage has run and its level; the filter by the cutoff
+// it stands at after envelope, tracking and modulation.
+struct EgFollow {
+    Eg::Stage stage = Eg::Stage::Idle;
+    float progress = 0.0f;  // 0..1 within the stage
+    float value = 0.0f;     // -1..1
+};
+struct Follow {
+    bool active = false;  // a voice of OSC 1 sounds
+    EgFollow pitch, filter, amp;
+    float cutoffHz = 0.0f;
+    int seqStep = -1;  // the wave sequence's step, -1: none
+    float seqProgress = 0.0f;
+    bool osc2 = false;  // the same note has a voice of OSC 2
+    EgFollow filter2, amp2;
+    float cutoffHz2 = 0.0f;
+};
+
 class Engine {
 public:
     static constexpr int kMaxVoices = 64;            // polyphony (oscillators)
@@ -192,6 +211,38 @@ public:
         int n = 0;
         for (const auto& v : voices_) n += v.active() && !v.fading() ? 1 : 0;
         return n;
+    }
+
+    // The state of the newest sounding note, for the editor's graphs. Voices
+    // fading out after being stolen do not count.
+    Follow follow() const noexcept {
+        const Voice* v1 = nullptr;
+        for (const auto& v : voices_)
+            if (v.active() && !v.fading() && !v.osc2() && (!v1 || v.order() > v1->order())) v1 = &v;
+        Follow f;
+        if (!v1) return f;
+        const auto eg = [](const Eg& e) {
+            return EgFollow{e.stage(), static_cast<float>(e.progress()), static_cast<float>(e.value())};
+        };
+        f.active = true;
+        f.pitch = eg(v1->pitchEg());
+        f.filter = eg(v1->filterEg());
+        f.amp = eg(v1->ampEg());
+        f.cutoffHz = static_cast<float>(v1->cutoffHz());
+        f.seqStep = v1->seqStep();
+        f.seqProgress = static_cast<float>(v1->seqProgress());
+        const Voice* v2 = nullptr;
+        for (const auto& v : voices_)
+            if (v.active() && !v.fading() && v.osc2() && v.key() == v1->key() && v.channel() == v1->channel() &&
+                (!v2 || v.order() > v2->order()))
+                v2 = &v;
+        if (v2) {
+            f.osc2 = true;
+            f.filter2 = eg(v2->filterEg());
+            f.amp2 = eg(v2->ampEg());
+            f.cutoffHz2 = static_cast<float>(v2->cutoffHz());
+        }
+        return f;
     }
 
     double sampleRate() const noexcept { return sampleRate_; }
