@@ -6,6 +6,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <cmath>
+#include <vector>
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -155,6 +156,35 @@ TEST_CASE("plugin routes MPE member channels per note, master channel globally",
     REQUIRE(b != nullptr);
     // ratio of the two: 4 semitones apart, plus the +12 bend on 60
     CHECK(absStep(*a) / absStep(*b) == Approx(std::pow(2.0, 8.0 / 12.0)).epsilon(1e-3));
+}
+
+TEST_CASE("plugin: Reset All Controllers puts wheel, bend and pressure back to rest", "[plugin][midi]") {
+    // what the controllers sent before the note; then 100 blocks of that note
+    const auto render = [](const std::vector<juce::MidiMessage>& before) {
+        KongM100Processor p;
+        p.prepareToPlay(kRate, 256);
+        juce::AudioBuffer<float> buf(2, 256);
+        juce::MidiBuffer midi;
+        for (const auto& m : before) midi.addEvent(m, 0);  // same sample: kept in this order
+        midi.addEvent(juce::MidiMessage::noteOn(1, 60, 0.8f), 0);
+        std::vector<float> out;
+        for (int block = 0; block < 100; ++block) {
+            buf.clear();
+            p.processBlock(buf, midi);
+            midi.clear();
+            out.insert(out.end(), buf.getReadPointer(0), buf.getReadPointer(0) + buf.getNumSamples());
+        }
+        return out;
+    };
+    const auto wheel = juce::MidiMessage::controllerEvent(1, 1, 127);
+    const auto bend = juce::MidiMessage::pitchWheel(1, 12000);
+    const auto pressure = juce::MidiMessage::channelPressureChange(1, 100);
+    const auto reset = juce::MidiMessage::controllerEvent(1, 121, 0);
+    const auto plain = render({});
+    CHECK((render({wheel}) != plain));  // the wheel left up is heard: vibrato on the default program
+    CHECK((render({bend}) != plain));
+    CHECK((render({}) == plain));  // the comparison is fair: a render repeats
+    CHECK((render({wheel, bend, pressure, reset}) == plain));
 }
 
 TEST_CASE("user programs and combinations: save, reload, use in a combination", "[presets][plugin]") {

@@ -190,6 +190,15 @@ public:
     void transport(double beat) noexcept { controls_.beat = std::isfinite(beat) ? beat : -1.0; }
     void modWheel(double v) noexcept { controls_.modWheel = std::clamp(v, 0.0, 1.0); }
 
+    // MIDI Reset All Controllers: wheel, bend and pressure back to rest and
+    // the pedal up. Per-note expression (MPE) is its channel's own business.
+    void resetControllers() noexcept {
+        controls_.modWheel = 0.0;
+        controls_.aftertouch = 0.0;
+        controls_.bend = 1.0;
+        sustain(false);
+    }
+
     void allNotesOff() noexcept {
         sustain_ = false;
         for (auto& v : voices_) v.release();

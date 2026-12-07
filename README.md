@@ -20,7 +20,8 @@ SFZ (WAV / AIFF / FLAC). Playback is band-limited
 (32-tap sinc, octave mip levels chosen continuously as the pitch moves),
 then pitch EG, VDF (Classic 24 dB without resonance, or LP24 / LP12 / band /
 high-pass with resonance) with its EG, keyboard tracking and velocity, VDA
-with its EG, velocity and keyboard tracking, and one MG. OSC 2 adds
+with its EG, velocity and keyboard tracking, and one MG (modulation
+generator, the LFO; the mod wheel adds it to the pitch as vibrato). OSC 2 adds
 interval, detune and a start delay, its own filter and amp EG if wanted, or
 modulates OSC 1 instead of sounding itself (X-Mod: ring, phase modulation or
 hard sync, in one voice). A wave sequence lets OSC 1 step through up to
