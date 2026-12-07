@@ -127,7 +127,14 @@ jobs:
         run: |
           curl -fL --retry 5 --retry-all-errors --retry-delay 10 -O "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_${{ runner.os }}.zip"
           7z x pluginval_${{ runner.os }}.zip
-          ${{ matrix.pluginval-binary }} --strictness-level 10 --verbose --validate "${{ env.VST3_PATH }}"
+          validate=(${{ matrix.pluginval-binary }} --strictness-level 10 --verbose --validate "${{ env.VST3_PATH }}")
+          # Linux: pluginval 1.0.4 itself crashes now and then while it unloads the
+          # plugin after all tests have passed; only that case is run again.
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            tools/ci/pluginval_unload_retry.sh "${validate[@]}"
+          else
+            "${validate[@]}"
+          fi
 
       - name: Zip
         working-directory: ${{ env.ARTIFACTS_PATH }}
