@@ -308,7 +308,15 @@ void KongM100Processor::handleMidi(const juce::MidiMessage& msg) {
         engine_.sustain(false);
     else if (msg.isControllerOfType(1))
         engine_.modWheel(msg.getControllerValue() / 127.0);
-    else if (msg.isAllNotesOff() || msg.isAllSoundOff())
+    else if (msg.isControllerOfType(121)) {
+        // Reset All Controllers: a wheel or pressure value left behind (a
+        // controller unplugged, a clip cut off) must not colour every sound.
+        if (member) {
+            engine_.channelBend(noteCh, 0.0);
+            engine_.channelPressure(noteCh, 0.0);
+        } else
+            engine_.resetControllers();
+    } else if (msg.isAllNotesOff() || msg.isAllSoundOff())
         engine_.allNotesOff();
 }
 

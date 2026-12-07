@@ -9,6 +9,10 @@
 namespace {
 const char* kPageNames[4] = {"Program", "Effects", "Combi", "Mod"};
 const juce::StringArray kToneGroups{"Vintage", "Shaper", "Grain", "Unison", "MG 2"};
+
+// The modulation generators keep their name from the hardware; the panel adds
+// the word most people look for.
+juce::String groupTitle(const juce::String& group) { return group.startsWith("MG") ? group + " (LFO)" : group; }
 const char* kSectionNames[6] = {"Osc", "Filter", "Amp", "Seq", "Osc 2", "Tone"};
 const char* kTimbreCols[7] = {"Lo Key", "Hi Key", "Lo Vel", "Hi Vel", "Transp", "Level", "Pan"};
 
@@ -171,7 +175,7 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
     filter2_.setName("VDF 2 response");
     vdf2Eg_.setName("VDF 2 EG");
     vda2Eg_.setName("VDA 2 EG");
-    mg_.setName("MG");
+    mg_.setName("MG (LFO)");
     // the step lane writes to the steps' parameters, as their knobs do
     const auto laneParam = [this](int step, m100plug::SeqLane::Param which) -> juce::RangedAudioParameter* {
         if (step < 0 || step >= m100::WaveSeq::kSteps) return nullptr;
@@ -270,7 +274,7 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         };
         plate_.addAndMakeVisible(b);
     }
-    const char* sectionTips[kSections] = {"Oscillators and pitch EG", "VDF and its EG", "VDA, its EG and the MG",
+    const char* sectionTips[kSections] = {"Oscillators and pitch EG", "VDF and its EG", "VDA, its EG and the MG (LFO)",
                                           "Wave sequence: OSC 1 steps through up to eight waves",
                                           "OSC 2's own filter and amp EG (Double programs, X-Mod Mix)",
                                           "The voice's character: vintage converter and more"};
@@ -301,7 +305,7 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         if (!s.choices.isEmpty()) {
             auto choice = std::make_unique<m100plug::Choice>();
             choice->onContext = [this, id = s.id, target = choice.get()] { showMidiMenu(id, *target); };
-            choice->setTooltip(s.group + " " + s.name + ": right click for MIDI learn");
+            choice->setTooltip(groupTitle(s.group) + " " + s.name + ": right click for MIDI learn");
             c.combo = std::move(choice);
             // two cells when the list is long or a label would not fit one
             int longest = 0;
@@ -314,7 +318,9 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         } else {
             auto knob = std::make_unique<m100plug::Knob>(juce::Slider::RotaryHorizontalVerticalDrag, juce::Slider::TextBoxBelow);
             knob->onContext = [this, id = s.id, target = knob.get()] { showMidiMenu(id, *target); };
-            knob->setTooltip(s.group + ": double click to reset, right click for MIDI learn");
+            knob->setTooltip(s.id == "mg_wheel"
+                                 ? juce::String("How much vibrato the mod wheel adds (0: none): double click to reset, right click for MIDI learn")
+                                 : groupTitle(s.group) + ": double click to reset, right click for MIDI learn");
             c.slider = std::move(knob);
             c.slider->setTextBoxStyle(juce::Slider::TextBoxBelow, false, 40, 15);
             plate_.addChildComponent(*c.slider);
@@ -672,7 +678,7 @@ void KongM100Editor::paintPlate(juce::Graphics& g) {
                             KongLook::kPanel);
         g.setColour(KongLook::kAccent);
         g.setFont(m100plug::uiFont(12.0f, true));
-        g.drawText(gname.toUpperCase(), 16, y, kGroupLabel - 12, rowHeight(), juce::Justification::centredLeft);
+        g.drawText(groupTitle(gname).toUpperCase(), 16, y, kGroupLabel - 12, rowHeight(), juce::Justification::centredLeft);
         ++row;
     }
 }
