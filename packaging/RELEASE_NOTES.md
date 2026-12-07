@@ -1,8 +1,20 @@
-# Kong M100 1.4.0
+# Kong M100 1.4.1
 
 A ROM-free sample-and-synthesis workstation synthesizer in the spirit of the
 late-80s classics, as VST3, AU (macOS), CLAP and a standalone app (macOS,
 Linux).
+
+## Changed in 1.4.1
+- The modulation generator is easier to find: the MG and MG 2 sections, their
+  tooltips and the MG graph now read "MG (LFO)". The knob "Wheel > Pitch"
+  says what it does: how much vibrato the mod wheel adds (0: none).
+  If every preset has vibrato, a mod wheel (MIDI CC 1) is not at zero: almost
+  every program lets the wheel add the MG to the pitch.
+- MIDI "Reset All Controllers" (CC 121) is obeyed: mod wheel, pitch bend and
+  aftertouch go back to rest and the sustain pedal is lifted; on an MPE note
+  channel, that channel's bend and pressure.
+- Nothing else changed: the sound, the presets and the sessions are those of
+  1.4.0. Parameter names in the host stay "MG".
 
 ## New in 1.4.0
 - The graphs follow the note that sounds (Program mode):
@@ -68,7 +80,7 @@ Sessions and presets of 1.3.0 load unchanged.
   (drive, comb, formant). Unison, drift, looping envelopes.
 - Band-limited playback (32-tap sinc, octave mip levels), pitch EG, VDF
   (Classic 24 dB or LP24 / LP12 / band / high-pass with resonance), VDA,
-  two MGs, velocity and keyboard tracking.
+  two MGs (LFOs), velocity and keyboard tracking.
 - Modulation matrix (8 slots), aftertouch, MPE (lower zone).
 - Two effect processors with 33 types each (reverbs, early reflections,
   delays, chorus, flanger, phaser, rotary, tremolo, drive, EQ, combinations),
@@ -86,9 +98,9 @@ Kong M100 is not affiliated with or endorsed by Korg Inc.
 ## Download and install
 | Platform | File | Formats |
 |---|---|---|
-| macOS (Apple silicon + Intel) | KongM100-1.4.0-macOS.zip | VST3, AU, CLAP, Standalone |
-| Windows | KongM100-1.4.0-Windows.zip | VST3, CLAP |
-| Linux | KongM100-1.4.0-Linux.zip | VST3, CLAP, Standalone |
+| macOS (Apple silicon + Intel) | KongM100-1.4.1-macOS.zip | VST3, AU, CLAP, Standalone |
+| Windows | KongM100-1.4.1-Windows.zip | VST3, CLAP |
+| Linux | KongM100-1.4.1-Linux.zip | VST3, CLAP, Standalone |
 
 Unzip and copy the plugins into your plug-in folders:
 - macOS: `~/Library/Audio/Plug-Ins/VST3`, `.../Components` (AU), `.../CLAP`;
