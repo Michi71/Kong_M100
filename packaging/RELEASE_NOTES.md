@@ -1,8 +1,18 @@
-# Kong M100 1.4.1
+# Kong M100 1.4.2
 
 A ROM-free sample-and-synthesis workstation synthesizer in the spirit of the
 late-80s classics, as VST3, AU (macOS), CLAP and a standalone app (macOS,
 Linux).
+
+## Changed in 1.4.2
+- What Kong M100 reads from an SFZ file is documented, with a working
+  example: [examples/sfz](https://github.com/Michi71/Kong_M100/tree/v1.4.2/examples/sfz)
+  in the repository. It lists the supported headers and opcodes, what is
+  ignored, and the limits, and has a small multisound (key zones, a velocity
+  switch, loops from the file and from the SFZ, a layered one-shot) to load
+  with "Load SFZ...".
+- Nothing else changed: the sound, the presets and the sessions are those of
+  1.4.1.
 
 ## Changed in 1.4.1
 - The modulation generator is easier to find: the MG and MG 2 sections, their
@@ -98,9 +108,9 @@ Kong M100 is not affiliated with or endorsed by Korg Inc.
 ## Download and install
 | Platform | File | Formats |
 |---|---|---|
-| macOS (Apple silicon + Intel) | KongM100-1.4.1-macOS.zip | VST3, AU, CLAP, Standalone |
-| Windows | KongM100-1.4.1-Windows.zip | VST3, CLAP |
-| Linux | KongM100-1.4.1-Linux.zip | VST3, CLAP, Standalone |
+| macOS (Apple silicon + Intel) | KongM100-1.4.2-macOS.zip | VST3, AU, CLAP, Standalone |
+| Windows | KongM100-1.4.2-Windows.zip | VST3, CLAP |
+| Linux | KongM100-1.4.2-Linux.zip | VST3, CLAP, Standalone |
 
 Unzip and copy the plugins into your plug-in folders:
 - macOS: `~/Library/Audio/Plug-Ins/VST3`, `.../Components` (AU), `.../CLAP`;
