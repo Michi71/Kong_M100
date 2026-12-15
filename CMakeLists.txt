@@ -144,5 +144,7 @@ if(NOT MSVC)
   target_compile_options(TestWarnings INTERFACE -Wno-float-equal)
 endif()
 target_link_libraries(Tests PRIVATE TestWarnings)
+# The example SFZ (examples/sfz) is loaded from the source tree by a test.
+target_compile_definitions(Tests PRIVATE M100_EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
 
 include(GitHubENV)
