@@ -351,6 +351,65 @@ TEST_CASE("an SFZ multisound loads, plays, loops and survives a state round-trip
     dir.deleteRecursively();
 }
 
+TEST_CASE("the example SFZ in examples/sfz loads without warnings and plays", "[plugin][sfz]") {
+    const juce::File sfz = juce::File(M100_EXAMPLES_DIR).getChildFile("sfz/glass_tines.sfz");
+    REQUIRE(sfz.existsAsFile());
+    const auto res = m100plug::loadSfz(sfz);
+    INFO(res.messages.joinIntoString("\n"));
+    REQUIRE(res.instrument != nullptr);
+    CHECK(res.messages.isEmpty());  // every opcode in the example is one Kong M100 reads
+    const auto& inst = *res.instrument;
+    REQUIRE(inst.zones.size() == 7);
+    REQUIRE(inst.samples.size() == 7);
+
+    auto sampleOf = [&](int note, int vel, const std::string& prefix) -> const m100::PreparedSample* {
+        for (const auto& z : inst.zones)
+            if (z.matches(note, vel) && inst.samples[static_cast<std::size_t>(z.sample)].id().find(prefix) != std::string::npos)
+                return &inst.samples[static_cast<std::size_t>(z.sample)];
+        return nullptr;
+    };
+    auto layers = [&](int note, int vel) {
+        int n = 0;
+        for (const auto& z : inst.zones) n += z.matches(note, vel) ? 1 : 0;
+        return n;
+    };
+    // a tone and the click on every key and velocity, the velocity switch at 90
+    CHECK(layers(60, 64) == 2);
+    CHECK(layers(60, 120) == 2);
+    REQUIRE(sampleOf(60, 89, "soft_c4") != nullptr);
+    REQUIRE(sampleOf(60, 90, "hard_c4") != nullptr);
+    CHECK(sampleOf(53, 64, "soft_c3") != nullptr);  // f3, the top of the low zone
+    CHECK(sampleOf(54, 64, "soft_c4") != nullptr);
+    CHECK(sampleOf(127, 127, "hard_c5") != nullptr);
+    // loops: from the WAV's smpl chunk (soft) and from loop_start / loop_end (hard)
+    CHECK(sampleOf(60, 64, "soft_c4")->looped());
+    CHECK(sampleOf(60, 64, "soft_c4")->frames() == 26364);
+    CHECK(sampleOf(60, 120, "hard_c4")->looped());
+    CHECK(sampleOf(60, 120, "hard_c4")->frames() == 26364);
+    REQUIRE(sampleOf(60, 64, "chiff") != nullptr);
+    CHECK_FALSE(sampleOf(60, 64, "chiff")->looped());
+    for (const auto& z : inst.zones)
+        if (inst.samples[static_cast<std::size_t>(z.sample)].id().find("chiff") != std::string::npos) CHECK_FALSE(z.loop);
+
+    // held for 2 s (the samples are 0.6 s long): the loop keeps it sounding
+    KongM100Processor p;
+    p.prepareToPlay(44100.0, 512);
+    REQUIRE(p.loadMultisound(sfz).instrument != nullptr);
+    for (const float vel : {0.5f, 1.0f}) {
+        juce::AudioBuffer<float> buf(2, 512);
+        juce::MidiBuffer midi;
+        midi.addEvent(juce::MidiMessage::noteOn(1, 60, vel), 0);
+        p.processBlock(buf, midi);
+        midi.clear();
+        for (int b = 0; b < 172; ++b) p.processBlock(buf, midi);
+        CHECK(buf.getMagnitude(0, 512) > 0.05f);
+        midi.addEvent(juce::MidiMessage::noteOff(1, 60), 0);
+        p.processBlock(buf, midi);
+        midi.clear();
+        for (int b = 0; b < 400; ++b) p.processBlock(buf, midi);
+    }
+}
+
 TEST_CASE("a one-shot region plays the whole file, not up to the loop end", "[plugin][sfz]") {
     const auto dir = juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("kongm100_oneshot_test");
     const auto sfz = writeTestSfz(dir);

@@ -1,0 +1,29 @@
+// Glass Tines -- an example multisound for Kong M100.
+// Written by make_glass_tines.py (do not edit by hand, run the script).
+// Every sample is synthesized by that script; see README.md for what each
+// line shows and which SFZ opcodes Kong M100 reads.
+
+<control>
+// sample paths below are relative to this folder
+default_path=glass_tines/
+
+<global>
+// all tone regions loop; the chiff group overrides it
+loop_mode=loop_continuous
+
+// ---- soft layer: velocity 1..89, loop points read from the WAV files
+<group> lovel=1 hivel=89
+<region> sample=soft_c3.wav lokey=0 hikey=f3 pitch_keycenter=c3 tune=-1
+<region> sample=soft_c4.wav lokey=f#3 hikey=f4 pitch_keycenter=c4 tune=4
+<region> sample=soft_c5.wav lokey=f#4 hikey=127 pitch_keycenter=c5 tune=-6
+
+// ---- hard layer: velocity 90..127, loop points given here
+<group> lovel=90 hivel=127 volume=-2
+<region> sample=hard_c3.wav lokey=0 hikey=f3 pitch_keycenter=c3 tune=-1 loop_start=11121 loop_end=26285
+<region> sample=hard_c4.wav lokey=f#3 hikey=f4 pitch_keycenter=c4 tune=4 loop_start=11154 loop_end=26363
+<region> sample=hard_c5.wav lokey=f#4 hikey=127 pitch_keycenter=c5 tune=-6 loop_start=11088 loop_end=26459
+
+// ---- a key click on every key and velocity, sounding together with
+// whichever tone region matches (regions that overlap are layered)
+<group> loop_mode=one_shot volume=-14
+<region> sample=chiff.wav lokey=0 hikey=127 pitch_keycenter=60

@@ -16,7 +16,8 @@ by Korg Inc.; "M1" is mentioned only to describe the inspiration.
 oscillator chooses a multisound: 16 built-in additive waves, a synthesized
 drum kit, 20 sampled multisounds (piano, choir, basses, acoustic kit,
 strings, brass, winds, mallets; from MuseScore_General, MIT), or the user's
-SFZ (WAV / AIFF / FLAC). Playback is band-limited
+SFZ (WAV / AIFF / FLAC; what is read and an example:
+[examples/sfz](examples/sfz/README.md)). Playback is band-limited
 (32-tap sinc, octave mip levels chosen continuously as the pitch moves),
 then pitch EG, VDF (Classic 24 dB without resonance, or LP24 / LP12 / band /
 high-pass with resonance) with its EG, keyboard tracking and velocity, VDA
