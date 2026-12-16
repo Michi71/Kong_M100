@@ -28,6 +28,10 @@ public:
     // runs the plugin in another process (GarageBand) shows such windows
     // late or not at all and passes no click to a submenu's.
     juce::Component* getParentComponentForMenuOptions(const juce::PopupMenu::Options&) override;
+    // A long list is laid out in columns instead of scrolling: a scrolling menu
+    // takes a click near its ends as a scroll, and a click right after it
+    // scrolled can choose the item that was highlighted before.
+    juce::PopupMenu::Options getOptionsForComboBoxPopupMenu(juce::ComboBox&, juce::Label&) override;
     juce::Font getTextButtonFont(juce::TextButton&, int buttonHeight) override;
     // the about box: an opaque panel with a thin edge
     void drawCallOutBoxBackground(juce::CallOutBox&, juce::Graphics&, const juce::Path&, juce::Image&) override;
@@ -80,9 +84,18 @@ private:
         std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> cAtt;
     };
 
+    // A choice box that opens a menu of its own in place of its list.
+    struct MenuBox final : juce::ComboBox {
+        std::function<void()> onShowMenu;
+        void showPopup() override {
+            if (onShowMenu) onShowMenu();
+            else juce::ComboBox::showPopup();
+        }
+    };
+
     struct TimbreRow {
         juce::ToggleButton on;
-        juce::ComboBox program;
+        MenuBox program;  // the programs by category, like the preset menu
         std::array<juce::Slider, 7> values;  // lo key, hi key, lo vel, hi vel, transpose, level, pan
     };
 
@@ -93,6 +106,8 @@ private:
     void updateGraphs();
     void updateFollow();  // the dots that follow the sounding note
     void showPresetMenu();
+    // The programs or the combinations, one submenu to a category; item IDs are index + 1.
+    juce::PopupMenu presetMenu(bool combi, int current) const;
     void chooseMultisound();
     void updateLabel();
     void refreshPresetList();

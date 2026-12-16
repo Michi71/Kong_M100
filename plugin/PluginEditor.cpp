@@ -72,6 +72,9 @@ juce::Component* KongLook::getParentComponentForMenuOptions(const juce::PopupMen
     if (auto* editor = dynamic_cast<juce::AudioProcessorEditor*>(target)) return editor;
     return target != nullptr ? target->findParentComponentOfClass<juce::AudioProcessorEditor>() : nullptr;
 }
+juce::PopupMenu::Options KongLook::getOptionsForComboBoxPopupMenu(juce::ComboBox& box, juce::Label& label) {
+    return juce::LookAndFeel_V4::getOptionsForComboBoxPopupMenu(box, label).withMaximumNumColumns(0);  // 0: up to 7
+}
 juce::Font KongLook::getTextButtonFont(juce::TextButton&, int buttonHeight) {
     return m100plug::uiFont(juce::jmin(15.0f, static_cast<float>(buttonHeight) * 0.6f));
 }
@@ -359,6 +362,15 @@ KongM100Editor::KongM100Editor(KongM100Processor& p)
         row.on.onClick = [this, r] { pushTimbre(r); };
         plate_.addChildComponent(row.on);
         row.program.onChange = [this, r] { pushTimbre(r); };
+        row.program.onShowMenu = [this, r] {
+            auto& box = rows_[static_cast<std::size_t>(r)].program;
+            auto menu = presetMenu(false, box.getSelectedItemIndex());
+            menu.setLookAndFeel(&look_);  // it places the menu inside the editor
+            menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&box),
+                               [safe = juce::Component::SafePointer<juce::ComboBox>(&box)](int id) {
+                                   if (safe != nullptr && id > 0) safe->setSelectedId(id, juce::sendNotificationSync);
+                               });
+        };
         plate_.addChildComponent(row.program);
         const int lo[7] = {0, 0, 1, 1, -24, 0, -50}, hi[7] = {127, 127, 127, 127, 24, 99, 50};
         for (std::size_t c = 0; c < 7; ++c) {
@@ -942,22 +954,28 @@ void KongM100Editor::updateLcd() {
     lcd_.setLines(top, main, bottom);
 }
 
-void KongM100Editor::showPresetMenu() {
+juce::PopupMenu KongM100Editor::presetMenu(bool combi, int current) const {
     const auto& bank = proc_.bank();
-    juce::PopupMenu menu;
-    menu.setLookAndFeel(&look_);  // it places the menu inside the editor
     std::map<juce::String, juce::PopupMenu> cats;
     juce::StringArray order;
-    const bool combi = proc_.combiMode();
+    juce::String currentCat;  // its submenu is ticked
     const int n = static_cast<int>(combi ? bank.combis().size() : bank.programs().size());
-    const int current = combi ? proc_.combiIndex() : proc_.programIndex();
     for (int i = 0; i < n; ++i) {
         const auto& cat = combi ? bank.combis()[static_cast<std::size_t>(i)].category : bank.programs()[static_cast<std::size_t>(i)].category;
         const auto& name = combi ? bank.combis()[static_cast<std::size_t>(i)].name : bank.programs()[static_cast<std::size_t>(i)].name;
         order.addIfNotAlreadyThere(cat);
+        if (i == current) currentCat = cat;
         cats[cat].addItem(i + 1, (combi ? "C" : "P") + juce::String(i + 1).paddedLeft('0', 3) + "  " + name, true, i == current);
     }
-    for (const auto& c : order) menu.addSubMenu(c, cats[c]);
+    juce::PopupMenu menu;
+    for (const auto& c : order) menu.addSubMenu(c, cats[c], true, nullptr, current >= 0 && c == currentCat);
+    return menu;
+}
+
+void KongM100Editor::showPresetMenu() {
+    const bool combi = proc_.combiMode();
+    auto menu = presetMenu(combi, combi ? proc_.combiIndex() : proc_.programIndex());
+    menu.setLookAndFeel(&look_);  // it places the menu inside the editor
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&lcd_), [this, combi](int r) {
         if (r <= 0) return;
         if (combi) { proc_.loadCombi(r - 1); pullTimbres(); }
