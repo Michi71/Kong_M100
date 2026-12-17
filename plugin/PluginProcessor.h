@@ -6,6 +6,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include <m100/engine.h>
+#include <m100/fx/limiter.h>
 
 #include "MidiLearn.h"
 #include "Parameters.h"
@@ -179,6 +180,8 @@ private:
     std::atomic<float>* mpe_ = nullptr;
     std::atomic<float>* mpeBend_ = nullptr;
     std::atomic<float>* bendRange_ = nullptr;
+    std::atomic<float>* limiterOn_ = nullptr;
+    m100::fx::Limiter limiter_;  // last, after the volume: keeps the output below full scale
     m100plug::ProgramReader programReader_;
     m100::Engine engine_;
     FollowState follow_;

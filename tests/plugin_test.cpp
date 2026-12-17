@@ -5,6 +5,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <cmath>
+#include <functional>
 #include <unordered_map>
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -1320,4 +1321,52 @@ TEST_CASE("the follower state reaches the editor: every field, Program mode only
     p.processBlock(buf, midi);
     CHECK(p.engine().activeVoices() > 0);
     CHECK_FALSE(p.follow().active);
+}
+
+TEST_CASE("every program and combination played hard in a chord of six stays below full scale", "[plugin][level]") {
+    const auto play = [](const std::function<void(KongM100Processor&)>& load) {
+        KongM100Processor p;
+        p.prepareToPlay(48000.0, 512);
+        CHECK(p.getLatencySamples() == 72);  // the limiter's lookahead
+        load(p);
+        juce::AudioBuffer<float> buffer(2, 512);
+        float peak = 0.0f;
+        for (int block = 0; block < 200; ++block) {
+            juce::MidiBuffer midi;
+            if (block == 2)
+                for (const int key : {36, 48, 52, 55, 60, 64}) midi.addEvent(juce::MidiMessage::noteOn(1, key, 1.0f), 0);
+            buffer.clear();
+            p.processBlock(buffer, midi);
+            peak = juce::jmax(peak, buffer.getMagnitude(0, 0, 512), buffer.getMagnitude(1, 0, 512));
+        }
+        return peak;
+    };
+    KongM100Processor probe;
+    for (int i = 0; i < probe.getNumPrograms(); ++i) {
+        INFO(probe.getProgramName(i));
+        CHECK(play([i](KongM100Processor& p) { p.loadProgram(i); }) <= m100::fx::Limiter::kCeiling * 1.0001f);
+    }
+    for (int i = 0; i < static_cast<int>(probe.bank().combis().size()); ++i) {
+        INFO(probe.bank().combis()[static_cast<std::size_t>(i)].name);
+        CHECK(play([i](KongM100Processor& p) { p.setCombiMode(true); p.loadCombi(i); }) <= m100::fx::Limiter::kCeiling * 1.0001f);
+    }
+}
+
+TEST_CASE("the safety limiter can be switched off", "[plugin][level]") {
+    KongM100Processor p;
+    p.prepareToPlay(48000.0, 512);
+    p.loadProgram(28);  // the loudest in a chord
+    p.parameters().getParameter("limiter")->setValueNotifyingHost(0.0f);
+    juce::AudioBuffer<float> buffer(2, 512);
+    float peak = 0.0f;
+    for (int block = 0; block < 200; ++block) {
+        juce::MidiBuffer midi;
+        if (block == 2)
+            for (const int key : {36, 48, 52, 55, 60, 64}) midi.addEvent(juce::MidiMessage::noteOn(1, key, 1.0f), 0);
+        buffer.clear();
+        p.processBlock(buffer, midi);
+        peak = juce::jmax(peak, buffer.getMagnitude(0, 0, 512), buffer.getMagnitude(1, 0, 512));
+    }
+    CHECK(peak > 1.0f);  // over full scale, as before the limiter
+    CHECK(p.getLatencySamples() == 72);  // the latency stays
 }

@@ -34,6 +34,7 @@ KongM100Processor::KongM100Processor()
     mpe_ = apvts_.getRawParameterValue("mpe");
     mpeBend_ = apvts_.getRawParameterValue("mpe_bend");
     bendRange_ = apvts_.getRawParameterValue("bend_range");
+    limiterOn_ = apvts_.getRawParameterValue("limiter");
     setUser(nullptr);
     userFolder_ = defaultUserPresetFolder();
     reloadUserPresets();
@@ -266,6 +267,8 @@ juce::String KongM100Processor::saveCombi(const juce::String& rawName) {
 
 void KongM100Processor::prepareToPlay(double sampleRate, int samplesPerBlock) {
     engine_.prepare(sampleRate, samplesPerBlock);
+    limiter_.prepare(sampleRate);
+    setLatencySamples(limiter_.latency());  // the same with the limiter on or off
     {
         const juce::ScopedLock lock(learnTimerLock_);
         playing_ = true;
@@ -365,6 +368,9 @@ void KongM100Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
     if (n > done) engine_.render(l + done, r + done, n - done);
     follow_.store(combiMode() ? m100::Follow{} : engine_.follow());
     buffer.applyGain(volume_->load());
+    // The voices add up: a chord played hard can go over full scale.
+    limiter_.setOn(limiterOn_->load() > 0.5f);
+    limiter_.process(l, r, n);
 }
 
 juce::AudioProcessorEditor* KongM100Processor::createEditor() { return new KongM100Editor(*this); }

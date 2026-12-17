@@ -176,6 +176,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout() {
                                                             juce::StringArray{"Off", "On"}, 0));
     layout.add(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{"mpe_bend", 1}, "MPE Bend Range", 1, 96, 48));
     layout.add(std::make_unique<juce::AudioParameterInt>(juce::ParameterID{"bend_range", 1}, "Bend Range", 1, 24, 2));
+    // A lookahead limiter at -1 dBFS after the volume, so that chords played hard do not clip.
+    layout.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{"limiter", 1}, "Safety Limiter",
+                                                            juce::StringArray{"Off", "On"}, 1));
     for (const auto& s : paramSpecs()) {
         const juce::String name = s.group + " " + s.name;
         if (!s.choices.isEmpty())
