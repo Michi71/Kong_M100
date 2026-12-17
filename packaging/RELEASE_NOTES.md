@@ -1,8 +1,20 @@
-# Kong M100 1.4.4
+# Kong M100 1.4.5
 
 A ROM-free sample-and-synthesis workstation synthesizer in the spirit of the
 late-80s classics, as VST3, AU (macOS), CLAP and a standalone app (macOS,
 Linux).
+
+## Fixed in 1.4.5
+- **Distortion with chords:** the voices add up, so a chord played hard
+  went over full scale in 28 of the 205 programs and combinations (Rising
+  Sweep by up to 6 dB) and was clipped. A safety limiter at -1 dBFS after
+  the volume now turns such peaks down smoothly; below it the sound passes
+  untouched.
+- A new parameter, **Safety Limiter** (on by default), switches it off. It
+  belongs to the performance settings, not to a program; sessions of 1.4.4
+  load with it on.
+- The plug-in now reports a latency of 1.5 ms (the limiter's lookahead),
+  which the host compensates. The sound and the presets are those of 1.4.4.
 
 ## Fixed in 1.4.4
 - **Choosing a combi's programs:** a click on a program in a timbre's list
@@ -124,9 +136,9 @@ Kong M100 is not affiliated with or endorsed by Korg Inc.
 ## Download and install
 | Platform | File | Formats |
 |---|---|---|
-| macOS (Apple silicon + Intel) | KongM100-1.4.4-macOS.zip | VST3, AU, CLAP, Standalone |
-| Windows | KongM100-1.4.4-Windows.zip | VST3, CLAP |
-| Linux | KongM100-1.4.4-Linux.zip | VST3, CLAP, Standalone |
+| macOS (Apple silicon + Intel) | KongM100-1.4.5-macOS.zip | VST3, AU, CLAP, Standalone |
+| Windows | KongM100-1.4.5-Windows.zip | VST3, CLAP |
+| Linux | KongM100-1.4.5-Linux.zip | VST3, CLAP, Standalone |
 
 Unzip and copy the plugins into your plug-in folders:
 - macOS: `~/Library/Audio/Plug-Ins/VST3`, `.../Components` (AU), `.../CLAP`;
