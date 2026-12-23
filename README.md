@@ -72,8 +72,10 @@ an about box (click the wordmark). See [CONCEPT.md](CONCEPT.md).
 
 Copy the plugin into your plug-in folder (macOS: `~/Library/Audio/Plug-Ins/VST3`,
 `Components` for AU, `CLAP`; Windows: `C:\Program Files\Common Files\VST3` and `CLAP`;
-Linux: `~/.vst3`, `~/.clap`). The binaries are not code-signed: on macOS, allow
-them under System Settings → Privacy & Security if Gatekeeper blocks them.
+Linux: `~/.vst3`, `~/.clap`). Releases after 1.4.6 are signed with a
+Developer ID and notarized by Apple on macOS ([docs/signing.md](docs/signing.md)); up to 1.4.6,
+allow the plugins under System Settings → Privacy & Security if Gatekeeper
+blocks them. The Windows binaries are not code-signed.
 There is no standalone app for Windows: unsigned, it is taken for an unwanted
 program by Microsoft Defender (tried in 1.3.1). The VST3 and CLAP are not.
 

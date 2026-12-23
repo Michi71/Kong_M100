@@ -155,9 +155,9 @@ Unzip and copy the plugins into your plug-in folders:
 - Windows: `C:\Program Files\Common Files\VST3` and `...\CLAP`.
 - Linux: `~/.vst3` and `~/.clap`.
 
-Then let the host rescan its plugins. The binaries are not code-signed: on
-macOS, if Gatekeeper blocks them, allow them under System Settings → Privacy &
-Security (or run `xattr -dr com.apple.quarantine` on the copied bundles). There
+Then let the host rescan its plugins. The macOS binaries
+are signed with a Developer ID and notarized by Apple; the Windows binaries
+are not code-signed. There
 is no standalone app for Windows; the VST3 and CLAP work in any host.
 
 User presets are saved to `~/Music/Kong M100/Presets`.
