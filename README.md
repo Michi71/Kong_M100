@@ -12,7 +12,7 @@ its own engine. The plan is in [CONCEPT.md](CONCEPT.md).
 Kong M100 is an independent project. It is not affiliated with or endorsed
 by Korg Inc.; "M1" is mentioned only to describe the inspiration.
 
-**Version 1.4.5** – a playable program in Single, Double or Drum mode. Each
+**Version 1.4.6** – a playable program in Single, Double or Drum mode. Each
 oscillator chooses a multisound: 16 built-in additive waves, a synthesized
 drum kit, 20 sampled multisounds (piano, choir, basses, acoustic kit,
 strings, brass, winds, mallets; from MuseScore_General, MIT), or the user's
@@ -61,14 +61,14 @@ an about box (click the wordmark). See [CONCEPT.md](CONCEPT.md).
 
 ## Download
 
-[**Kong M100 1.4.5**](https://github.com/Michi71/Kong_M100/releases/tag/v1.4.5)
+[**Kong M100 1.4.6**](https://github.com/Michi71/Kong_M100/releases/tag/v1.4.6)
 – [latest release](https://github.com/Michi71/Kong_M100/releases/latest)
 
 | Platform | File | Formats |
 |---|---|---|
-| macOS (Apple silicon + Intel) | [KongM100-1.4.5-macOS.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.4.5/KongM100-1.4.5-macOS.zip) | VST3, AU, CLAP, Standalone |
-| Windows | [KongM100-1.4.5-Windows.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.4.5/KongM100-1.4.5-Windows.zip) | VST3, CLAP |
-| Linux | [KongM100-1.4.5-Linux.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.4.5/KongM100-1.4.5-Linux.zip) | VST3, CLAP, Standalone |
+| macOS (Apple silicon + Intel) | [KongM100-1.4.6-macOS.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.4.6/KongM100-1.4.6-macOS.zip) | VST3, AU, CLAP, Standalone |
+| Windows | [KongM100-1.4.6-Windows.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.4.6/KongM100-1.4.6-Windows.zip) | VST3, CLAP |
+| Linux | [KongM100-1.4.6-Linux.zip](https://github.com/Michi71/Kong_M100/releases/download/v1.4.6/KongM100-1.4.6-Linux.zip) | VST3, CLAP, Standalone |
 
 Copy the plugin into your plug-in folder (macOS: `~/Library/Audio/Plug-Ins/VST3`,
 `Components` for AU, `CLAP`; Windows: `C:\Program Files\Common Files\VST3` and `CLAP`;
@@ -81,7 +81,7 @@ Check a download against `SHA256SUMS.txt` from the release, or verify where it
 was built:
 
 ```bash
-gh attestation verify KongM100-1.4.5-macOS.zip -R Michi71/Kong_M100
+gh attestation verify KongM100-1.4.6-macOS.zip -R Michi71/Kong_M100
 ```
 
 ## Building

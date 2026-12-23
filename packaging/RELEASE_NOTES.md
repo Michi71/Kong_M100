@@ -1,8 +1,17 @@
-# Kong M100 1.4.5
+# Kong M100 1.4.6
 
 A ROM-free sample-and-synthesis workstation synthesizer in the spirit of the
 late-80s classics, as VST3, AU (macOS), CLAP and a standalone app (macOS,
 Linux).
+
+## Fixed in 1.4.6
+- **macOS, "damaged" VST3:** macOS could refuse the downloaded VST3 as a
+  damaged file. Its signature was made before the last file was added to the
+  bundle, and so was not valid. All macOS bundles are now signed when they are
+  complete, and every build checks the signatures. They are signed ad hoc, not
+  notarized by Apple: macOS may still ask you to allow them once under System
+  Settings > Privacy & Security.
+- Nothing else changed: the sound, the presets and the sessions are those of 1.4.5.
 
 ## Fixed in 1.4.5
 - **Distortion with chords:** the voices add up, so a chord played hard
@@ -136,9 +145,9 @@ Kong M100 is not affiliated with or endorsed by Korg Inc.
 ## Download and install
 | Platform | File | Formats |
 |---|---|---|
-| macOS (Apple silicon + Intel) | KongM100-1.4.5-macOS.zip | VST3, AU, CLAP, Standalone |
-| Windows | KongM100-1.4.5-Windows.zip | VST3, CLAP |
-| Linux | KongM100-1.4.5-Linux.zip | VST3, CLAP, Standalone |
+| macOS (Apple silicon + Intel) | KongM100-1.4.6-macOS.zip | VST3, AU, CLAP, Standalone |
+| Windows | KongM100-1.4.6-Windows.zip | VST3, CLAP |
+| Linux | KongM100-1.4.6-Linux.zip | VST3, CLAP, Standalone |
 
 Unzip and copy the plugins into your plug-in folders:
 - macOS: `~/Library/Audio/Plug-Ins/VST3`, `.../Components` (AU), `.../CLAP`;
