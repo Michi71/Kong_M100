@@ -1,8 +1,17 @@
-# Kong M100 1.4.7
+# Kong M100 1.4.8
 
 A ROM-free sample-and-synthesis workstation synthesizer in the spirit of the
 late-80s classics, as VST3, AU (macOS), CLAP and a standalone app (macOS,
 Linux).
+
+## Fixed in 1.4.8
+- **Strings and Choir Aah in the centre:** these two multisounds came out of
+  the oscillator panned hard left. They now sit in the centre like all the
+  others ([issue #33](https://github.com/Michi71/Kong_M100/issues/33)). The
+  programs and combinations that use them move to the centre with them, also
+  in existing sessions; if you had panned them right to compensate, undo that.
+- Nothing else changed: the other sounds, the presets and the sessions are
+  those of 1.4.7.
 
 ## Changed in 1.4.7
 - **macOS, signed and notarized:** the plugins and the standalone app are now
@@ -152,9 +161,9 @@ Kong M100 is not affiliated with or endorsed by Korg Inc.
 ## Download and install
 | Platform | File | Formats |
 |---|---|---|
-| macOS (Apple silicon + Intel) | KongM100-1.4.7-macOS.zip | VST3, AU, CLAP, Standalone |
-| Windows | KongM100-1.4.7-Windows.zip | VST3, CLAP |
-| Linux | KongM100-1.4.7-Linux.zip | VST3, CLAP, Standalone |
+| macOS (Apple silicon + Intel) | KongM100-1.4.8-macOS.zip | VST3, AU, CLAP, Standalone |
+| Windows | KongM100-1.4.8-Windows.zip | VST3, CLAP |
+| Linux | KongM100-1.4.8-Linux.zip | VST3, CLAP, Standalone |
 
 Unzip and copy the plugins into your plug-in folders:
 - macOS: `~/Library/Audio/Plug-Ins/VST3`, `.../Components` (AU), `.../CLAP`;
