@@ -49,6 +49,22 @@ def _gen(op: int, zone: Zone, glob: Zone | None, default: int = 0) -> int:
     return default
 
 
+def _has_mirror(izones: list[Zone], iglobal: Zone | None, zone: Zone, key: int, velocity: int) -> bool:
+    """Whether another zone sounds on the same key at the opposite pan: the
+    other side of a stereo pair, also when the font types its samples mono."""
+    pan = _gen(GEN_PAN, zone, iglobal)
+    if pan == 0:
+        return False
+    for z in izones:
+        if z is zone or GEN_SAMPLE_ID not in z.gens:
+            continue
+        lo, hi = z.key_range()
+        vlo, vhi = z.vel_range()
+        if lo <= key <= hi and vlo <= velocity <= vhi and _gen(GEN_PAN, z, iglobal) == -pan:
+            return True
+    return False
+
+
 def resolve_key(sf: Sf2, bank: int, program: int, key: int, velocity: int):
     """The sounding sample for one key: dict or None. Instrument and preset
     generators combine as SF2 says (offsets add, tuning adds)."""
@@ -86,12 +102,13 @@ def resolve_key(sf: Sf2, bank: int, program: int, key: int, velocity: int):
             looped = (_gen(GEN_SAMPLE_MODES, iz, iglobal) & 1) == 1
             tune = _tune_cents(iz, iglobal) + _tune_cents(pz, pglobal) - sh.pitch_correction
             pan = _gen(GEN_PAN, iz, iglobal) + _gen(GEN_PAN, pz, pglobal)          # 0.1 %
+            paired = sh.type in (2, 4) or _has_mirror(izones, iglobal, iz, key, velocity)
             atten = _gen(GEN_ATTENUATION, iz, iglobal) + _gen(GEN_ATTENUATION, pz, pglobal)  # cB
             return {"sample": idx, "name": sh.name, "rate": sh.rate, "start": start, "end": end,
                     "loop_start": ls, "loop_end": le, "looped": looped and le > ls,
                     "root": root, "tune": tune,
                     # one side of a stereo pair is exported, centred (mono)
-                    "pan": 0 if sh.type in (2, 4) else max(-100, min(100, pan // 5)),
+                    "pan": 0 if paired else max(-100, min(100, pan // 5)),
                     "volume": -0.1 * max(0, atten) * 0.4}  # SF2 attenuation is applied at 0.4 in most players
     return None
 
