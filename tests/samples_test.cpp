@@ -39,3 +39,22 @@ TEST_CASE("every factory multisound loads and sounds", "[samples]") {
         }
     }
 }
+
+// The factory samples are mono: a melodic multisound with a pan of its own
+// is one side of a stereo pair that the exporter failed to centre (#33).
+TEST_CASE("factory multisounds sit in the centre", "[samples]") {
+    const auto& names = m100plug::factorySampleNames();
+    const auto& lib = m100plug::factorySamples();
+    REQUIRE(lib.size() == names.size());
+    for (std::size_t i = 0; i < lib.size(); ++i) {
+        INFO(names[i]);
+        REQUIRE(lib[i] != nullptr);
+        bool drums = true;  // a kit has one key per zone and may place its drums
+        for (const auto& z : lib[i]->zones) drums = drums && z.loKey == z.hiKey;
+        if (drums) continue;
+        for (const auto& z : lib[i]->zones) {
+            INFO("key " << z.loKey);
+            CHECK(z.pan == 0.0f);
+        }
+    }
+}

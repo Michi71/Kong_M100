@@ -117,7 +117,8 @@ TEST_CASE("preset parser rejects bad presets", "[presets]") {
 }
 
 namespace {
-// Plays one note through the whole plugin; returns {rms, peak} over 1.5 s.
+// Plays one note through the whole plugin; returns {rms, peak} over 1.5 s,
+// the rms of both channels' summed power, so that it does not depend on the pan.
 std::pair<double, double> play(KongM100Processor& p, int note) {
     p.prepareToPlay(kRate, 512);
     juce::AudioBuffer<float> buf(2, 512);
@@ -129,9 +130,9 @@ std::pair<double, double> play(KongM100Processor& p, int note) {
         if (b == 100) midi.addEvent(juce::MidiMessage::noteOff(1, note), 0);
         p.processBlock(buf, midi);
         for (int i = 0; i < 512; ++i, ++n) {
-            const double v = buf.getSample(0, i);
-            sum += v * v;
-            peak = std::max({peak, std::fabs(v), double(std::fabs(buf.getSample(1, i)))});
+            const double l = buf.getSample(0, i), r = buf.getSample(1, i);
+            sum += l * l + r * r;
+            peak = std::max({peak, std::fabs(l), std::fabs(r)});
         }
     }
     return {std::sqrt(sum / static_cast<double>(n)), peak};
